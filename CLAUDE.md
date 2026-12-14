@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 환경
 
-- Unity 6.7 (6000.7.0f1), URP 2D
+- Unity 6.3 LTS (6000.3.26f1), URP 2D
 - 입력은 Input System
 - Unity 스킬, Unity Pipeline 패키지 사용
 
