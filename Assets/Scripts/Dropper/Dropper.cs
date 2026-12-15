@@ -1,45 +1,36 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace MergeDrop
 {
     /// <summary>
-    /// 포인터 x를 따라다니다가 클릭하는 순간 공을 떨어뜨린다.
-    /// 입력은 프로젝트 Input Action의 UI/Point, UI/Click을 쓴다.
+    /// 다음에 떨어질 공을 보여 주고, 시키면 그 자리에서 떨어뜨린다.
+    /// 쿨다운과 벽 제한은 직접 판단하고, 입력은 PlayerController가 맡는다.
     /// </summary>
     public class Dropper : MonoBehaviour
     {
         GameConfig config;
         StageManager stage;
         CellSpawner spawner;
-        Camera cam;
-        InputAction pointAction;
-        InputAction clickAction;
 
         SpriteRenderer preview;
         TextMesh previewLabel;
         SpriteRenderer guide;
 
         float readyAt;
-        int resetFrame;
 
         public int CurrentLevel { get; private set; }
         public int NextLevel { get; private set; }
 
-        /// <summary>꺼져 있으면 미리보기를 숨기고 클릭을 무시한다.</summary>
+        /// <summary>꺼져 있으면 미리보기를 숨기고 떨어뜨리지 않는다.</summary>
         public bool IsActive { get; set; } = true;
 
-        public void Init(GameConfig gameConfig, StageManager stageManager, CellSpawner cellSpawner, Camera camera)
+        bool IsReady => IsActive && Time.time >= readyAt;
+
+        public void Init(GameConfig gameConfig, StageManager stageManager, CellSpawner cellSpawner)
         {
             config = gameConfig;
             stage = stageManager;
             spawner = cellSpawner;
-            cam = camera;
-
-            pointAction = InputSystem.actions.FindAction("UI/Point", true);
-            clickAction = InputSystem.actions.FindAction("UI/Click", true);
-            pointAction.Enable();
-            clickAction.Enable();
 
             guide = CreateChildSprite("Guide", ShapeFactory.Square, new Color(1f, 1f, 1f, 0.12f), 1);
             preview = CreateChildSprite("Preview", ShapeFactory.Circle, Color.white, 2);
@@ -53,39 +44,25 @@ namespace MergeDrop
             CurrentLevel = RollLevel();
             NextLevel = RollLevel();
             readyAt = Time.time + config.DropCooldown;
-            resetFrame = Time.frameCount;
             RefreshPreview();
         }
 
-        void Update()
+        void Update() => SetPreviewVisible(IsReady);
+
+        /// <summary>공이 벽에 박히지 않는 범위 안에서 가로로 옮긴다.</summary>
+        public void MoveTo(float worldX)
         {
-            if (!IsActive)
-            {
-                SetPreviewVisible(false);
-                return;
-            }
-
-            FollowPointer();
-
-            // 재시작한 클릭이 같은 프레임에 드롭으로 이어지지 않게 한다.
-            bool ready = Time.time >= readyAt && Time.frameCount != resetFrame;
-            SetPreviewVisible(ready);
-
-            if (ready && clickAction.WasPressedThisFrame())
-                Drop();
-        }
-
-        void FollowPointer()
-        {
-            Vector2 screen = pointAction.ReadValue<Vector2>();
-            float x = cam.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -cam.transform.position.z)).x;
             float limit = stage.InnerHalfWidth - config.Radius(CurrentLevel);
-            x = Mathf.Clamp(x, -limit, limit);
+            float x = Mathf.Clamp(worldX, -limit, limit);
             transform.position = new Vector3(x, stage.DropY, 0f);
         }
 
-        void Drop()
+        /// <summary>떨어뜨릴 수 있으면 지금 공을 떨어뜨린다. 꺼져 있거나 쿨다운 중이면 아무 일도 없다.</summary>
+        public void TryDrop()
         {
+            if (!IsReady)
+                return;
+
             spawner.Spawn(CurrentLevel, transform.position);
             CurrentLevel = NextLevel;
             NextLevel = RollLevel();

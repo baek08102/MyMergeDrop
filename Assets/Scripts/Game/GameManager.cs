@@ -1,12 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace MergeDrop
 {
     /// <summary>
-    /// 게임 흐름 관리. 시작할 때 스테이지, 스포너, 드로퍼, HUD를 만들어 연결하고
-    /// 점수, 게임오버 판정, 재시작을 맡는다.
+    /// 게임 흐름 관리. 시작할 때 스테이지, 스포너, 드로퍼, 입력, HUD를 만들어 연결하고
+    /// 점수, 게임 상태, 게임오버 판정, 재시작을 맡는다.
     /// </summary>
     public class GameManager : MonoBehaviour
     {
@@ -18,17 +17,16 @@ namespace MergeDrop
         StageManager stage;
         CellSpawner spawner;
         Dropper dropper;
-        InputAction clickAction;
         float overTimer;
-        float gameOverAt;
+        float endedAt;
         int configVersion;
 
         public int Score { get; private set; }
-        public bool IsGameOver { get; private set; }
+        public GameState State { get; private set; }
         public IReadOnlyList<Cell> Cells => cells;
 
-        /// <summary>게임오버 직후의 연속 클릭으로 결과를 못 보고 넘어가지 않게 잠깐 기다린다.</summary>
-        public bool CanRestart => IsGameOver && Time.time - gameOverAt >= config.RestartDelay;
+        /// <summary>게임이 끝난 직후의 연속 클릭으로 결과를 못 보고 넘어가지 않게 잠깐 기다린다.</summary>
+        public bool CanRestart => State != GameState.Playing && Time.unscaledTime - endedAt >= config.RestartDelay;
 
         void Start()
         {
@@ -42,11 +40,12 @@ namespace MergeDrop
             spawner.Spawned += OnCellSpawned;
 
             dropper = CreateChild<Dropper>("Dropper");
-            dropper.Init(config, stage, spawner, cam);
+            dropper.Init(config, stage, spawner);
+
+            CreateChild<PlayerController>("Player").Init(this, dropper, cam);
 
             gameObject.AddComponent<GameHud>().Init(config, this, dropper);
 
-            clickAction = InputSystem.actions.FindAction("UI/Click", true);
             configVersion = config.Version;
         }
 
@@ -55,19 +54,21 @@ namespace MergeDrop
             if (configVersion != config.Version)
                 ApplyConfig();
 
-            if (IsGameOver)
-            {
-                if (CanRestart && clickAction.WasPressedThisFrame())
-                    Restart();
+            if (State != GameState.Playing)
                 return;
-            }
 
             bool anyOver = IsAnyCellOverLine();
             overTimer = anyOver ? overTimer + Time.deltaTime : 0f;
             stage.ShowDanger(anyOver, Mathf.Clamp01(overTimer / config.OverLimit));
 
             if (overTimer >= config.OverLimit)
-                EndGame();
+                EndGame(GameState.GameOver);
+        }
+
+        public void TryRestart()
+        {
+            if (CanRestart)
+                Restart();
         }
 
         public void Restart()
@@ -77,18 +78,28 @@ namespace MergeDrop
 
             Score = 0;
             overTimer = 0f;
-            IsGameOver = false;
-            dropper.IsActive = true;
+            SetState(GameState.Playing);
             dropper.ResetQueue();
         }
 
-        void EndGame()
+        /// <summary>게임을 끝낸다. 이미 끝났으면 먼저 나온 결과를 유지한다.</summary>
+        public void EndGame(GameState result)
         {
-            IsGameOver = true;
-            gameOverAt = Time.time;
-            dropper.IsActive = false;
+            if (State != GameState.Playing)
+                return;
+
+            endedAt = Time.unscaledTime;
+            SetState(result);
+        }
+
+        // 드롭과 합체는 플레이 중에만 된다.
+        void SetState(GameState state)
+        {
+            State = state;
+            bool playing = state == GameState.Playing;
+            dropper.IsActive = playing;
             foreach (var cell in cells)
-                cell.CanMerge = false;
+                cell.CanMerge = playing;
         }
 
         bool IsAnyCellOverLine()
@@ -105,7 +116,7 @@ namespace MergeDrop
 
         void OnCellSpawned(Cell cell)
         {
-            cell.CanMerge = !IsGameOver;
+            cell.CanMerge = State == GameState.Playing;
             cell.Merged += OnCellMerged;
             cell.Removed += OnCellRemoved;
             cells.Add(cell);
