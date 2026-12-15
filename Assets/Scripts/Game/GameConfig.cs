@@ -13,6 +13,7 @@ namespace MergeDrop
         [Serializable]
         public class Level
         {
+            public string name;
             [Min(0.01f)] public float radius = 0.5f;
             public Color color = UnityEngine.Color.white;
 
@@ -59,6 +60,8 @@ namespace MergeDrop
 
         /// <summary>인스펙터에서 값이 바뀔 때마다 올라간다.</summary>
         public int Version { get; private set; }
+
+        public string Name(int level) => LevelAt(level).name;
 
         public float Radius(int level) => LevelAt(level).radius;
 
