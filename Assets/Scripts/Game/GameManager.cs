@@ -122,8 +122,13 @@ namespace MergeDrop
             cells.Add(cell);
         }
 
-        // 합쳐서 n단계가 생기면 n × (n + 1) / 2점.
-        void OnCellMerged(int newLevel) => Score += newLevel * (newLevel + 1) / 2;
+        // 합쳐서 n단계가 생기면 n × (n + 1) / 2점. 마지막 단계가 생기면 클리어.
+        void OnCellMerged(int newLevel)
+        {
+            Score += newLevel * (newLevel + 1) / 2;
+            if (newLevel >= config.MaxLevel)
+                EndGame(GameState.Cleared);
+        }
 
         void OnCellRemoved(Cell cell) => cells.Remove(cell);
 

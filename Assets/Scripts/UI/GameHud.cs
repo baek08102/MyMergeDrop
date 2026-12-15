@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace MergeDrop
 {
-    /// <summary>점수, 다음 단계, 게임오버 문구를 IMGUI로 그린다.</summary>
+    /// <summary>점수, 다음 단계, 클리어·게임오버 문구를 IMGUI로 그린다.</summary>
     public class GameHud : MonoBehaviour
     {
         GameConfig config;
@@ -42,11 +42,14 @@ namespace MergeDrop
             numberStyle.normal.textColor = new Color(0.12f, 0.12f, 0.16f);
             GUI.Label(circleRect, next.ToString(), numberStyle);
 
-            if (game.State == GameState.GameOver)
+            if (game.State != GameState.Playing)
             {
+                string result = game.State == GameState.Cleared
+                    ? "여의주 완성!"
+                    : $"게임 오버\n점수 {game.Score}";
                 var area = new Rect(0, Screen.height * 0.35f, Screen.width, unit * 6f);
                 string restart = game.CanRestart ? "클릭해서 다시 시작" : " ";
-                GUI.Label(area, $"게임 오버\n점수 {game.Score}\n<size={(int)(unit * 0.9f)}>{restart}</size>", bigStyle);
+                GUI.Label(area, $"{result}\n<size={(int)(unit * 0.9f)}>{restart}</size>", bigStyle);
             }
         }
 
