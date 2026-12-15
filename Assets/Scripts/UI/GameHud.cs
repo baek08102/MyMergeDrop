@@ -42,7 +42,7 @@ namespace MergeDrop
             numberStyle.normal.textColor = new Color(0.12f, 0.12f, 0.16f);
             GUI.Label(circleRect, next.ToString(), numberStyle);
 
-            if (game.IsGameOver)
+            if (game.State == GameState.GameOver)
             {
                 var area = new Rect(0, Screen.height * 0.35f, Screen.width, unit * 6f);
                 string restart = game.CanRestart ? "클릭해서 다시 시작" : " ";
