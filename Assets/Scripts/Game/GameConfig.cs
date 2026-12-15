@@ -38,32 +38,47 @@ namespace MergeDrop
         [Tooltip("새 공은 이 시간(초) 동안 게임오버 판정에서 뺀다")]
         [SerializeField, Min(0f)] float spawnGrace = 1f;
 
+        [Tooltip("게임오버 뒤 이 시간(초) 동안은 클릭해도 재시작하지 않는다")]
+        [SerializeField, Min(0f)] float restartDelay = 0.5f;
+
         [Header("물리")]
         [SerializeField, Min(0f)] float friction = 0.3f;
         [SerializeField, Range(0f, 1f)] float bounciness = 0.05f;
 
+        static readonly Level EmptyLevel = new Level();
+
         public int MaxLevel => levels.Length;
-        public int MaxDropLevel => Mathf.Min(maxDropLevel, MaxLevel);
+        public int MaxDropLevel => Mathf.Clamp(maxDropLevel, 1, Mathf.Max(1, MaxLevel));
         public float DropCooldown => dropCooldown;
         public float LineY => lineY;
         public float OverLimit => overLimit;
         public float SpawnGrace => spawnGrace;
+        public float RestartDelay => restartDelay;
         public float Friction => friction;
         public float Bounciness => bounciness;
 
         /// <summary>인스펙터에서 값이 바뀔 때마다 올라간다.</summary>
         public int Version { get; private set; }
 
-        public float Radius(int level) => levels[level - 1].radius;
+        public float Radius(int level) => LevelAt(level).radius;
 
-        public Color Color(int level) => levels[level - 1].color;
+        public Color Color(int level) => LevelAt(level).color;
 
         public Sprite Sprite(int level)
         {
-            var sprite = levels[level - 1].sprite;
+            var sprite = LevelAt(level).sprite;
             return sprite != null ? sprite : ShapeFactory.Circle;
         }
 
-        void OnValidate() => Version++;
+        // 플레이 중 단계 수를 줄이면 이미 나온 공의 단계가 범위를 넘을 수 있어, 마지막 단계 값으로 보여 준다.
+        Level LevelAt(int level) =>
+            levels.Length == 0 ? EmptyLevel : levels[Mathf.Clamp(level, 1, levels.Length) - 1];
+
+        void OnValidate()
+        {
+            Version++;
+            if (levels.Length == 0)
+                Debug.LogWarning("GameConfig에 단계가 하나도 없습니다.", this);
+        }
     }
 }

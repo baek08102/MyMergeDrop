@@ -45,7 +45,8 @@ namespace MergeDrop
             if (game.IsGameOver)
             {
                 var area = new Rect(0, Screen.height * 0.35f, Screen.width, unit * 6f);
-                GUI.Label(area, $"게임 오버\n점수 {game.Score}\n<size={(int)(unit * 0.9f)}>클릭해서 다시 시작</size>", bigStyle);
+                string restart = game.CanRestart ? "클릭해서 다시 시작" : " ";
+                GUI.Label(area, $"게임 오버\n점수 {game.Score}\n<size={(int)(unit * 0.9f)}>{restart}</size>", bigStyle);
             }
         }
 

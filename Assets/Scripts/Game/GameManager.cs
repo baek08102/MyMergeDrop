@@ -20,11 +20,15 @@ namespace MergeDrop
         Dropper dropper;
         InputAction clickAction;
         float overTimer;
+        float gameOverAt;
         int configVersion;
 
         public int Score { get; private set; }
         public bool IsGameOver { get; private set; }
         public IReadOnlyList<Cell> Cells => cells;
+
+        /// <summary>게임오버 직후의 연속 클릭으로 결과를 못 보고 넘어가지 않게 잠깐 기다린다.</summary>
+        public bool CanRestart => IsGameOver && Time.time - gameOverAt >= config.RestartDelay;
 
         void Start()
         {
@@ -53,7 +57,7 @@ namespace MergeDrop
 
             if (IsGameOver)
             {
-                if (clickAction.WasPressedThisFrame())
+                if (CanRestart && clickAction.WasPressedThisFrame())
                     Restart();
                 return;
             }
@@ -81,6 +85,7 @@ namespace MergeDrop
         void EndGame()
         {
             IsGameOver = true;
+            gameOverAt = Time.time;
             dropper.IsActive = false;
             foreach (var cell in cells)
                 cell.CanMerge = false;
