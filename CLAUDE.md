@@ -16,6 +16,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - 스크립트: `Assets/Scripts/` 아래 역할·담당 오브젝트별 폴더 (`Game`, `Cell`, `Dropper`, `Player`, `Stage`, `UI`, `Common`)
 - 프리팹: `Assets/Prefabs/` 아래 오브젝트별 폴더 (`Cell`)
+- 그림: `Assets/Sprites/` 아래 오브젝트별 폴더 (`Cell`). 공 그림을 그리는 코드는 `Tools/cell-art.html`
 - 새 파일은 기존 폴더를 먼저 찾아 맞는 곳에 넣고, 없을 때만 새 폴더를 만든다
 
 ## 확인 방법

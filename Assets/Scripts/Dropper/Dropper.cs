@@ -13,7 +13,6 @@ namespace MergeDrop
         CellSpawner spawner;
 
         SpriteRenderer preview;
-        TextMesh previewLabel;
         SpriteRenderer guide;
 
         float readyAt;
@@ -34,7 +33,6 @@ namespace MergeDrop
 
             guide = CreateChildSprite("Guide", ShapeFactory.Square, new Color(1f, 1f, 1f, 0.12f), 1);
             preview = CreateChildSprite("Preview", ShapeFactory.Circle, Color.white, 2);
-            previewLabel = ShapeFactory.CreateLabel(preview.transform, "", 0.45f, 3);
 
             ResetQueue();
         }
@@ -78,7 +76,6 @@ namespace MergeDrop
             preview.transform.localScale = new Vector3(diameter, diameter, 1f);
             preview.sprite = config.Sprite(CurrentLevel);
             preview.color = config.Color(CurrentLevel);
-            previewLabel.text = CurrentLevel.ToString();
 
             float guideLength = stage.DropY - stage.FloorTopY;
             guide.transform.localPosition = new Vector3(0f, -guideLength * 0.5f, 0f);
@@ -88,7 +85,6 @@ namespace MergeDrop
         void SetPreviewVisible(bool visible)
         {
             preview.enabled = visible;
-            previewLabel.gameObject.SetActive(visible);
             guide.enabled = visible;
         }
 
