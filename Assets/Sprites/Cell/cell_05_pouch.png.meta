@@ -1,0 +1,186 @@
+fileFormatVersion: 2
+guid: 8600102d31269b54d918dfcf1b5de471
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8271394299609439733
+    second: cell_05_pouch_0
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 400
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 512
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: cell_05_pouch_0
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 61
+        width: 352
+        height: 380
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5fd5961ba45e9c270800000000000000
+      internalID: 8271394299609439733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape:
+    - - {x: 151.78073, y: -146.57289}
+      - {x: 164.69426, y: -128.67323}
+      - {x: 169.95273, y: -114.63451}
+      - {x: 174.77415, y: -70.61335}
+      - {x: 164.87962, y: -23.17232}
+      - {x: 155.90497, y: -5.444263}
+      - {x: 129.53448, y: 32.296574}
+      - {x: 106.507095, y: 51.946983}
+      - {x: 77.65863, y: 69.92415}
+      - {x: 73.28645, y: 75.89035}
+      - {x: 70.80106, y: 90.62124}
+      - {x: 72.88537, y: 100.31811}
+      - {x: 90.351234, y: 144.5922}
+      - {x: 95.24999, y: 164.97784}
+      - {x: 71.58565, y: 160.78401}
+      - {x: 40.932133, y: 142.74736}
+      - {x: 26.56816, y: 150.6756}
+      - {x: -0.000007977328, y: 182.5}
+      - {x: -29.086073, y: 164.95529}
+      - {x: -46.97059, y: 144.56058}
+      - {x: -58.43863, y: 144.64069}
+      - {x: -68.94187, y: 154.84595}
+      - {x: -70.57775, y: 144.70584}
+      - {x: -77.46281, y: 145.68636}
+      - {x: -94.00001, y: 162.81277}
+      - {x: -84.99734, y: 126.013695}
+      - {x: -70.82812, y: 97.48655}
+      - {x: -72.24448, y: 74.81133}
+      - {x: -125.92528, y: 36.108494}
+      - {x: -147.90985, y: 5.1651187}
+      - {x: -161.90883, y: -22.754803}
+      - {x: -173.84697, y: -70.23875}
+      - {x: -172.77203, y: -99.75004}
+      - {x: -167.87102, y: -121.96546}
+      - {x: -160.86931, y: -134.98543}
+      - {x: -128.05759, y: -163.90623}
+      - {x: -89.208496, y: -182.9046}
+      - {x: -20.383026, y: -193.93178}
+      - {x: 13.253748, y: -189.53717}
+      - {x: 33.774567, y: -191.5451}
+      - {x: 96.71117, y: -181.88719}
+      - {x: 101.999985, y: -176.66919}
+      - {x: 134.98546, y: -160.86928}
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 1537655665
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      cell_05_pouch_0: 8271394299609439733
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

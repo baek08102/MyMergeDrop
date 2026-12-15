@@ -28,19 +28,15 @@ namespace MergeDrop
 
             GUI.Label(new Rect(unit, unit * 0.5f, unit * 12f, unit * 1.6f), $"점수  {game.Score}", textStyle);
 
-            // 다음 단계: 색 원 + 번호
             int next = dropper.NextLevel;
             float boxX = Screen.width - unit * 7f;
             GUI.Label(new Rect(boxX, unit * 0.5f, unit * 4f, unit * 1.6f), "다음", textStyle);
             float size = unit * 1.6f;
-            var circleRect = new Rect(boxX + unit * 3.6f, unit * 0.5f, size, size);
+            var nextRect = new Rect(boxX + unit * 3.6f, unit * 0.5f, size, size);
             var prevColor = GUI.color;
             GUI.color = config.Color(next);
-            GUI.DrawTexture(circleRect, config.Sprite(next).texture);
+            DrawSprite(nextRect, config.Sprite(next));
             GUI.color = prevColor;
-            var numberStyle = new GUIStyle(textStyle) { alignment = TextAnchor.MiddleCenter };
-            numberStyle.normal.textColor = new Color(0.12f, 0.12f, 0.16f);
-            GUI.Label(circleRect, next.ToString(), numberStyle);
 
             if (game.State != GameState.Playing)
             {
@@ -51,6 +47,19 @@ namespace MergeDrop
                 string restart = game.CanRestart ? "클릭해서 다시 시작" : " ";
                 GUI.Label(area, $"{result}\n<size={(int)(unit * 0.9f)}>{restart}</size>", bigStyle);
             }
+        }
+
+        // 여러 그림을 한 장에 모은 이미지여도 해당 스프라이트 영역만, 비율을 지켜 그린다.
+        static void DrawSprite(Rect area, Sprite sprite)
+        {
+            var texture = sprite.texture;
+            var source = sprite.textureRect;
+            float scale = Mathf.Min(area.width / source.width, area.height / source.height);
+            var size = source.size * scale;
+            var target = new Rect(area.center - size * 0.5f, size);
+            var uv = new Rect(source.x / texture.width, source.y / texture.height,
+                source.width / texture.width, source.height / texture.height);
+            GUI.DrawTextureWithTexCoords(target, texture, uv);
         }
 
         void EnsureStyles(float unit)

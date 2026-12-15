@@ -108,7 +108,7 @@ namespace MergeDrop
             {
                 if (Time.time - cell.SpawnTime < config.SpawnGrace)
                     continue;
-                if (cell.transform.position.y + cell.Radius > config.LineY)
+                if (cell.TopY > config.LineY)
                     return true;
             }
             return false;

@@ -1,0 +1,170 @@
+fileFormatVersion: 2
+guid: b1cf3222513996842b5cfa7f3eeffc38
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -1527733838067399681
+    second: cell_06_talisman_0
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 400
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 512
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: cell_06_talisman_0
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 63
+        width: 382
+        height: 388
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff306a62b266ccae0800000000000000
+      internalID: -1527733838067399681
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape:
+    - - {x: 188.2974, y: -91.838684}
+      - {x: 186.82755, y: -75.48324}
+      - {x: 175.62354, y: -43.78784}
+      - {x: 178.74261, y: -31.517107}
+      - {x: 179.5112, y: 18.867388}
+      - {x: 184.84134, y: 46.08612}
+      - {x: 183.60098, y: 52.646736}
+      - {x: 127.80394, y: 141.94067}
+      - {x: 97.24019, y: 155.61682}
+      - {x: 52.095444, y: 181.67847}
+      - {x: -47.77959, y: 191.6334}
+      - {x: -70.98795, y: 175.70134}
+      - {x: -77.890076, y: 174.94395}
+      - {x: -103.17111, y: 152.95741}
+      - {x: -126.80026, y: 140.82594}
+      - {x: -143.0554, y: 128.80762}
+      - {x: -173.81857, y: 30.648882}
+      - {x: -187.92665, y: -53.88714}
+      - {x: -175.70132, y: -70.98796}
+      - {x: -164.97781, y: -95.25003}
+      - {x: -146.6975, y: -123.09386}
+      - {x: -141.70995, y: -136.8477}
+      - {x: -131.14958, y: -145.65639}
+      - {x: -57.168163, y: -175.94545}
+      - {x: -12.695691, y: -181.55666}
+      - {x: 33.774567, y: -191.5451}
+      - {x: 121.59315, y: -155.63211}
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 1537655665
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      cell_06_talisman_0: -1527733838067399681
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

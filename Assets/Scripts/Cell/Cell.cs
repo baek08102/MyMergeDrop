@@ -1,21 +1,23 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace MergeDrop
 {
     /// <summary>
     /// 떨어뜨리는 공 하나. 같은 단계 공과 닿으면 스스로 합체를 처리하고 이벤트로 알린다.
-    /// 부모에는 물리만 있고, 그림과 라벨은 크기를 따로 조정할 수 있게 자식에 둔다.
+    /// 부모에는 물리만 있고, 그림은 크기를 따로 조정할 수 있게 자식에 둔다.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(CircleCollider2D))]
     public class Cell : MonoBehaviour
     {
         static int nextSerial;
+        static readonly List<Vector2> outlinePoints = new List<Vector2>();
 
         [SerializeField] Rigidbody2D body;
         [SerializeField] CircleCollider2D circle;
+        [SerializeField] PolygonCollider2D outline;
         [SerializeField] SpriteRenderer visual;
-        [SerializeField] TextMesh label;
 
         GameConfig config;
         CellSpawner spawner;
@@ -39,6 +41,9 @@ namespace MergeDrop
 
         public float Radius => config.Radius(Level);
 
+        /// <summary>실제로 부딪히는 모양의 맨 위 높이.</summary>
+        public float TopY => outline.enabled ? outline.bounds.max.y : circle.bounds.max.y;
+
         public void Init(GameConfig gameConfig, CellSpawner cellSpawner, int level)
         {
             config = gameConfig;
@@ -46,19 +51,38 @@ namespace MergeDrop
             Level = level;
             Serial = nextSerial++;
             SpawnTime = Time.time;
-            label.text = level.ToString();
             ApplyConfig();
         }
 
         public void ApplyConfig()
         {
+            float diameter = Radius * 2f;
+            var sprite = config.Sprite(Level);
+
             circle.radius = Radius;
             circle.sharedMaterial = spawner.CellMaterial;
+            outline.sharedMaterial = spawner.CellMaterial;
 
-            float diameter = Radius * 2f;
+            bool useOutline = config.UsesOutline(Level) && sprite.GetPhysicsShapeCount() > 0;
+            if (useOutline)
+                FitOutline(sprite, diameter);
+            circle.enabled = !useOutline;
+            outline.enabled = useOutline;
+
             visual.transform.localScale = new Vector3(diameter, diameter, 1f);
-            visual.sprite = config.Sprite(Level);
+            visual.sprite = sprite;
             visual.color = config.Color(Level);
+        }
+
+        // 스프라이트는 지름 1 기준이므로 윤곽도 지름만큼 키운다.
+        void FitOutline(Sprite sprite, float diameter)
+        {
+            sprite.GetPhysicsShape(0, outlinePoints);
+            for (int i = 0; i < outlinePoints.Count; i++)
+                outlinePoints[i] *= diameter;
+
+            outline.pathCount = 1;
+            outline.SetPath(0, outlinePoints);
         }
 
         /// <summary>물리를 바로 끄고 공을 없앤다. Destroy만 하면 프레임 끝까지 다른 공을 밀어낸다.</summary>

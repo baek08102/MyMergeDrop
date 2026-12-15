@@ -19,6 +19,9 @@ namespace MergeDrop
 
             [Tooltip("지름 1 크기의 그림. 비워 두면 색 원으로 그린다.")]
             public Sprite sprite;
+
+            [Tooltip("켜면 원 대신 그림의 윤곽대로 부딪힌다")]
+            public bool outlineCollider;
         }
 
         [Header("단계 (위에서부터 1단계)")]
@@ -66,6 +69,8 @@ namespace MergeDrop
         public float Radius(int level) => LevelAt(level).radius;
 
         public Color Color(int level) => LevelAt(level).color;
+
+        public bool UsesOutline(int level) => LevelAt(level).outlineCollider;
 
         public Sprite Sprite(int level)
         {
