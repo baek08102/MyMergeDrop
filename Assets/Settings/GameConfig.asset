@@ -51,5 +51,6 @@ MonoBehaviour:
   lineY: 2.6
   overLimit: 2
   spawnGrace: 1
+  restartDelay: 0.5
   friction: 0.3
   bounciness: 0.05

@@ -73,6 +73,16 @@ namespace MergeDrop
             Destroy(gameObject);
         }
 
+        // Remove()를 거치지 않고 파괴돼도 목록에 남지 않게 알린다.
+        void OnDestroy()
+        {
+            if (IsRemoving)
+                return;
+
+            IsRemoving = true;
+            Removed?.Invoke(this);
+        }
+
         void OnCollisionEnter2D(Collision2D collision) => TryMerge(collision);
 
         // 생성 순간부터 붙어 있던 공은 Enter가 다시 오지 않으므로 Stay에서도 확인한다.

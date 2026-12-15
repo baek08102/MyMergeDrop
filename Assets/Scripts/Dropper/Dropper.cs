@@ -21,6 +21,7 @@ namespace MergeDrop
         SpriteRenderer guide;
 
         float readyAt;
+        int resetFrame;
 
         public int CurrentLevel { get; private set; }
         public int NextLevel { get; private set; }
@@ -52,6 +53,7 @@ namespace MergeDrop
             CurrentLevel = RollLevel();
             NextLevel = RollLevel();
             readyAt = Time.time + config.DropCooldown;
+            resetFrame = Time.frameCount;
             RefreshPreview();
         }
 
@@ -65,7 +67,8 @@ namespace MergeDrop
 
             FollowPointer();
 
-            bool ready = Time.time >= readyAt;
+            // 재시작한 클릭이 같은 프레임에 드롭으로 이어지지 않게 한다.
+            bool ready = Time.time >= readyAt && Time.frameCount != resetFrame;
             SetPreviewVisible(ready);
 
             if (ready && clickAction.WasPressedThisFrame())
