@@ -5,13 +5,15 @@ namespace MergeDrop
     /// <summary>점수, 다음 단계, 게임오버 문구를 IMGUI로 그린다.</summary>
     public class GameHud : MonoBehaviour
     {
-        MergeDropGame game;
+        GameConfig config;
+        GameManager game;
         Dropper dropper;
         GUIStyle textStyle;
         GUIStyle bigStyle;
 
-        public void Init(MergeDropGame owner, Dropper drop)
+        public void Init(GameConfig gameConfig, GameManager owner, Dropper drop)
         {
+            config = gameConfig;
             game = owner;
             dropper = drop;
         }
@@ -33,8 +35,8 @@ namespace MergeDrop
             float size = unit * 1.6f;
             var circleRect = new Rect(boxX + unit * 3.6f, unit * 0.5f, size, size);
             var prevColor = GUI.color;
-            GUI.color = LevelTable.Color(next);
-            GUI.DrawTexture(circleRect, ShapeFactory.Circle.texture);
+            GUI.color = config.Color(next);
+            GUI.DrawTexture(circleRect, config.Sprite(next).texture);
             GUI.color = prevColor;
             var numberStyle = new GUIStyle(textStyle) { alignment = TextAnchor.MiddleCenter };
             numberStyle.normal.textColor = new Color(0.12f, 0.12f, 0.16f);

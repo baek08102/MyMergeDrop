@@ -9,9 +9,9 @@ namespace MergeDrop
     /// </summary>
     public class Dropper : MonoBehaviour
     {
-        const float Cooldown = 0.5f;
-
-        MergeDropGame game;
+        GameConfig config;
+        StageManager stage;
+        CellSpawner spawner;
         Camera cam;
         InputAction pointAction;
         InputAction clickAction;
@@ -25,9 +25,14 @@ namespace MergeDrop
         public int CurrentLevel { get; private set; }
         public int NextLevel { get; private set; }
 
-        public void Init(MergeDropGame owner, Camera camera)
+        /// <summary>꺼져 있으면 미리보기를 숨기고 클릭을 무시한다.</summary>
+        public bool IsActive { get; set; } = true;
+
+        public void Init(GameConfig gameConfig, StageManager stageManager, CellSpawner cellSpawner, Camera camera)
         {
-            game = owner;
+            config = gameConfig;
+            stage = stageManager;
+            spawner = cellSpawner;
             cam = camera;
 
             pointAction = InputSystem.actions.FindAction("UI/Point", true);
@@ -46,22 +51,15 @@ namespace MergeDrop
         {
             CurrentLevel = RollLevel();
             NextLevel = RollLevel();
-            readyAt = Time.time + Cooldown;
+            readyAt = Time.time + config.DropCooldown;
             RefreshPreview();
         }
 
         void Update()
         {
-            if (game == null)
-                return;
-
-            bool clicked = clickAction.WasPressedThisFrame();
-
-            if (game.IsGameOver)
+            if (!IsActive)
             {
                 SetPreviewVisible(false);
-                if (clicked)
-                    game.Restart();
                 return;
             }
 
@@ -70,7 +68,7 @@ namespace MergeDrop
             bool ready = Time.time >= readyAt;
             SetPreviewVisible(ready);
 
-            if (clicked && ready)
+            if (ready && clickAction.WasPressedThisFrame())
                 Drop();
         }
 
@@ -78,30 +76,31 @@ namespace MergeDrop
         {
             Vector2 screen = pointAction.ReadValue<Vector2>();
             float x = cam.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -cam.transform.position.z)).x;
-            float limit = MergeDropGame.InnerHalfWidth - LevelTable.Radius(CurrentLevel);
+            float limit = stage.InnerHalfWidth - config.Radius(CurrentLevel);
             x = Mathf.Clamp(x, -limit, limit);
-            transform.position = new Vector3(x, MergeDropGame.DropY, 0f);
+            transform.position = new Vector3(x, stage.DropY, 0f);
         }
 
         void Drop()
         {
-            game.SpawnCell(CurrentLevel, transform.position);
+            spawner.Spawn(CurrentLevel, transform.position);
             CurrentLevel = NextLevel;
             NextLevel = RollLevel();
-            readyAt = Time.time + Cooldown;
+            readyAt = Time.time + config.DropCooldown;
             RefreshPreview();
         }
 
-        static int RollLevel() => Random.Range(1, LevelTable.MaxDropLevel + 1);
+        int RollLevel() => Random.Range(1, config.MaxDropLevel + 1);
 
-        void RefreshPreview()
+        public void RefreshPreview()
         {
-            float diameter = LevelTable.Radius(CurrentLevel) * 2f;
+            float diameter = config.Radius(CurrentLevel) * 2f;
             preview.transform.localScale = new Vector3(diameter, diameter, 1f);
-            preview.color = LevelTable.Color(CurrentLevel);
+            preview.sprite = config.Sprite(CurrentLevel);
+            preview.color = config.Color(CurrentLevel);
             previewLabel.text = CurrentLevel.ToString();
 
-            float guideLength = MergeDropGame.DropY - MergeDropGame.FloorTopY;
+            float guideLength = stage.DropY - stage.FloorTopY;
             guide.transform.localPosition = new Vector3(0f, -guideLength * 0.5f, 0f);
             guide.transform.localScale = new Vector3(0.04f, guideLength, 1f);
         }
