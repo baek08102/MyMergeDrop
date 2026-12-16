@@ -59,6 +59,8 @@ namespace MergeDrop.Editor
             {
                 if (GUILayout.Button("눈 깜빡이기"))
                     FindFirstObjectByType<EyeBlink>().Play();
+                if (GUILayout.Button("귀 기울이기"))
+                    FindFirstObjectByType<GhostListening>().Begin();
                 if (GUILayout.Button("번쩍이기"))
                     FindFirstObjectByType<ScreenFlash>().Play();
             }

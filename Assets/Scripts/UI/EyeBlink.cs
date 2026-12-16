@@ -21,6 +21,8 @@ namespace MergeDrop
             Rest();
         }
 
+        public bool IsBlinking => isBlinking;
+
         /// <summary>쉬는 시간과 상관없이 바로 한 번 깜빡인다.</summary>
         public void Play()
         {
@@ -52,7 +54,8 @@ namespace MergeDrop
             }
 
             waitLeft -= Time.unscaledDeltaTime;
-            if (waitLeft <= 0f)
+            // 글씨를 못 보고 들키지 않게, 귀신이 귀를 기울이는 동안은 미룬다.
+            if (waitLeft <= 0f && !game.IsGhostListening)
                 Play();
         }
 

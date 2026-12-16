@@ -48,19 +48,19 @@ MonoBehaviour:
     color: {r: 1, g: 1, b: 1, a: 1}
     sprite: {fileID: 21300000, guid: b1cf3222513996842b5cfa7f3eeffc38, type: 3}
     outlineCollider: 1
-    ghostPush: 0.1
+    ghostPush: 0.12
   - name: "\uCCAD\uB3D9\uAC70\uC6B8"
     radius: 0.88
     color: {r: 1, g: 1, b: 1, a: 1}
     sprite: {fileID: 21300000, guid: febfd1c5341e3414abba31de3f019e54, type: 3}
     outlineCollider: 0
-    ghostPush: 0.22
+    ghostPush: 0.27
   - name: "\uC9D5"
     radius: 1.19
     color: {r: 1, g: 1, b: 1, a: 1}
     sprite: {fileID: 21300000, guid: ea9cebf723099694b807044fee64670f, type: 3}
     outlineCollider: 0
-    ghostPush: 0.48
+    ghostPush: 0.57
   - name: "\uD070\uBD81"
     radius: 1.43
     color: {r: 1, g: 1, b: 1, a: 1}
@@ -110,8 +110,16 @@ MonoBehaviour:
   - {fileID: -1737897697, guid: 54629a61598f84b4ca33904837ee3aed, type: 3}
   - {fileID: -1677232910, guid: 54629a61598f84b4ca33904837ee3aed, type: 3}
   - {fileID: 195659026, guid: 54629a61598f84b4ca33904837ee3aed, type: 3}
-  ghostArriveTime: 180
+  ghostArriveTime: 150
   ghostStepTime: 1.1
+  listenFirstWait: 25
+  listenMinWait: 20
+  listenMaxWait: 35
+  listenMinTime: 2.5
+  listenMaxTime: 4
+  listenGrace: 0.6
+  caughtRush: 0.08
+  caughtShake: 24
   jumpScareFrames:
   - {fileID: 1909322276, guid: 9523a939c2441c444bafbacf463939a4, type: 3}
   - {fileID: 1617562262, guid: 9523a939c2441c444bafbacf463939a4, type: 3}
