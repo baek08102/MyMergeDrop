@@ -1,0 +1,370 @@
+fileFormatVersion: 2
+guid: 54629a61598f84b4ca33904837ee3aed
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1984101204962320939
+    second: ghost_walk_sheet_0
+  - first:
+      213: -6313565056572007724
+    second: ghost_walk_sheet_1
+  - first:
+      213: -3740025277949220287
+    second: ghost_walk_sheet_2
+  - first:
+      213: 7555760407447057821
+    second: ghost_walk_sheet_3
+  - first:
+      213: 7614395427965347063
+    second: ghost_walk_sheet_4
+  - first:
+      213: 4030780621374904949
+    second: ghost_walk_sheet_5
+  - first:
+      213: 6092320456860768195
+    second: ghost_walk_sheet_6
+  - first:
+      213: 7881220738394510202
+    second: ghost_walk_sheet_7
+  - first:
+      213: -5646950533124556774
+    second: ghost_walk_sheet_8
+  - first:
+      213: 7234959933511441241
+    second: ghost_walk_sheet_9
+  - first:
+      213: 4873739264597331112
+    second: ghost_walk_sheet_10
+  - first:
+      213: -2314441993826061851
+    second: ghost_walk_sheet_11
+  - first:
+      213: 1292122452497750353
+    second: ghost_walk_sheet_12
+  - first:
+      213: 5021412319314994487
+    second: ghost_walk_sheet_13
+  - first:
+      213: 3245485883937804431
+    second: ghost_walk_sheet_14
+  - first:
+      213: 8412728953060031289
+    second: ghost_walk_sheet_15
+  - first:
+      213: -8085471678806489924
+    second: ghost_walk_sheet_16
+  - first:
+      213: 5381306101162021714
+    second: ghost_walk_sheet_17
+  - first:
+      213: -2237167128979229208
+    second: ghost_walk_sheet_18
+  - first:
+      213: 71943079441789207
+    second: ghost_walk_sheet_19
+  - first:
+      213: -3162229106490022925
+    second: ghost_walk_sheet_20
+  - first:
+      213: 3098802190501137669
+    second: ghost_walk_sheet_21
+  - first:
+      213: 5321001070476901230
+    second: ghost_walk_sheet_22
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 2
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 384
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: ghost_walk_1
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 458
+        width: 160
+        height: 410
+      alignment: 9
+      pivot: {x: 0.50625, y: 0.024390243}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e83820795a5eda448848587b0372265
+      internalID: -2088858168
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_walk_2
+      rect:
+        serializedVersion: 2
+        x: 208
+        y: 458
+        width: 160
+        height: 410
+      alignment: 9
+      pivot: {x: 0.5, y: 0.024390243}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d903e2a3cea492348a573ff946966e8c
+      internalID: -314017151
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_walk_3
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 458
+        width: 160
+        height: 410
+      alignment: 9
+      pivot: {x: 0.49375, y: 0.024390243}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9adcee5817cf2c24283e783b4f09f9e7
+      internalID: 74069354
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_walk_4
+      rect:
+        serializedVersion: 2
+        x: 592
+        y: 458
+        width: 160
+        height: 410
+      alignment: 9
+      pivot: {x: 0.5, y: 0.024390243}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b0b5e8e9171f984e8a511f31061c771
+      internalID: 1930751524
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_walk_5
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 10
+        width: 160
+        height: 410
+      alignment: 9
+      pivot: {x: 0.5125, y: 0.024390243}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f18e1608e8b69a341a644f1405231a63
+      internalID: -1142933336
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_walk_6
+      rect:
+        serializedVersion: 2
+        x: 208
+        y: 10
+        width: 160
+        height: 410
+      alignment: 9
+      pivot: {x: 0.50625, y: 0.024390243}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 68937f47fb1956d429c3a397c720fb1d
+      internalID: -1737897697
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_walk_7
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 10
+        width: 160
+        height: 410
+      alignment: 9
+      pivot: {x: 0.4875, y: 0.024390243}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: beaedd459b244174093ae7f240898f20
+      internalID: -1677232910
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_walk_8
+      rect:
+        serializedVersion: 2
+        x: 592
+        y: 10
+        width: 160
+        height: 410
+      alignment: 9
+      pivot: {x: 0.49375, y: 0.024390243}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4dd5f055d704be24d98abb9ca04aaee8
+      internalID: 195659026
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: d7933cc018c1eac4c98a7dd20539311a
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      ghost_walk_1: -2088858168
+      ghost_walk_2: -314017151
+      ghost_walk_3: 74069354
+      ghost_walk_4: 1930751524
+      ghost_walk_5: -1142933336
+      ghost_walk_6: -1737897697
+      ghost_walk_7: -1677232910
+      ghost_walk_8: 195659026
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,0 +1,111 @@
+using UnityEngine;
+
+namespace MergeDrop
+{
+    /// <summary>배경의 길 끝에서 도로를 따라 터벅터벅 걸어오는 귀신. 남은 거리를 계산하고, 거리에 맞는 자리와 크기, 빛으로 그린다.</summary>
+    public class Ghost : MonoBehaviour
+    {
+        // 배경(-20)보다 앞, 통 안쪽(-5)보다 뒤에 그린다.
+        const int SortingOrder = -10;
+
+        // 도로 위 깊이. 1이 화면 바로 앞이고, 작을수록 멀다.
+        const float FarDepth = 0.067f;
+        const float NearDepth = 1f;
+
+        // 깊이 1에서의 키. 멀 때는 사람만 하고, 다가올수록 비정상적으로 커져 머리가 늘 통 위로 보인다.
+        const float FarHeight = 9f;
+        const float NearHeight = 16.9f;
+
+        // 걸음. 한 걸음 중 앞부분에만 나아가고 나머지는 발을 디딘 채 멈춘다. 높이는 키에 대한 비율이다.
+        const float MovePart = 0.65f;
+        const float StepLift = 0.035f;
+        const float LandingDip = 0.012f;
+        const float SwayAngle = 0.3f;
+
+        // 가로등 빛을 못 받을 때의 밝기. 코앞에서는 어두워도 형체는 보이게 조금 올린다.
+        const float FarAmbient = 0.02f;
+        const float NearAmbient = 0.2f;
+        static readonly Color LampColor = new Color(1f, 0.93f, 0.72f);
+
+        GameConfig config;
+        StageManager stage;
+        SpriteRenderer figure;
+        float shownDistance;
+
+        /// <summary>남은 거리. 1이면 가장 멀고 0이면 도착.</summary>
+        public float Distance { get; private set; }
+
+        public bool HasArrived => Distance <= 0f;
+
+        float Depth => Mathf.Lerp(NearDepth, FarDepth, shownDistance);
+
+        public void Init(GameConfig gameConfig, StageManager stageManager)
+        {
+            config = gameConfig;
+            stage = stageManager;
+
+            figure = gameObject.AddComponent<SpriteRenderer>();
+            figure.sortingOrder = SortingOrder;
+
+            ResetDistance();
+        }
+
+        public void ResetDistance() => SetDistance(1f);
+
+        public void Approach(float deltaTime) => SetDistance(Distance - deltaTime / config.GhostArriveTime);
+
+        public void SetDistance(float distance)
+        {
+            Distance = Mathf.Clamp01(distance);
+
+            // 남은 거리는 일정하게 줄지만, 보이는 자리는 한 걸음씩 끊어서 옮긴다.
+            float stepCount = Mathf.Max(1f, Mathf.Round(config.GhostArriveTime / config.GhostStepTime));
+            float walked = (1f - Distance) * stepCount;
+            int step = Mathf.FloorToInt(walked);
+            float phase = walked - step;
+            float move = Mathf.Clamp01(phase / MovePart);
+            shownDistance = 1f - (step + Mathf.SmoothStep(0f, 1f, move)) / stepCount;
+
+            // 내딛는 동안 몸이 들렸다가, 발을 디디면 무게가 실려 살짝 내려앉는다.
+            float lift = move < 1f
+                ? StepLift * Mathf.Sin(move * Mathf.PI)
+                : -LandingDip * Mathf.Sin((phase - MovePart) / (1f - MovePart) * Mathf.PI);
+
+            // 왼발, 오른발을 번갈아 디디며 그쪽으로 기운다.
+            float side = step % 2 == 0 ? 1f : -1f;
+            float sway = SwayAngle * Mathf.SmoothStep(-side, side, move);
+
+            ShowWalkFrame(step, move);
+
+            // 그림은 높이 1, 기준점은 발끝이다. 발은 도로를 딛고, 가까워지면 통 뒤로 가려진다.
+            float height = Depth * Mathf.Lerp(NearHeight, FarHeight, shownDistance);
+            transform.localScale = new Vector3(height, height, 1f);
+            transform.SetPositionAndRotation(
+                new Vector3(0f, stage.RoadY(Depth) + lift * height, 0f),
+                Quaternion.Euler(0f, 0f, sway));
+        }
+
+        // 한 걸음 동안 절반의 그림을 차례로 보여 주고, 발을 디딘 마지막 그림에서 멈춘다.
+        void ShowWalkFrame(int step, float move)
+        {
+            var frames = config.GhostWalkFrames;
+            int perStep = frames.Length / 2;
+            if (perStep == 0)
+                return;
+
+            int frame = Mathf.Min((int)(move * perStep), perStep - 1);
+            figure.sprite = frames[step % 2 * perStep + frame];
+        }
+
+        // 가로등이 Update에서 밝기를 정한 뒤에 받아 쓴다.
+        void LateUpdate()
+        {
+            float ambient = Mathf.Lerp(NearAmbient, FarAmbient, shownDistance);
+            float light = Mathf.Max(ambient, stage.Lamps.LightAt(Depth));
+
+            var color = LampColor.linear * light;
+            color.a = 1f;
+            figure.color = color.gamma;
+        }
+    }
+}
