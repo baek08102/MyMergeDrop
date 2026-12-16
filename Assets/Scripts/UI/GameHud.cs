@@ -2,20 +2,22 @@ using UnityEngine;
 
 namespace MergeDrop
 {
-    /// <summary>점수, 다음 단계, 클리어·게임오버 문구를 IMGUI로 그린다.</summary>
+    /// <summary>점수, 다음 단계, 클리어·게임오버 문구를 IMGUI로 그리고, 그 위에 눈 깜빡임을 덮는다.</summary>
     public class GameHud : MonoBehaviour
     {
         GameConfig config;
         GameManager game;
         Dropper dropper;
+        EyeBlink blink;
         GUIStyle textStyle;
         GUIStyle bigStyle;
 
-        public void Init(GameConfig gameConfig, GameManager owner, Dropper drop)
+        public void Init(GameConfig gameConfig, GameManager owner, Dropper drop, EyeBlink eyeBlink)
         {
             config = gameConfig;
             game = owner;
             dropper = drop;
+            blink = eyeBlink;
         }
 
         void OnGUI()
@@ -50,6 +52,9 @@ namespace MergeDrop
                 string restart = game.CanRestart ? "클릭해서 다시 시작" : " ";
                 GUI.Label(area, $"{result}\n<size={(int)(unit * 0.9f)}>{restart}</size>", bigStyle);
             }
+
+            // 글자까지 모두 덮어야 하므로 맨 마지막에 그린다.
+            blink.Draw();
         }
 
         string UseHint()
@@ -83,8 +88,8 @@ namespace MergeDrop
 
             textStyle = new GUIStyle(GUI.skin.label)
             {
+                font = config.Font,
                 fontSize = fontSize,
-                fontStyle = FontStyle.Bold,
                 alignment = TextAnchor.MiddleLeft,
                 richText = true,
             };

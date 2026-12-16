@@ -11,9 +11,6 @@ namespace MergeDrop
     [RequireComponent(typeof(Rigidbody2D), typeof(CircleCollider2D))]
     public class Cell : MonoBehaviour
     {
-        // 쓸 수 있는 무구에 커서를 올렸을 때 그림만 키우는 비율.
-        const float HighlightScale = 1.1f;
-
         static int nextSerial;
         static readonly List<Vector2> outlinePoints = new List<Vector2>();
 
@@ -24,6 +21,8 @@ namespace MergeDrop
 
         GameConfig config;
         CellSpawner spawner;
+        CellGlow glow;
+        int normalOrder;
         bool isHighlighted;
 
         /// <summary>합체로 새 단계가 생겼을 때. 인자는 새로 생긴 단계.</summary>
@@ -55,6 +54,7 @@ namespace MergeDrop
             Level = level;
             Serial = nextSerial++;
             SpawnTime = Time.time;
+            normalOrder = visual.sortingOrder;
             ApplyConfig();
         }
 
@@ -73,25 +73,33 @@ namespace MergeDrop
             circle.enabled = !useOutline;
             outline.enabled = useOutline;
 
-            ApplyVisualScale();
+            visual.transform.localScale = new Vector3(diameter, diameter, 1f);
             visual.sprite = sprite;
             visual.color = config.Color(Level);
+
+            if (isHighlighted)
+                SetHighlight(true);
         }
 
         /// <summary>point가 이 공 위인지. 실제로 부딪히는 모양으로 잰다.</summary>
         public bool Covers(Vector2 point) => outline.enabled ? outline.OverlapPoint(point) : circle.OverlapPoint(point);
 
-        /// <summary>쓸 수 있다는 표시로 그림을 살짝 키운다. 부딪히는 크기는 그대로다.</summary>
+        /// <summary>쓸 수 있다는 표시로 윤곽을 따라 빛을 낸다. 빛이 옆 공에 가려지지 않게 그림도 앞으로 올린다.</summary>
         public void SetHighlight(bool highlighted)
         {
             isHighlighted = highlighted;
-            ApplyVisualScale();
-        }
+            visual.sortingOrder = highlighted ? normalOrder + 2 : normalOrder;
 
-        void ApplyVisualScale()
-        {
-            float size = Radius * 2f * (isHighlighted ? HighlightScale : 1f);
-            visual.transform.localScale = new Vector3(size, size, 1f);
+            if (highlighted)
+            {
+                if (glow == null)
+                    glow = CellGlow.Create(visual.transform, config.GlowMaterial);
+                glow.Show(visual.sprite, Radius * 2f, normalOrder + 1);
+            }
+            else if (glow != null)
+            {
+                glow.Hide();
+            }
         }
 
         // 스프라이트는 지름 1 기준이므로 윤곽도 지름만큼 키운다.
@@ -103,6 +111,16 @@ namespace MergeDrop
 
             outline.pathCount = 1;
             outline.SetPath(0, outlinePoints);
+        }
+
+        /// <summary>타서 사라지는 모습을 남기고 공을 없앤다. 부딪히는 몸체는 바로 없어진다.</summary>
+        public void Burn()
+        {
+            if (IsRemoving)
+                return;
+
+            BurnEffect.Play(visual, config.BurnMaterial, config.BurnTime);
+            Remove();
         }
 
         /// <summary>물리를 바로 끄고 공을 없앤다. Destroy만 하면 프레임 끝까지 다른 공을 밀어낸다.</summary>

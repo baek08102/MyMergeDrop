@@ -12,15 +12,25 @@ namespace MergeDrop
         [SerializeField] GameConfig config;
         [SerializeField] Cell cellPrefab;
 
+        // 남은 거리가 이만큼 줄면 중간, 코앞으로 본다.
+        const float MiddleDistance = 0.5f;
+        const float CloseDistance = 0.2f;
+
         readonly List<Cell> cells = new List<Cell>();
 
         StageManager stage;
         Ghost ghost;
         JumpScare jumpScare;
+        GlassMarks glassMarks;
+        CameraShake shake;
+        DangerOverlay danger;
+        ScreenFlash flash;
         CellSpawner spawner;
         Dropper dropper;
         float overTimer;
         float endedAt;
+        float pendingPush;
+        float flashWait;
         int configVersion;
 
         public int Score { get; private set; }
@@ -43,6 +53,18 @@ namespace MergeDrop
             ghost = CreateChild<Ghost>("Ghost");
             ghost.Init(config, stage);
 
+            glassMarks = CreateChild<GlassMarks>("GlassMarks");
+            glassMarks.Init(config, cam);
+
+            shake = CreateChild<CameraShake>("CameraShake");
+            shake.Init(config, cam);
+
+            danger = CreateChild<DangerOverlay>("DangerOverlay");
+            danger.Init(config, cam);
+
+            flash = CreateChild<ScreenFlash>("ScreenFlash");
+            flash.Init(config, cam);
+
             jumpScare = CreateChild<JumpScare>("JumpScare");
             jumpScare.Init(config, cam);
 
@@ -53,9 +75,12 @@ namespace MergeDrop
             dropper = CreateChild<Dropper>("Dropper");
             dropper.Init(config, stage, spawner);
 
-            CreateChild<PlayerController>("Player").Init(this, dropper, cam);
+            CreateChild<PlayerController>("Player").Init(this, dropper, cam, shake);
 
-            gameObject.AddComponent<GameHud>().Init(config, this, dropper);
+            var blink = CreateChild<EyeBlink>("EyeBlink");
+            blink.Init(config, this);
+
+            gameObject.AddComponent<GameHud>().Init(config, this, dropper, blink);
 
             configVersion = config.Version;
         }
@@ -72,10 +97,49 @@ namespace MergeDrop
             overTimer = anyOver ? overTimer + Time.deltaTime : 0f;
             stage.ShowDanger(anyOver, Mathf.Clamp01(overTimer / config.OverLimit));
 
-            ghost.Approach(Time.deltaTime);
+            MoveGhost();
+            ShowGhostDistance(ghost.Distance);
 
             if (overTimer >= config.OverLimit || ghost.HasArrived)
                 EndGame(GameState.GameOver);
+        }
+
+        // 무구를 쓴 뒤 번쩍일 때까지는 귀신이 멈춰 있다가, 가장 밝은 순간에 물러난다.
+        void MoveGhost()
+        {
+            if (pendingPush <= 0f)
+            {
+                ghost.Approach(Time.deltaTime);
+                return;
+            }
+
+            flashWait -= Time.deltaTime;
+            if (flashWait > 0f)
+                return;
+
+            flash.Play();
+            ghost.Retreat(pendingPush);
+            pendingPush = 0f;
+        }
+
+        // 남은 거리에 맞춰 가로등, 손자국과 금, 떨림, 붉은 빛을 바꾼다. 조각과 조작은 건드리지 않는다.
+        void ShowGhostDistance(float distance)
+        {
+            float closeness = Mathf.InverseLerp(CloseDistance, 0f, distance);
+            stage.Lamps.FollowGhost(ghost.Depth);
+            glassMarks.SetDistance(distance);
+            shake.SetDistance(Mathf.InverseLerp(MiddleDistance, CloseDistance, distance), closeness);
+            danger.SetCloseness(closeness);
+        }
+
+        // 게임이 끝나거나 다시 시작할 때, 기다리던 번쩍임을 취소하고 거리에 따른 연출을 모두 멈춘다.
+        void StopEffects()
+        {
+            pendingPush = 0f;
+            flash.Stop();
+            glassMarks.SetDistance(1f);
+            shake.Stop();
+            danger.Stop();
         }
 
         /// <summary>point에 있는, 지금 쓸 수 있는 무구. 없으면 null.</summary>
@@ -92,15 +156,17 @@ namespace MergeDrop
             return null;
         }
 
-        /// <summary>무구를 써서 없애고 귀신을 물러나게 한다. 점수는 주지 않는다.</summary>
+        /// <summary>무구를 태워 없애고, 잠시 뒤 화면이 번쩍이는 순간 귀신을 물러나게 한다. 점수는 주지 않는다.</summary>
         public void Use(Cell cell)
         {
             if (State != GameState.Playing || cell.IsRemoving)
                 return;
 
-            float push = config.GhostPush(cell.Level);
-            cell.Remove();
-            ghost.Retreat(push);
+            // 번쩍이기 전에 또 쓰면 물러나는 양만 더해, 한 번 번쩍일 때 함께 물러난다.
+            if (pendingPush <= 0f)
+                flashWait = config.FlashDelay;
+            pendingPush += config.GhostPush(cell.Level);
+            cell.Burn();
         }
 
         public void TryRestart()
@@ -117,6 +183,7 @@ namespace MergeDrop
             Score = 0;
             overTimer = 0f;
             jumpScare.Hide();
+            StopEffects();
             ghost.ResetDistance();
             stage.Lamps.ResetAll();
             SetState(GameState.Playing);
@@ -130,6 +197,7 @@ namespace MergeDrop
                 return;
 
             endedAt = Time.unscaledTime;
+            StopEffects();
             SetState(result);
             if (result == GameState.GameOver)
                 jumpScare.Play();

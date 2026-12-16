@@ -9,9 +9,11 @@ namespace MergeDrop
     public static class ShapeFactory
     {
         const int CircleTextureSize = 256;
+        const int VignetteTextureSize = 256;
 
         static Sprite circle;
         static Sprite square;
+        static Sprite vignette;
 
         public static Sprite Circle
         {
@@ -40,6 +42,45 @@ namespace MergeDrop
                 }
                 return square;
             }
+        }
+
+        /// <summary>가운데는 투명하고 가장자리로 갈수록 진해지는 흰 그림. 화면 크기로 늘려서 쓴다.</summary>
+        public static Sprite Vignette
+        {
+            get
+            {
+                if (vignette == null)
+                    vignette = CreateVignetteSprite();
+                return vignette;
+            }
+        }
+
+        static Sprite CreateVignetteSprite()
+        {
+            const int size = VignetteTextureSize;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                name = "VignetteTexture",
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp,
+            };
+
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    var fromCenter = new Vector2(x, y) / (size - 1) * 2f - Vector2.one;
+                    float alpha = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 1.3f, fromCenter.magnitude));
+                    pixels[y * size + x] = new Color32(255, 255, 255, (byte)(255 * alpha));
+                }
+            }
+
+            tex.SetPixels32(pixels);
+            tex.Apply();
+            var sprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
+            sprite.name = "Vignette";
+            return sprite;
         }
 
         static Sprite CreateCircleSprite()

@@ -14,16 +14,18 @@ namespace MergeDrop
         GameManager game;
         Dropper dropper;
         Camera cam;
+        CameraShake shake;
         InputAction pointAction;
         InputAction clickAction;
         Cell hovered;
         bool isChoosing;
 
-        public void Init(GameManager owner, Dropper drop, Camera camera)
+        public void Init(GameManager owner, Dropper drop, Camera camera, CameraShake cameraShake)
         {
             game = owner;
             dropper = drop;
             cam = camera;
+            shake = cameraShake;
 
             pointAction = InputSystem.actions.FindAction("UI/Point", true);
             clickAction = InputSystem.actions.FindAction("UI/Click", true);
@@ -46,7 +48,7 @@ namespace MergeDrop
                 HandleClick();
         }
 
-        // 누르기 전에 무엇을 쓰게 될지 보이도록 커서 밑의 무구를 키운다.
+        // 누르기 전에 무엇을 쓰게 될지 보이도록 커서 밑의 무구를 빛나게 한다.
         void Hover(Cell cell)
         {
             if (cell == hovered)
@@ -69,10 +71,12 @@ namespace MergeDrop
                 game.Use(hovered);
         }
 
+        // 카메라가 떨려도 떨어지는 자리는 흔들리지 않게, 떨리기 전 카메라를 기준으로 잰다.
         Vector2 PointerWorldPosition()
         {
             Vector2 screen = pointAction.ReadValue<Vector2>();
-            return cam.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -cam.transform.position.z));
+            Vector2 world = cam.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -cam.transform.position.z));
+            return world - shake.Offset;
         }
     }
 }

@@ -58,7 +58,8 @@ namespace MergeDrop
             if (cam == null)
                 return;
 
-            cam.backgroundColor = new Color(0.13f, 0.14f, 0.2f);
+            // 카메라가 떨리면 배경 밖이 살짝 보이므로, 밤 풍경에 묻히는 검은색으로 둔다.
+            cam.backgroundColor = Color.black;
             float top = ViewTopY;
             float bottom = FloorTopY - WallThickness - 0.5f;
             float halfHeight = (top - bottom) * 0.5f;
