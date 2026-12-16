@@ -38,7 +38,7 @@ namespace MergeDrop
             DrawSprite(nextRect, config.Sprite(next));
             GUI.color = prevColor;
 
-            if (game.State != GameState.Playing)
+            if (game.IsResultVisible)
             {
                 string result = game.State == GameState.Cleared
                     ? "여의주 완성!"

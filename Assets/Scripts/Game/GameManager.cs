@@ -4,7 +4,7 @@ using UnityEngine;
 namespace MergeDrop
 {
     /// <summary>
-    /// 게임 흐름 관리. 시작할 때 스테이지, 스포너, 드로퍼, 입력, HUD를 만들어 연결하고
+    /// 게임 흐름 관리. 시작할 때 스테이지, 귀신, 스포너, 드로퍼, 입력, HUD를 만들어 연결하고
     /// 점수, 게임 상태, 게임오버 판정, 재시작을 맡는다.
     /// </summary>
     public class GameManager : MonoBehaviour
@@ -15,6 +15,8 @@ namespace MergeDrop
         readonly List<Cell> cells = new List<Cell>();
 
         StageManager stage;
+        Ghost ghost;
+        JumpScare jumpScare;
         CellSpawner spawner;
         Dropper dropper;
         float overTimer;
@@ -26,7 +28,10 @@ namespace MergeDrop
         public IReadOnlyList<Cell> Cells => cells;
 
         /// <summary>게임이 끝난 직후의 연속 클릭으로 결과를 못 보고 넘어가지 않게 잠깐 기다린다.</summary>
-        public bool CanRestart => State != GameState.Playing && Time.unscaledTime - endedAt >= config.RestartDelay;
+        public bool CanRestart => IsResultVisible && Time.unscaledTime - endedAt >= config.RestartDelay;
+
+        /// <summary>결과 문구를 보여 줄 때인지. 게임오버 장면이 나오는 동안은 아니다.</summary>
+        public bool IsResultVisible => State != GameState.Playing && !jumpScare.IsPlaying;
 
         void Start()
         {
@@ -34,6 +39,12 @@ namespace MergeDrop
 
             stage = CreateChild<StageManager>("Stage");
             stage.Init(config, cam);
+
+            ghost = CreateChild<Ghost>("Ghost");
+            ghost.Init(config, stage);
+
+            jumpScare = CreateChild<JumpScare>("JumpScare");
+            jumpScare.Init(config, cam);
 
             spawner = CreateChild<CellSpawner>("Cells");
             spawner.Init(config, cellPrefab);
@@ -61,7 +72,9 @@ namespace MergeDrop
             overTimer = anyOver ? overTimer + Time.deltaTime : 0f;
             stage.ShowDanger(anyOver, Mathf.Clamp01(overTimer / config.OverLimit));
 
-            if (overTimer >= config.OverLimit)
+            ghost.Approach(Time.deltaTime);
+
+            if (overTimer >= config.OverLimit || ghost.HasArrived)
                 EndGame(GameState.GameOver);
         }
 
@@ -78,6 +91,9 @@ namespace MergeDrop
 
             Score = 0;
             overTimer = 0f;
+            jumpScare.Hide();
+            ghost.ResetDistance();
+            stage.Lamps.ResetAll();
             SetState(GameState.Playing);
             dropper.ResetQueue();
         }
@@ -90,6 +106,8 @@ namespace MergeDrop
 
             endedAt = Time.unscaledTime;
             SetState(result);
+            if (result == GameState.GameOver)
+                jumpScare.Play();
         }
 
         // 드롭과 합체는 플레이 중에만 된다.

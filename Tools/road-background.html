@@ -1,0 +1,91 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>게임 배경: 밤의 자유로</title>
+<!-- 1920x1080 헤드리스 브라우저로 캡처해 Assets/Sprites/Stage/ 에 저장한다.
+  그냥 열기: 가로등이 모두 켜진 완성 그림
+  ?layer=off: 불 꺼진 배경 -> road_background.png
+  ?layer=1 ~ 6: 가로등 한 쌍의 불빛만, 1이 가장 멀다 -> lamp_glow_1.png ~ lamp_glow_6.png (검은 바탕, 배경에 더해서 쓴다)
+  통이 화면 아래 가운데를 가리므로 지평선(HY)을 위쪽에 둔다. -->
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style></head><body><canvas id="c" width="1920" height="1080"></canvas><script>
+const W=1920,H=1080,VX=960,HY=350,GY=800,cv=document.getElementById('c'),g=cv.getContext('2d');
+let seed=77;const R=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const rr=(a,b)=>a+(b-a)*R(),P=(X,s,h=0)=>[VX+X*s,HY+(GY-h)*s];
+// 한 선을 여러 번 덧그어 지저분한 먹선처럼 만든다
+function ink(x1,y1,x2,y2,w=2,a=.8,n=3,j=3,col='4,5,6'){const L=Math.hypot(x2-x1,y2-y1),k=Math.max(2,Math.ceil(L/28));
+ for(let i=0;i<n;i++){let ox=rr(-j,j),oy=rr(-j,j);const e=rr(-.03,.05),f=rr(.95,1.05);let px,py;
+  for(let q=0;q<=k;q++){const t=e+(f-e)*q/k;ox+=rr(-j,j)*.35;oy+=rr(-j,j)*.35;ox*=.9;oy*=.9;const x=x1+(x2-x1)*t+ox,y=y1+(y2-y1)*t+oy;
+   if(q&&R()>.05){g.strokeStyle=`rgba(${col},${a*rr(.45,1)})`;g.lineWidth=Math.max(.4,w*rr(.35,1.25));g.beginPath();g.moveTo(px,py);g.lineTo(x,y);g.stroke()}px=x;py=y}}}
+function poly(p,f){g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.closePath();if(f){g.fillStyle=f;g.fill()}}
+function hatch(p,n,ang,len,w,a,col){g.save();poly(p);g.clip();const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ for(let i=0;i<n;i++){const x=rr(x0,x1),y=rr(y0,y1),l=len*rr(.3,1.3),t=ang+rr(-.16,.16);ink(x,y,x+Math.cos(t)*l,y+Math.sin(t)*l,w*rr(.5,1.4),a*rr(.3,1),1,1.5,col)}g.restore()}
+function glow(x,y,r,c,a){const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(${c},${a})`);q.addColorStop(.25,`rgba(${c},${a*.42})`);q.addColorStop(1,`rgba(${c},0)`);g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)}
+function branch(x,y,a,l,w,d){const x2=x+Math.cos(a)*l,y2=y+Math.sin(a)*l;ink(x,y,x2,y2,w,.95,w>5?6:3,w*.28+1);if(d<=0)return;const n=d>3?2:R()<.55?3:2;for(let i=0;i<n;i++)branch(x2,y2,a+rr(-.75,.75),l*rr(.6,.86),w*.62,d-1)}
+
+function paint(lit){seed=77;
+// 하늘
+let q=g.createLinearGradient(0,0,0,HY+60);q.addColorStop(0,'#050707');q.addColorStop(.55,'#141a19');q.addColorStop(1,'#39423b');g.fillStyle=q;g.fillRect(0,0,W,H);
+glow(VX,HY-20,760,'126,138,112',.34);
+hatch([[0,0],[W,0],[W,HY],[0,HY]],2600,1.45,150,2,.34,'2,4,4');hatch([[0,0],[W,0],[W,HY],[0,HY]],700,1.75,120,1.4,.12,'120,132,112');
+hatch([[0,0],[W,0],[W,HY],[0,HY]],900,.78,110,1.5,.3,'2,3,3');hatch([[0,0],[W,0],[W,170],[0,170]],1100,2.2,120,2.2,.42,'1,2,2');
+// 먼 산
+let m=[[0,HY+30]];for(let x=0;x<=W;x+=24)m.push([x,HY-34-46*Math.sin(x*.0042+1)-26*Math.sin(x*.013)-rr(0,9)-Math.abs(x-VX)*.05]);m.push([W,HY+30]);poly(m,'#111615');hatch(m,900,1.2,40,1.6,.7,'3,4,4');for(let i=2;i<m.length-1;i++)ink(...m[i-1],...m[i],2.4,.9,3,3);
+// 땅
+q=g.createLinearGradient(0,HY,0,H);q.addColorStop(0,'#2c332d');q.addColorStop(.25,'#151a18');q.addColorStop(1,'#070908');g.fillStyle=q;g.fillRect(0,HY,W,H-HY);
+hatch([[0,HY],[W,HY],[W,H],[0,H]],2200,.04,90,2.4,.5,'2,3,3');
+// 도로
+const road=[P(-14,.0),P(14,.0),P(800,1),P(-800,1)];q=g.createLinearGradient(0,HY,0,H);q.addColorStop(0,'#59604f');q.addColorStop(.2,'#343a34');q.addColorStop(1,'#141716');poly(road,q);
+g.save();poly(road);g.clip();
+for(let i=0;i<1500;i++){const s=Math.pow(R(),1.6)+.01,X=rr(-780,780),s2=s*rr(1.04,1.28);ink(...P(X,s),...P(X,s2),2.6*s+.5,.5,1,1,R()<.2?'112,118,98':'3,4,4')}
+for(let i=0;i<900;i++){const s=Math.pow(R(),1.5)+.02,X=rr(-780,780),l=rr(20,150);ink(...P(X,s),...P(X+l,s*rr(.99,1.02)),2.2*s+.4,.45,1,1)}
+for(let i=0;i<34;i++){let s=rr(.14,1),X=rr(-700,700),a=rr(-1,1);for(let k=0;k<20;k++){a+=rr(-.6,.6);a*=.9;const X2=X+a*26+rr(-9,9),s2=s*(1+rr(.004,.02));ink(...P(X,s),...P(X2,s2),4.2*s*(1-k/24)+.5,.9,3,2.5*s);if(R()<.22)ink(...P(X2,s2),...P(X2+rr(-60,60),s2*rr(1,1.03)),2.4*s+.4,.85,2,2);X=X2;s=s2}}
+for(const X of[-210,-150])for(let s=.05;s<1;s*=1.06)ink(...P(X+Math.sin(s*5)*60,s),...P(X+Math.sin(s*5.3)*60,s*1.07),26*s,.3,3,4*s);
+g.restore();
+// 차선
+for(let s=.035;s<1;s*=1.55){const e=s*1.24;poly([P(-9,s),P(9,s),P(9,e),P(-9,e)],`rgba(150,146,112,${.5-.14*s})`);g.save();poly([P(-11,s),P(11,s),P(11,e),P(-11,e)]);g.clip();for(let i=0;i<60;i++){const a=P(rr(-12,12),rr(s,e));ink(...a,a[0]+rr(-14,14)*s,a[1]+rr(-40,40)*s,4*s+.4,.85,1,1,'14,17,16')}g.restore()}
+for(const d of[-1,1])for(let s=.02;s<1;s*=1.09){ink(...P(d*700,s),...P(d*700,s*1.09),9*s,.42,2,2*s+.5,'140,138,108');ink(...P(d*800,s),...P(d*800,s*1.09),8*s+1,.95,4,5*s+1)}
+// 강 쪽 철책과 철조망
+let ps=null;for(let s=.04;s<1.2;s*=1.2){const b=P(-1080,s),t=P(-1080,s,430);ink(...b,...t,15*s+1,.95,5,3*s+.6);ink(...t,t[0]-60*s,t[1]-70*s,9*s+.8,.95,4,3*s+.5);ink(...t,t[0]+60*s,t[1]-70*s,9*s+.8,.95,4,3*s+.5);
+ if(ps)for(const h of[40,110,180,250,320,390,430,465,498]){const o=h>430?(h-430)*-.85:0;ink(...P(-1080+o,ps,h),...P(-1080+o,s,h),3.4*s+.5,.85,2,3*s+.6);if(h>380)for(let k=0;k<6;k++){const z=rr(ps,s),c=P(-1080+o,z,h);ink(c[0]-13*z,c[1]-13*z,c[0]+13*z,c[1]+13*z,3*z+.4,.9,1,1);ink(c[0]+13*z,c[1]-13*z,c[0]-13*z,c[1]+13*z,3*z+.4,.9,1,1)}}ps=s}
+// 오른쪽 가드레일
+ps=null;for(let s=.04;s<1.3;s*=1.24){ink(...P(960,s),...P(960,s,120),20*s+1,.95,5,3*s+.5);if(ps){poly([P(950,ps,125),P(950,s,125),P(950,s,70),P(950,ps,70)],'rgba(34,40,36,.9)');for(const h of[125,98,70])ink(...P(950,ps,h),...P(950,s,h),6*s+.5,.9,4,3*s+.5);for(let k=0;k<8;k++){const z=rr(ps,s),c=P(950,z,rr(80,125));ink(...c,c[0]+rr(-3,3)*z,c[1]+rr(30,95)*z,6*z,.6,2,1,'40,20,12')}}ps=s}
+// 전봇대와 엉킨 전선
+const poles=[.1,.17,.3,.52].map(s=>({s,b:P(1390,s),t:P(1370+rr(-60,60),s,1350)}));for(const o of poles){const s=o.s;ink(...o.b,...o.t,46*s,.95,12,9*s);for(const h of[60,170]){const y=o.t[1]+h*s;ink(o.t[0]-190*s,y+rr(-14,14)*s,o.t[0]+190*s,y+rr(-14,14)*s,17*s+.6,.95,6,4*s);for(const k of[-170,-100,100,170])ink(o.t[0]+k*s,y,o.t[0]+k*s,y-38*s,13*s,.95,3,2*s)}g.fillStyle='#060808';g.fillRect(o.t[0]+26*s,o.t[1]+230*s,90*s,150*s);hatch([[o.t[0]+20*s,o.t[1]+220*s],[o.t[0]+126*s,o.t[1]+220*s],[o.t[0]+126*s,o.t[1]+390*s],[o.t[0]+20*s,o.t[1]+390*s]],40,1.5,60*s,3*s,.8,'40,46,40')}
+function wire(x1,y1,x2,y2,sag,w){let px=x1,py=y1;for(let i=1;i<=26;i++){const t=i/26,x=x1+(x2-x1)*t,y=y1+(y2-y1)*t+sag*4*t*(1-t)+rr(-1.5,1.5);ink(px,py,x,y,w,.9,2,1);px=x;py=y}}
+for(let i=1;i<poles.length;i++){const a=poles[i-1],b=poles[i];for(const h of[60,170])for(const k of[-170,-100,0,100,170])wire(a.t[0]+k*a.s,a.t[1]+(h-38)*a.s,b.t[0]+k*b.s,b.t[1]+(h-38)*b.s,rr(40,150)*b.s,5*b.s+.5)}
+{const b=poles[3];for(let i=0;i<9;i++)wire(b.t[0]+rr(-90,90),b.t[1]+rr(0,90),rr(1900,2050),rr(-120,160),rr(10,70),rr(1.5,4));for(let i=0;i<7;i++)wire(b.t[0]+rr(-90,60),b.t[1]+rr(10,90),-40,rr(-60,190),rr(60,190),rr(1.2,3.4));const o=b.t;for(let i=0;i<16;i++){const x=o[0]+rr(-60,60),y=o[1]+rr(60,180);wire(x,y,x+rr(-70,70),y+rr(-20,60),rr(10,60),rr(1,3))}}
+// 가로등: 멀수록 먼저. 빛은 병든 누런색
+const lamps=[.075,.12,.19,.3,.47,.74];for(const s of lamps)for(const d of[-1,1]){const isLit=lit(lamps.indexOf(s)+1);const b=P(d*900,s),t=P(d*900,s,1230),lean=rr(-16,16)*s,e=[t[0]-d*210*s+lean,t[1]-18*s];t[0]+=lean;
+ g.globalCompositeOperation='lighter';const on=rr(.65,1);if(isLit){glow(e[0],e[1],330*s+24,'176,158,84',.5*on);glow(e[0],e[1],70*s+7,'240,224,150',.8*on);
+ const f=P(d*660,s);q=g.createLinearGradient(0,e[1],0,f[1]);q.addColorStop(0,`rgba(150,140,80,${.3*on})`);q.addColorStop(1,'rgba(150,140,80,.05)');g.filter=`blur(${26*s+2}px)`;poly([[e[0]-20*s,e[1]],[e[0]+20*s,e[1]],[f[0]+250*s,f[1]],[f[0]-250*s,f[1]]],q);g.filter='none';
+ g.save();g.translate(f[0],f[1]);g.scale(1,.2);glow(0,0,420*s,'150,140,86',.6*on);g.restore()}g.globalCompositeOperation='source-over';
+ ink(...b,...t,22*s+1,.97,8,5*s+.6);for(let k=0;k<9;k++){const u=rr(0,.9),x=b[0]+(t[0]-b[0])*u,y=b[1]+(t[1]-b[1])*u;ink(x+rr(-16,16)*s,y,x+rr(-26,26)*s,y-rr(60,260)*s,5*s+.5,.85,2,5*s);ink(x+rr(-9,9)*s,y,x+rr(-9,9)*s,y-rr(30,150)*s,4*s+.3,.45,1,2*s,"116,112,78")}ink(...t,...e,15*s+.8,.97,6,4*s+.5);ink(e[0]-34*s,e[1]-5*s,e[0]+34*s,e[1]-5*s,22*s+1,.97,4,2*s);g.fillStyle=isLit?'rgba(250,238,176,.92)':'rgba(52,54,46,.9)';g.fillRect(e[0]-24*s,e[1]+3*s,48*s,9*s+1)}
+// 기울어진 표지판
+{const s=.36,b=P(1080,s),t=P(1120,s,900),x=t[0],y=t[1];ink(...b,x,y,20*s+2,.95,7,3);g.save();g.translate(x,y);g.rotate(.09);const w=96,h=64;g.fillStyle='#1d2b25';g.fillRect(-w,-h,w*2,h*2);g.fillStyle='rgba(172,176,150,.62)';g.font='700 56px "Malgun Gothic"';g.textAlign='center';g.textBaseline='middle';g.fillText('자유로',0,0);hatch([[-w,-h],[w,-h],[w,h],[-w,h]],230,1.4,60,2.4,.8,'6,9,8');hatch([[-w,-h],[w,-h],[w,h],[-w,h]],60,1.55,70,3,.5,'58,28,16');for(const l of[[-w,-h,w,-h],[w,-h,w,h],[w,h,-w,h],[-w,h,-w,-h]])ink(...l,5,.97,6,4);g.restore()}
+// 안개
+g.globalCompositeOperation='screen';for(let i=0;i<46;i++){const x=rr(-100,W+100),y=HY+rr(-30,120),r=rr(120,420);g.save();g.translate(x,y);g.scale(1,rr(.1,.24));glow(0,0,r,'112,124,104',rr(.05,.17));g.restore()}glow(VX,HY+16,250,'158,166,134',.36);g.globalCompositeOperation='source-over';
+q=g.createLinearGradient(0,HY-70,0,HY+90);q.addColorStop(0,'rgba(58,66,56,0)');q.addColorStop(.45,'rgba(58,66,56,.6)');q.addColorStop(1,'rgba(58,66,56,0)');g.fillStyle=q;g.fillRect(0,HY-70,W,160);
+for(let i=0;i<620;i++){const x=rr(0,W);if(Math.abs(x-VX)<70)continue;const y=HY+rr(-6,16),l=rr(6,36)*(.5+Math.abs(x-VX)/900);ink(x,y,x+rr(-7,7),y-l,rr(.8,2.2),.75,1,1.5)}
+// 마른 나무와 갈대
+branch(60,1120,-1.42,250,40,7);branch(1880,1120,-1.75,190,30,7);
+for(let i=0;i<900;i++){const left=R()<.5,x=left?rr(-20,430)*Math.sqrt(R()):W+20-rr(0,400)*Math.sqrt(R()),y=H+20,l=rr(60,290)*(1-Math.abs(x-(left?0:W))/620),b=rr(-40,40);ink(x,y,x+b*.4,y-l*.6,rr(2,5),.95,1,2);ink(x+b*.4,y-l*.6,x+b,y-l,rr(1,3),.95,1,2)}
+// 화면 전체의 긁힘, 얼룩, 비네트
+for(let i=0;i<240;i++){const x=rr(0,W),y=rr(0,H),l=rr(40,360);ink(x,y,x+rr(-14,14),y+l,rr(.5,1.7),.4,1,1.5,R()<.35?'150,156,134':'0,0,0')}
+for(let i=0;i<46;i++){const x=rr(0,W),y=rr(0,H),sp=rr(10,60);for(let k=0;k<26;k++){const a=rr(0,6.3),z=sp*Math.pow(R(),2),u=x+Math.cos(a)*z,v=y+Math.sin(a)*z;ink(u,v,u+Math.cos(a)*rr(1,13),v+Math.sin(a)*rr(1,13),rr(.6,2.6),0,1,1)}}
+for(let i=0;i<34;i++){const x=rr(0,W),l=rr(90,420),w=rr(2,7);for(let k=0;k<5;k++)ink(x+rr(-w,w),-10,x+rr(-w,w)*1.4,l*rr(.4,1),w*rr(.3,.8),.6,1,2)}
+for(let i=0;i<5200;i++){g.fillStyle=`rgba(1,2,2,${rr(.2,.7)})`;g.fillRect(rr(0,W),rr(0,H),rr(.6,2.2),rr(.6,2.6))}
+q=g.createRadialGradient(VX,430,200,VX,450,1180);q.addColorStop(0,'rgba(0,0,0,0)');q.addColorStop(.5,'rgba(0,0,0,.26)');q.addColorStop(.8,'rgba(0,0,0,.6)');q.addColorStop(1,'rgba(0,0,0,.93)');g.fillStyle=q;g.fillRect(0,0,W,H);
+for(let i=0;i<150;i++){const e=rr(0,26);ink(rr(-50,W),e,rr(0,W+50),e+rr(-8,8),rr(1,4),.3,1,4);ink(rr(-50,W),H-e,rr(0,W+50),H-e+rr(-8,8),rr(1,4),.3,1,4)}
+// 필름 입자와 색 빼기
+const im=g.getImageData(0,0,W,H),d=im.data;for(let i=0;i<d.length;i+=4){const n=(R()-.5)*30,l=d[i]*.3+d[i+1]*.59+d[i+2]*.11,c=v=>{v=l+(v-l)*.82;v=(v-12)*1.12;return v+n*(.35+v/255)};d[i]=c(d[i]);d[i+1]=c(d[i+1]);d[i+2]=c(d[i+2])}g.putImageData(im,0,0);
+}
+const layer=new URLSearchParams(location.search).get('layer');
+// 빛이 안 닿는 곳의 밝기(0~1, Linear)와, 빛이 닿은 곳의 원래 배경을 얼마나 빨리 드러낼지
+const DARK=.07,REVEAL=9;
+const lin=v=>(v/=255)<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4),enc=v=>255*(v<=.0031308?v*12.92:1.055*Math.pow(v,1/2.4)-.055);
+const LIN=Float32Array.from({length:256},(_,v)=>lin(v)),read=()=>g.getImageData(0,0,W,H);
+paint(()=>false);const off=read().data,out=new Float32Array(W*H*3);
+if(!layer||layer==='off')for(let i=0,k=0;i<off.length;i+=4)for(let c=0;c<3;c++)out[k++]=LIN[off[i+c]]*DARK;
+// 불빛 = 켠 그림과 끈 그림의 빛 차이 + 빛이 닿아 드러난 배경. 게임에서 어두운 배경에 더해서 쓴다.
+for(const n of layer==='off'?[]:layer?[+layer]:[1,2,3,4,5,6]){paint(i=>i===n);const on=read().data;
+ for(let i=0,k=0;i<on.length;i+=4,k+=3){let sum=0;const up=[0,1,2].map(c=>{const v=Math.max(0,LIN[on[i+c]]-LIN[off[i+c]]);sum+=v;return v});
+  const seen=(1-Math.exp(-Math.pow(sum*REVEAL,1.35)))*(1-DARK);for(let c=0;c<3;c++)out[k+c]+=up[c]+LIN[off[i+c]]*seen}}
+const im=read();for(let i=0,k=0;i<im.data.length;i+=4)for(let c=0;c<3;c++)im.data[i+c]=enc(Math.min(1,out[k++]));g.putImageData(im,0,0);
+</script></body></html>

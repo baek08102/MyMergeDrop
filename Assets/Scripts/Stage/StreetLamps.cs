@@ -1,0 +1,142 @@
+using UnityEngine;
+
+namespace MergeDrop
+{
+    /// <summary>
+    /// 배경의 가로등. 필요한 순간에 불러서 깜빡이거나 끄고 켠다. 스스로 깜빡이지는 않는다.
+    /// 가로등은 좌우 한 쌍이 한 번호이고, 1이 가장 멀고 Count가 가장 가깝다.
+    /// </summary>
+    public class StreetLamps : MonoBehaviour
+    {
+        // 배경 그림에서 가로등이 서 있는 깊이. 1이 화면 바로 앞이고, 작을수록 멀다(원근 크기와 같다).
+        static readonly float[] Depths = { 0.075f, 0.12f, 0.19f, 0.3f, 0.47f, 0.74f };
+
+        // 빛이 닿는 범위. 1이면 옆 가로등까지, 작을수록 가로등 사이가 어둡다.
+        const float LightReach = 0.3f;
+        const float DepthStep = 1.6f;
+
+        class Lamp
+        {
+            public SpriteRenderer Glow;
+            public bool IsLit = true;
+            public float FlickerUntil;
+            public float NextChangeAt;
+            public float FlickerBrightness;
+            public float Brightness = 1f;
+        }
+
+        Lamp[] lamps = System.Array.Empty<Lamp>();
+        float blackoutUntil;
+
+        public int Count => lamps.Length;
+
+        public void Init(Sprite[] glows, Material glowMaterial, int sortingOrder)
+        {
+            lamps = new Lamp[glows.Length];
+            for (int i = 0; i < glows.Length; i++)
+            {
+                var glow = new GameObject($"Lamp{i + 1}").AddComponent<SpriteRenderer>();
+                glow.transform.SetParent(transform, false);
+                glow.sprite = glows[i];
+                glow.sharedMaterial = glowMaterial;
+                glow.sortingOrder = sortingOrder;
+                lamps[i] = new Lamp { Glow = glow };
+            }
+        }
+
+        public bool IsLit(int number) => TryGet(number, out var lamp) && lamp.IsLit;
+
+        /// <summary>한 쌍을 seconds초 동안 껌뻑인 뒤 원래 상태로 돌아간다. 꺼진 가로등도 껌뻑인다.</summary>
+        public void Flicker(int number, float seconds)
+        {
+            if (!TryGet(number, out var lamp))
+                return;
+
+            lamp.FlickerUntil = Time.time + seconds;
+            lamp.NextChangeAt = Time.time;
+        }
+
+        /// <summary>모든 가로등을 제각각 껌뻑인다.</summary>
+        public void FlickerAll(float seconds)
+        {
+            for (int number = 1; number <= Count; number++)
+                Flicker(number, seconds);
+        }
+
+        /// <summary>한 쌍을 끈다. flickerSeconds를 주면 그동안 껌뻑이다 꺼진다.</summary>
+        public void TurnOff(int number, float flickerSeconds = 0f) => Switch(number, false, flickerSeconds);
+
+        /// <summary>한 쌍을 켠다. flickerSeconds를 주면 그동안 껌뻑이다 켜진다.</summary>
+        public void TurnOn(int number, float flickerSeconds = 0f) => Switch(number, true, flickerSeconds);
+
+        /// <summary>seconds초 동안 모든 불이 나갔다가 원래 상태로 돌아온다.</summary>
+        public void Blackout(float seconds) => blackoutUntil = Time.time + seconds;
+
+        /// <summary>모두 켜고 깜빡임과 정전을 멈춘다.</summary>
+        public void ResetAll()
+        {
+            blackoutUntil = 0f;
+            for (int number = 1; number <= Count; number++)
+                TurnOn(number);
+        }
+
+        void Switch(int number, bool isLit, float flickerSeconds)
+        {
+            if (!TryGet(number, out var lamp))
+                return;
+
+            lamp.IsLit = isLit;
+            Flicker(number, flickerSeconds);
+        }
+
+        bool TryGet(int number, out Lamp lamp)
+        {
+            bool exists = number >= 1 && number <= Count;
+            lamp = exists ? lamps[number - 1] : null;
+            return exists;
+        }
+
+        void Update()
+        {
+            foreach (var lamp in lamps)
+            {
+                lamp.Brightness = CurrentBrightness(lamp);
+                lamp.Glow.color = new Color(1f, 1f, 1f, lamp.Brightness);
+            }
+        }
+
+        /// <summary>
+        /// 도로 위 depth 깊이에 서 있는 물체가 받는 빛(0~1). 가로등 바로 아래면 밝고 사이에서는 어둡다.
+        /// 깜빡임과 꺼짐도 반영된다.
+        /// </summary>
+        public float LightAt(float depth)
+        {
+            float light = 0f;
+            for (int i = 0; i < lamps.Length && i < Depths.Length; i++)
+            {
+                // 가로등 간격은 깊이의 비율이 일정하므로, 몇 칸 떨어졌는지를 로그로 잰다.
+                float steps = Mathf.Log(Mathf.Max(depth, 0.001f) / Depths[i], DepthStep);
+                float reach = steps / LightReach;
+                light += lamps[i].Brightness * Mathf.Exp(-reach * reach);
+            }
+            return Mathf.Clamp01(light);
+        }
+
+        float CurrentBrightness(Lamp lamp)
+        {
+            if (Time.time < blackoutUntil)
+                return 0f;
+            if (Time.time >= lamp.FlickerUntil)
+                return lamp.IsLit ? 1f : 0f;
+
+            // 밝기와 간격을 매번 새로 뽑아 고장 난 전등처럼 불규칙하게 만든다.
+            if (Time.time >= lamp.NextChangeAt)
+            {
+                bool dark = Random.value < 0.5f;
+                lamp.FlickerBrightness = dark ? Random.Range(0f, 0.15f) : Random.Range(0.5f, 1f);
+                lamp.NextChangeAt = Time.time + Random.Range(0.04f, 0.22f);
+            }
+            return lamp.FlickerBrightness;
+        }
+    }
+}

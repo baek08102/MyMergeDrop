@@ -45,6 +45,33 @@ namespace MergeDrop
         [Tooltip("게임오버 뒤 이 시간(초) 동안은 클릭해도 재시작하지 않는다")]
         [SerializeField, Min(0f)] float restartDelay = 0.5f;
 
+        [Header("배경")]
+        [Tooltip("화면 전체에 까는 그림. 비워 두면 단색")]
+        [SerializeField] Sprite background;
+
+        [Tooltip("가로등 한 쌍씩의 불빛. 먼 것부터. 배경 그림과 크기가 같아야 한다")]
+        [SerializeField] Sprite[] lampGlows = Array.Empty<Sprite>();
+
+        [Tooltip("불빛을 배경에 더해 그리는 머티리얼")]
+        [SerializeField] Material lampGlowMaterial;
+
+        [Header("귀신")]
+        [Tooltip("걷는 그림. 앞 절반이 한 걸음, 뒤 절반이 반대 발 한 걸음. 높이 1 크기에 기준점은 발끝")]
+        [SerializeField] Sprite[] ghostWalkFrames = Array.Empty<Sprite>();
+
+        [Tooltip("귀신이 가장 먼 곳에서 도착할 때까지 걸리는 시간(초). 도착하면 게임오버")]
+        [SerializeField, Min(1f)] float ghostArriveTime = 180f;
+
+        [Tooltip("귀신이 한 걸음 걷는 데 걸리는 시간(초). 길수록 느리고 무겁게 걷는다. 도착 시간은 바뀌지 않는다")]
+        [SerializeField, Min(0.1f)] float ghostStepTime = 1.1f;
+
+        [Header("게임오버 장면")]
+        [Tooltip("화면 전체를 덮으며 차례로 재생하는 그림. 비워 두면 장면 없이 문구만 나온다")]
+        [SerializeField] Sprite[] jumpScareFrames = Array.Empty<Sprite>();
+
+        [Tooltip("1초에 넘기는 그림 수")]
+        [SerializeField, Min(1f)] float jumpScareFps = 24f;
+
         [Header("물리")]
         [SerializeField, Min(0f)] float friction = 0.3f;
         [SerializeField, Range(0f, 1f)] float bounciness = 0.05f;
@@ -58,6 +85,14 @@ namespace MergeDrop
         public float OverLimit => overLimit;
         public float SpawnGrace => spawnGrace;
         public float RestartDelay => restartDelay;
+        public Sprite Background => background;
+        public Sprite[] LampGlows => lampGlows;
+        public Material LampGlowMaterial => lampGlowMaterial;
+        public Sprite[] GhostWalkFrames => ghostWalkFrames;
+        public float GhostArriveTime => ghostArriveTime;
+        public float GhostStepTime => ghostStepTime;
+        public Sprite[] JumpScareFrames => jumpScareFrames;
+        public float JumpScareFps => jumpScareFps;
         public float Friction => friction;
         public float Bounciness => bounciness;
 
