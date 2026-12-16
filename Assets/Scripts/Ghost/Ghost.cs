@@ -25,7 +25,9 @@ namespace MergeDrop
         // 가로등 빛을 못 받을 때의 밝기. 코앞에서는 어두워도 형체는 보이게 조금 올린다.
         const float FarAmbient = 0.02f;
         const float NearAmbient = 0.2f;
-        static readonly Color LampColor = new Color(1f, 0.93f, 0.72f);
+
+        // 가장 밝은 가로등이 이보다 어두우면 흐려지고, 모두 꺼지면 사라진다.
+        const float VisibleBrightness = 0.3f;
 
         GameConfig config;
         StageManager stage;
@@ -39,6 +41,9 @@ namespace MergeDrop
 
         /// <summary>지금 서 있는 도로 위 깊이. 1이 화면 바로 앞이고, 작을수록 멀다.</summary>
         public float Depth => Mathf.Lerp(NearDepth, FarDepth, shownDistance);
+
+        /// <summary>도로 위 depth 깊이에 올 때의 남은 거리.</summary>
+        public static float DistanceAt(float depth) => Mathf.InverseLerp(NearDepth, FarDepth, depth);
 
         public void Init(GameConfig gameConfig, StageManager stageManager)
         {
@@ -104,12 +109,16 @@ namespace MergeDrop
         // 가로등이 Update에서 밝기를 정한 뒤에 받아 쓴다.
         void LateUpdate()
         {
-            float ambient = Mathf.Lerp(NearAmbient, FarAmbient, shownDistance);
+            float lampsOn = stage.Lamps.MaxBrightness;
+            float ambient = Mathf.Lerp(NearAmbient, FarAmbient, shownDistance) * lampsOn;
             float light = Mathf.Max(ambient, stage.Lamps.LightAt(Depth));
 
-            var color = LampColor.linear * light;
-            color.a = 1f;
-            figure.color = color.gamma;
+            var color = StreetLamps.LightColor.linear * light;
+            color = color.gamma;
+
+            // 검게만 칠하면 밤하늘 앞에 윤곽이 남으므로, 불이 모두 꺼지면 투명하게 한다.
+            color.a = Mathf.SmoothStep(0f, 1f, lampsOn / VisibleBrightness);
+            figure.color = color;
         }
     }
 }

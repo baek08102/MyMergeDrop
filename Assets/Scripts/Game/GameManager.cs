@@ -22,6 +22,7 @@ namespace MergeDrop
         Ghost ghost;
         JumpScare jumpScare;
         GlassMarks glassMarks;
+        Incense incense;
         CameraShake shake;
         DangerOverlay danger;
         ScreenFlash flash;
@@ -31,6 +32,7 @@ namespace MergeDrop
         float endedAt;
         float pendingPush;
         float flashWait;
+        float blackoutDistance;
         int configVersion;
 
         public int Score { get; private set; }
@@ -55,6 +57,10 @@ namespace MergeDrop
 
             glassMarks = CreateChild<GlassMarks>("GlassMarks");
             glassMarks.Init(config, cam);
+
+            blackoutDistance = Ghost.DistanceAt(stage.Lamps.NearestDepth);
+            incense = CreateChild<Incense>("Incense");
+            incense.Init(config, blackoutDistance, stage.InnerHalfWidth, stage.FloorTopY);
 
             shake = CreateChild<CameraShake>("CameraShake");
             shake.Init(config, cam);
@@ -122,11 +128,15 @@ namespace MergeDrop
             pendingPush = 0f;
         }
 
-        // 남은 거리에 맞춰 가로등, 손자국과 금, 떨림, 붉은 빛을 바꾼다. 조각과 조작은 건드리지 않는다.
+        // 남은 거리에 맞춰 향, 가로등, 손자국과 금, 떨림, 붉은 빛을 바꾼다. 조각과 조작은 건드리지 않는다.
         void ShowGhostDistance(float distance)
         {
             float closeness = Mathf.InverseLerp(CloseDistance, 0f, distance);
-            stage.Lamps.FollowGhost(ghost.Depth);
+            // 불이 모두 꺼진 뒤에는 가까울수록 가로등이 자주 되살아난다.
+            float reviveInterval = Mathf.Lerp(config.LampReviveLast, config.LampReviveFirst,
+                Mathf.InverseLerp(0f, blackoutDistance, distance));
+            stage.Lamps.FollowGhost(ghost.Depth, reviveInterval);
+            incense.SetDistance(distance);
             glassMarks.SetDistance(distance);
             shake.SetDistance(Mathf.InverseLerp(MiddleDistance, CloseDistance, distance), closeness);
             danger.SetCloseness(closeness);

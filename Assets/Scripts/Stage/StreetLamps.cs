@@ -18,6 +18,15 @@ namespace MergeDrop
         // 귀신이 지나칠 때 껌뻑이다 꺼지는 시간(초).
         const float PassFlickerSeconds = 1.5f;
 
+        // 귀신이 모두 지나쳐 불이 다 꺼지면, 가장 가까운 가로등이 이따금 잠깐 되살아나 귀신을 비춘다.
+        const float ReviveSeconds = 0.6f;
+
+        // 되살아날 때 처음에 반드시 켜져 있는 시간(초). 내내 어둡게 껌뻑이다 끝나지 않게 한다.
+        const float ReviveLitSeconds = 0.15f;
+
+        /// <summary>가로등 빛이 물체에 닿았을 때의 색.</summary>
+        public static readonly Color LightColor = new Color(1f, 0.93f, 0.72f);
+
         class Lamp
         {
             public SpriteRenderer Glow;
@@ -31,8 +40,22 @@ namespace MergeDrop
 
         Lamp[] lamps = System.Array.Empty<Lamp>();
         float blackoutUntil;
+        float revivedAt;
+        bool isAllPassed;
 
         public int Count => lamps.Length;
+
+        /// <summary>가장 밝은 가로등의 지금 밝기(0~1). 0이면 켜진 불이 하나도 없다.</summary>
+        public float MaxBrightness
+        {
+            get
+            {
+                float max = 0f;
+                foreach (var lamp in lamps)
+                    max = Mathf.Max(max, lamp.Brightness);
+                return max;
+            }
+        }
 
         public void Init(Sprite[] glows, Material glowMaterial, int sortingOrder)
         {
@@ -50,11 +73,21 @@ namespace MergeDrop
 
         public bool IsLit(int number) => TryGet(number, out var lamp) && lamp.IsLit;
 
+        /// <summary>가장 가까운 가로등의 깊이. 귀신이 여기를 지나치면 불이 모두 꺼진다.</summary>
+        public float NearestDepth => Depths[Depths.Length - 1];
+
+        /// <summary>깜빡임과 정전까지 반영한 지금 밝기(0~1).</summary>
+        public float BrightnessOf(int number) => TryGet(number, out var lamp) ? lamp.Brightness : 0f;
+
+        /// <summary>도로 위 깊이. 1이 화면 바로 앞이고, 작을수록 멀다.</summary>
+        public float DepthOf(int number) => Depths[Mathf.Clamp(number, 1, Depths.Length) - 1];
+
         /// <summary>
         /// 귀신이 depth 깊이에 있을 때에 맞춘다. 지나친 가로등은 껌뻑이다 꺼지고, 귀신이 물러나면 바로 켜진다.
         /// 지나치거나 물러난 순간에만 바꾸므로, 그 밖의 때에 따로 끄고 켠 것은 그대로 남는다.
         /// </summary>
-        public void FollowGhost(float depth)
+        /// <param name="reviveInterval">불이 모두 꺼진 뒤 가장 가까운 가로등이 되살아나는 간격(초)</param>
+        public void FollowGhost(float depth, float reviveInterval)
         {
             for (int number = 1; number <= Count && number <= Depths.Length; number++)
             {
@@ -69,6 +102,32 @@ namespace MergeDrop
                 else
                     TurnOn(number);
             }
+
+            ReviveNearest(reviveInterval);
+        }
+
+        // 귀신은 불빛이 없으면 보이지 않으므로, 되살아날 때마다 더 가까이 와 있는 것처럼 보인다.
+        // 간격은 매번 새로 받으므로, 귀신이 다가오거나 물러나면 박자도 바로 바뀐다.
+        void ReviveNearest(float interval)
+        {
+            bool wasAllPassed = isAllPassed;
+            isAllPassed = Count > 0 && lamps[Count - 1].IsPassed;
+            if (!isAllPassed)
+                return;
+
+            if (!wasAllPassed)
+            {
+                revivedAt = Time.time;
+                return;
+            }
+
+            if (Time.time < revivedAt + interval)
+                return;
+
+            revivedAt = Time.time;
+            Flicker(Count, ReviveSeconds);
+            lamps[Count - 1].FlickerBrightness = 1f;
+            lamps[Count - 1].NextChangeAt = Time.time + ReviveLitSeconds;
         }
 
         /// <summary>한 쌍을 seconds초 동안 껌뻑인 뒤 원래 상태로 돌아간다. 꺼진 가로등도 껌뻑인다.</summary>

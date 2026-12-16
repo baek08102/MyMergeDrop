@@ -88,6 +88,19 @@ MonoBehaviour:
   - {fileID: 21300000, guid: bad4dc8dd6d5c14429536c5b97bded51, type: 3}
   - {fileID: 21300000, guid: 1bedf8c7345e0174199aca4524c4facb, type: 3}
   lampGlowMaterial: {fileID: 2100000, guid: 3d60ab03e6ea7b3499ab34c5e45e1289, type: 2}
+  lampLitMaterial: {fileID: 2100000, guid: 17547d384ede47f4e999fc5dc8fa54ba, type: 2}
+  boxLeft: {fileID: 21300000, guid: 52a79829d7d466d4188273c7b96746f7, type: 3}
+  boxRight: {fileID: 21300000, guid: 42cfea1ccdedc964ba3b4e5a51289cdd, type: 3}
+  boxFloor: {fileID: 21300000, guid: b3909a4ec64c6704590b74ca8aad0e8e, type: 3}
+  lampLightStrength: 2
+  lampFrontPull: 5
+  lampMinBrightness: 0.4
+  lampReviveFirst: 8
+  lampReviveLast: 1.5
+  incenseStick: {fileID: 21300000, guid: 7772c708726f52147b2e6896d5664f06, type: 3}
+  incenseBurner: {fileID: 21300000, guid: 198d0f988dc41e1419b51582f2367bf1, type: 3}
+  incenseThread: {fileID: 21300000, guid: c00e1248388a629449c81f229ceb972c, type: 3}
+  incenseGlow: {fileID: 21300000, guid: 0e1ed07ba0e7d644bab140e2a1c784d6, type: 3}
   ghostWalkFrames:
   - {fileID: -2088858168, guid: 54629a61598f84b4ca33904837ee3aed, type: 3}
   - {fileID: -314017151, guid: 54629a61598f84b4ca33904837ee3aed, type: 3}

@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>향과 향로</title>
+<!-- 그냥 열면 향, 향로, 붉은 실, 불빛을 한 화면에 보여 준다. ?part=stick | burner | thread | glow 면 그 부분만 실제 크기로 그리고, &normal=1 을 붙이면 같은 부분의 노멀맵(픽셀마다 표면이 향하는 방향)을 그린다. 게임 그림은 헤드리스 브라우저로 이 화면을 캡처해 Assets/Sprites/Stage 에 incense_*.png, incense_*_n.png 로 저장한 것이다. 빛은 게임이 계산하므로 넣지 않는다. 1유닛이 200픽셀이다. -->
+<style>html,body{margin:0;background:transparent}canvas{display:block}</style></head><body><script>
+const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)),mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const DIRT=hex('#140e08'),EDGE=hex('#0c0705');
+const rnd=(x,y)=>{const s=Math.sin(x*127.1+y*311.7+77.7)*43758.5453;return s-Math.floor(s)},noise=(x,y)=>{const u=Math.floor(x),v=Math.floor(y);let a=x-u,b=y-v;a=a*a*(3-2*a);b=b*b*(3-2*b);return(rnd(u,v)*(1-a)+rnd(u+1,v)*a)*(1-b)+(rnd(u,v+1)*(1-a)+rnd(u+1,v+1)*a)*b},fog=(x,y)=>noise(x,y)*.55+noise(x*2.1,y*2.1)*.3+noise(x*4.3,y*4.3)*.15;
+// 부분마다 자리(x, y)의 높이, 색, 불투명도를 정한다
+const PARTS={
+ // 손으로 빚어 굵기가 고르지 않은 향
+ stick:{w:30,h:1320,at(x,y){const c=15+(noise(y/210,3)-.5)*3,r=10.5+(noise(y/38,9)-.5)*2+(noise(y/8,5)-.5)*1.4,d=r-Math.abs(x+.5-c),t=clamp(Math.abs(x+.5-c)/r);
+  let col=mix(hex('#6e4a28'),hex('#b58a52'),clamp(fog(x/9,y/22)*1.5-.25));col=mix(col,DIRT,clamp(fog(x/14+40,y/60)*4-2.3)*.6);col=mix(col,EDGE,clamp(t*2.6-1.75)*.8);
+  return{h:Math.sqrt(1-t*t)*r+noise(x/2.2,y/5)*2,col,a:clamp(d+.5)}}},
+ // 배가 부르고 발이 셋 달린 놋쇠 향로. 위에 재가 쌓여 있다
+ burner:{w:320,h:170,at(x,y){const X=x+.5-160,w=(noise(x/30,y/30)-.5)*3,Y=y+w;let d=-9,hgt=0,col=hex('#805c2a');
+  const put=(dd,hh,cc)=>{if(dd>0){d=Math.max(d,dd);hgt=hh;col=cc}else d=Math.max(d,dd)};
+  const brass=mix(mix(hex('#3f2a10'),hex('#8f6a33'),clamp(fog(x/34,y/30)*1.7-.2)),hex('#3f6b58'),clamp(fog(x/26+9,y/22+4)*4-2.35)*.85);
+  for(const[fx,tilt]of[[-74,-.22],[0,0],[74,.22]]){const u=(Y-122)/44,ww=15-u*6;if(u>=0)put(Math.min(ww-Math.abs(X-fx-tilt*(Y-122)),(1-u)*44),Math.sqrt(clamp(1-((X-fx-tilt*(Y-122))/ww)**2))*13,mix(brass,EDGE,.25))}
+  const by=(Y-88)/48,bw=118*Math.sqrt(clamp(1-by*by));if(Math.abs(by)<1)put(Math.min(bw-Math.abs(X),(1-Math.abs(by))*48),Math.sqrt(clamp(1-(X/118)**2-by*by))*70,brass);
+  for(const s of[-1,1]){const q=Math.hypot((X-s*122)*1.1,Y-68),e=8-Math.abs(q-21);put(e,30+Math.sqrt(clamp(1-(1-e/8)**2))*8,mix(brass,EDGE,.12))}
+  const ash=Math.min(34-noise(x/24,2)*7+X*X*.0024,44);if(Y<44&&Y>ash-14&&Math.abs(X)<92)put(Math.min(Y-ash+14,92-Math.abs(X)),noise(x/5,y/4)*5+22,mix(hex('#4a4640'),hex('#8d877a'),noise(x/4,y/3)));
+  const rim=Math.min(8.5-Math.abs(Y-45),112-Math.abs(X));put(rim,74+Math.sqrt(clamp(1-(1-rim/8.5)**2))*9,mix(brass,hex('#b98f4c'),.35));
+  if(Y>62&&Y<110&&Math.abs(X)<98){const k=Math.abs(((x/13+Math.floor((y-60)/14)%2*.5)%1)-.5)*2,g=clamp(1-Math.abs(((Y-62)%16)-8+k*5)/1.8);hgt-=g*4;col=mix(col,EDGE,g*.5)}
+  col=mix(col,DIRT,clamp(fog(x/30+70,y/26)*5-2.7)*.75);col=mix(col,EDGE,(1-clamp(d/9))*.8);return{h:hgt+noise(x/3,y/3)*2.4,col,a:clamp(d+.5)}}},
+ // 향에 감은 붉은 실과 늘어진 매듭
+ thread:{w:90,h:80,at(x,y){const X=x+.5-32;let d=-9,h=0,t=0;const line=(ax,ay,bx,by,r)=>{const dx=bx-ax,dy=by-ay,u=clamp(((X-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy)),q=r-Math.hypot(X-ax-dx*u,y-ay-dy*u);if(q>d){d=q;h=Math.sqrt(clamp(1-(1-q/r)**2))*r;t=u*Math.hypot(dx,dy)}};
+  for(let i=0;i<4;i++)line(-15,9+i*6.4,15,12+i*6.4,4);line(15,22,23,16,6);line(18,22,30,48,3.4);line(30,48,27,72,3);line(17,24,20,46,3.2);line(20,46,38,66,2.8);
+  const twist=Math.abs(((t+X*.8)/5)%1-.5)*2;return{h:h+twist*2,col:mix(mix(hex('#d23a2a'),hex('#7d1712'),twist*.6),EDGE,(1-clamp(d/2.4))*.6),a:clamp(d+.5)}}},
+ // 불씨와 연기에 쓰는 번진 빛. 검은 바탕에 그려 더해서 쓴다
+ glow:{w:128,h:128,at(x,y){const t=clamp(1-Math.hypot(x-63.5,y-63.5)/63),v=255*t*t*(3-2*t)*t;return{h:0,col:[v,v,v],a:1}}}};
+function draw(p,normal){const{w,h}=p,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),im=g.createImageData(w,h),P=[];
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)P.push(p.at(x,y));const H=(x,y)=>P[clamp(y,0,h-1)*w+clamp(x,0,w-1)].h;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const q=P[y*w+x];let v=q.col;if(normal){const nx=q.a?-(H(x+1,y)-H(x-1,y))/2*.6:0,ny=q.a?(H(x,y+1)-H(x,y-1))/2*.6:0,l=Math.hypot(nx,ny,1);v=[128+nx/l*127,128+ny/l*127,128+127/l]}im.data.set([v[0],v[1],v[2],normal?255:q.a*255],(y*w+x)*4)}
+ g.putImageData(im,0,0);return c}
+const Q=new URLSearchParams(location.search),part=Q.get('part');
+if(part)document.body.append(draw(PARTS[part],Q.get('normal')));
+else{document.body.style.background='#101413';for(const[n,x,y]of[['stick',215,20],['burner',70,1310],['thread',198,900],['thread',198,1150],['glow',500,100]]){const c=draw(PARTS[n],Q.get('normal'));c.style.cssText=`position:absolute;left:${x}px;top:${y}px`;document.body.append(c)}}
+</script></body></html>

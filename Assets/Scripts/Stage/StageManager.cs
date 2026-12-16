@@ -71,15 +71,15 @@ namespace MergeDrop
 
         void BuildContainer()
         {
-            var wallColor = new Color(0.75f, 0.78f, 0.88f);
             float wallHeight = WallTopY - (FloorTopY - WallThickness);
             float wallCenterY = (WallTopY + FloorTopY - WallThickness) * 0.5f;
             float wallX = InnerHalfWidth + WallThickness * 0.5f;
 
-            CreateBox("Floor", new Vector2(0f, FloorTopY - WallThickness * 0.5f),
-                new Vector2(InnerHalfWidth * 2f + WallThickness * 2f, WallThickness), wallColor);
-            CreateBox("LeftWall", new Vector2(-wallX, wallCenterY), new Vector2(WallThickness, wallHeight), wallColor);
-            CreateBox("RightWall", new Vector2(wallX, wallCenterY), new Vector2(WallThickness, wallHeight), wallColor);
+            // 바닥이 벽 밑동을 덮게 앞에 그린다.
+            CreateWall("LeftWall", config.BoxLeft, new Vector2(-wallX, wallCenterY), new Vector2(WallThickness, wallHeight), 0);
+            CreateWall("RightWall", config.BoxRight, new Vector2(wallX, wallCenterY), new Vector2(WallThickness, wallHeight), 0);
+            CreateWall("Floor", config.BoxFloor, new Vector2(0f, FloorTopY - WallThickness * 0.5f),
+                new Vector2(InnerHalfWidth * 2f + WallThickness * 2f, WallThickness), 1);
             BuildBarriers();
 
             // 통 안쪽은 어둡게 깔아 조각이 배경에 묻히지 않게 한다.
@@ -134,6 +134,27 @@ namespace MergeDrop
             // 불빛 그림은 배경과 크기가 같아 그대로 겹치면 자리가 맞는다.
             Lamps.transform.SetParent(sr.transform, false);
             Lamps.Init(config.LampGlows, config.LampGlowMaterial, sr.sortingOrder + 1);
+
+            float boxDepth = (RoadEndY - FloorTopY) / RoadDrop;
+            var boxCenter = new Vector2(0f, (WallTopY + FloorTopY) * 0.5f);
+            var lampLight = new GameObject("LampLight").AddComponent<LampLight>();
+            lampLight.transform.SetParent(transform, false);
+            lampLight.Init(config, Lamps, boxDepth, FloorTopY, RoadDrop, boxCenter);
+        }
+
+        // 그림이 없으면 나무색 단색으로 그린다. 그림은 크기에 꼭 맞게 늘린다.
+        void CreateWall(string wallName, Sprite sprite, Vector2 center, Vector2 size, int sortingOrder)
+        {
+            var sr = CreateBox(wallName, center, size, new Color(0.35f, 0.25f, 0.17f), sortingOrder);
+            if (sprite != null)
+            {
+                sr.sprite = sprite;
+                sr.color = Color.white;
+                Vector2 spriteSize = sprite.bounds.size;
+                sr.transform.localScale = new Vector3(size.x / spriteSize.x, size.y / spriteSize.y, 1f);
+            }
+            if (config.LampLitMaterial != null)
+                sr.sharedMaterial = config.LampLitMaterial;
         }
 
         SpriteRenderer CreateBox(string boxName, Vector2 center, Vector2 size, Color color, int sortingOrder = 0)

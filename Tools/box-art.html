@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>낡은 나무 통</title>
+<!-- 그냥 열면 왼쪽 벽, 오른쪽 벽, 바닥을 한 화면에 보여 준다. ?part=left | right | floor 면 그 부분만 실제 크기로 그리고, &normal=1 을 붙이면 같은 부분의 노멀맵(픽셀마다 표면이 향하는 방향)을 그린다. 게임 그림은 헤드리스 브라우저로 이 화면을 캡처해 Assets/Sprites/Stage 에 box_*.png, box_*_n.png 로 저장한 것이다. 빛은 게임이 계산하므로 넣지 않는다. 1유닛이 200픽셀이다. -->
+<style>html,body{margin:0;background:transparent}canvas{display:block}</style></head><body><script>
+// along: 나뭇결 방향 길이, inner: 무구가 닿는 면이 있는 쪽(across 가 0인 쪽인지 끝인지). 그쪽은 부딪히는 자리와 맞게 곧게 둔다
+const PARTS={left:{w:60,h:1600,seed:11,inner:'end'},right:{w:60,h:1600,seed:29,inner:'start'},floor:{w:1320,h:60,seed:47,inner:'start'}};
+const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)),mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const MID=hex('#5a412b'),LIGHT=hex('#8a6a46'),DARK=hex('#22150c'),DIRT=hex('#140e08'),EDGE=hex('#0c0705'),RUST=hex('#5e3018');
+function draw(p,normal){
+ const{w,h,seed}=p,tall=h>w,T=tall?h:w,A=tall?w:h;let sd=seed;const R=()=>(sd=sd*16807%2147483647)/2147483647;
+ const rnd=(x,y)=>{const s=Math.sin(x*127.1+y*311.7+seed*17.3)*43758.5453;return s-Math.floor(s)},noise=(x,y)=>{const u=Math.floor(x),v=Math.floor(y);let a=x-u,b=y-v;a=a*a*(3-2*a);b=b*b*(3-2*b);return(rnd(u,v)*(1-a)+rnd(u+1,v)*a)*(1-b)+(rnd(u,v+1)*(1-a)+rnd(u+1,v+1)*a)*b},fog=(x,y)=>noise(x,y)*.55+noise(x*2.1,y*2.1)*.3+noise(x*4.3,y*4.3)*.15;
+ // 결을 따라 갈라진 틈과 녹슨 못
+ const splits=Array.from({length:Math.round(T/75)},()=>({t:R()*T,a:6+R()*(A-12),l:50+R()*230,w:.8+R()*2.2,d:R()*9}));
+ const nails=[];for(let t=34;t<T;t+=T>1400?306:313)nails.push({t:t+R()*14,a:A*(.36+R()*.28),r:7+R()*1.5});
+ const H=new Float32Array(T*A),C=new Array(T*A),O=new Float32Array(T*A);
+ for(let t=0;t<T;t++)for(let a=0;a<A;a++){const i=a*T+t,wave=(noise(t/170,3)-.5)*22+(noise(t/47,9)-.5)*5;
+  const grain=noise(t/120,(a+wave)/2.6)*.6+noise(t/46,(a+wave)/1.3)*.4,band=noise(t/330,(a+wave)/11);
+  let hgt=grain*3.4+band*3.5,col=mix(mix(DARK,MID,clamp(.25+grain*1.1)),LIGHT,clamp(band*1.5-.75)*.6);
+  for(const s of splits){const u=(t-s.t)/s.l;if(u<0||u>1)continue;const c=s.a+wave*.5+Math.sin(u*5+s.d)*1.6+(noise(t/9,s.d*31)-.5)*2.4,k=clamp(1-Math.abs(a-c)/(s.w*Math.sin(u*Math.PI)+.35));if(k>0){hgt-=k*7;col=mix(col,EDGE,k*.95)}}
+  const worn=clamp(fog(t/60+7,a/17)*2.6-1.45);col=mix(col,LIGHT,worn*.5);
+  const dirt=clamp(fog(t/75+50,a/26+5)*4-2.1);col=mix(col,DIRT,dirt*.8);
+  for(const n of nails){const q=Math.hypot(t-n.t,a-n.a),run=a;if(q<n.r+9){const stain=clamp(1-(q-n.r)/9);col=mix(col,DIRT,stain*.6)}if(q<n.r){const z=q/n.r;hgt+=Math.sqrt(1-z*z)*7+2;col=mix(mix(RUST,LIGHT,.2*rnd(t>>1,a>>1)),EDGE,clamp(z*3-2.1))}}
+  // 안쪽 면은 곧게, 바깥쪽과 양 끝은 닳아서 들쭉날쭉하게
+  const toInner=p.inner==='start'?a:A-1-a,toOuter=A-1-toInner,chip=(noise(t/23,71)*3.4+noise(t/6,33)*1.6)*(noise(t/90,5)>.62?2.2:1),ends=Math.min(t,T-1-t)-noise(a/7,t<T/2?1:2)*5;
+  const d=Math.min(toInner+1,toOuter-chip,ends);O[i]=clamp(d+.5);hgt+=Math.sqrt(1-(1-clamp(d/13))**2)*13;col=mix(col,EDGE,(1-clamp(d/9))*.75);
+  H[i]=hgt;C[i]=col}
+ const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),im=g.createImageData(w,h),at=(x,y)=>{x=clamp(x,0,w-1);y=clamp(y,0,h-1);return tall?x*T+y:y*T+x};
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=at(x,y),k=(y*w+x)*4;let v;if(normal){const nx=-(H[at(x+1,y)]-H[at(x-1,y)])/2*.55,ny=(H[at(x,y+1)]-H[at(x,y-1)])/2*.55,l=Math.hypot(nx,ny,1);v=[128+nx/l*127,128+ny/l*127,128+127/l]}else v=C[i];im.data.set([v[0],v[1],v[2],normal?255:O[i]*255],k)}
+ g.putImageData(im,0,0);return c}
+const Q=new URLSearchParams(location.search),part=Q.get('part');
+if(part)document.body.append(draw(PARTS[part],Q.get('normal')));
+else{document.body.style.background='#101413';for(const[n,x,y]of[['left',300,20],['right',1620,20],['floor',300,1620]]){const c=draw(PARTS[n],Q.get('normal'));c.style.cssText=`position:absolute;left:${x}px;top:${y}px`;document.body.append(c)}}
+</script></body></html>

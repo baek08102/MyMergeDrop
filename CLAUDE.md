@@ -16,7 +16,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - 스크립트: `Assets/Scripts/` 아래 역할·담당 오브젝트별 폴더 (`Game`, `Cell`, `Dropper`, `Player`, `Ghost`, `Stage`, `UI`, `Common`)
 - 프리팹: `Assets/Prefabs/` 아래 오브젝트별 폴더 (`Cell`)
-- 그림: `Assets/Sprites/` 아래 오브젝트별 폴더 (`Cell`, `Ghost`, `Stage`, `UI`). 그림을 그리는 코드는 `Tools/` (공 `cell-art.html`, 배경 `road-background.html`, 화면의 손자국과 금 `glass-marks.html`)
+- 그림: `Assets/Sprites/` 아래 오브젝트별 폴더 (`Cell`, `Ghost`, `Stage`, `UI`). 그림을 그리는 코드는 `Tools/` (공 `cell-art.html`, 배경 `road-background.html`, 통 `box-art.html`, 향 `incense-art.html`, 화면의 손자국과 금 `glass-marks.html`)
 - 폰트: `Assets/Fonts/`. 라이선스 글(`OFL.txt`)을 함께 둔다
 - 셰이더와 머티리얼: `Assets/Shaders/`
 - 새 파일은 기존 폴더를 먼저 찾아 맞는 곳에 넣고, 없을 때만 새 폴더를 만든다
