@@ -54,6 +54,9 @@ namespace MergeDrop
 
         public void Approach(float deltaTime) => SetDistance(Distance - deltaTime / config.GhostArriveTime);
 
+        /// <summary>amount만큼 뒤로 물러난다. 처음 자리보다 멀리 가지는 않는다.</summary>
+        public void Retreat(float amount) => SetDistance(Distance + amount);
+
         public void SetDistance(float distance)
         {
             Distance = Mathf.Clamp01(distance);

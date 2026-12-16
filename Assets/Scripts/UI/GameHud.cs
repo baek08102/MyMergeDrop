@@ -38,6 +38,9 @@ namespace MergeDrop
             DrawSprite(nextRect, config.Sprite(next));
             GUI.color = prevColor;
 
+            if (game.State == GameState.Playing)
+                GUI.Label(new Rect(unit, Screen.height - unit * 3.2f, unit * 20f, unit * 2.8f), UseHint(), textStyle);
+
             if (game.IsResultVisible)
             {
                 string result = game.State == GameState.Cleared
@@ -47,6 +50,16 @@ namespace MergeDrop
                 string restart = game.CanRestart ? "클릭해서 다시 시작" : " ";
                 GUI.Label(area, $"{result}\n<size={(int)(unit * 0.9f)}>{restart}</size>", bigStyle);
             }
+        }
+
+        string UseHint()
+        {
+            for (int level = 1; level <= config.MaxLevel; level++)
+            {
+                if (config.GhostPush(level) > 0f)
+                    return $"왼쪽 Ctrl + 클릭  무구 사용\n<size={(int)(textStyle.fontSize * 0.75f)}>{config.Name(level)}부터 쓸 수 있음</size>";
+            }
+            return "";
         }
 
         // 여러 그림을 한 장에 모은 이미지여도 해당 스프라이트 영역만, 비율을 지켜 그린다.
@@ -73,6 +86,7 @@ namespace MergeDrop
                 fontSize = fontSize,
                 fontStyle = FontStyle.Bold,
                 alignment = TextAnchor.MiddleLeft,
+                richText = true,
             };
             textStyle.normal.textColor = Color.white;
 
