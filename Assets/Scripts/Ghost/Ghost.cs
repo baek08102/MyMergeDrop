@@ -33,11 +33,23 @@ namespace MergeDrop
         StageManager stage;
         SpriteRenderer figure;
         float shownDistance;
+        bool isHidden;
 
         /// <summary>남은 거리. 1이면 가장 멀고 0이면 도착.</summary>
         public float Distance { get; private set; }
 
         public bool HasArrived => Distance <= 0f;
+
+        /// <summary>길에서 사라진 것처럼 숨긴다. 남은 거리는 그대로다.</summary>
+        public bool IsHidden
+        {
+            get => isHidden;
+            set
+            {
+                isHidden = value;
+                figure.enabled = !value;
+            }
+        }
 
         /// <summary>지금 서 있는 도로 위 깊이. 1이 화면 바로 앞이고, 작을수록 멀다.</summary>
         public float Depth => Mathf.Lerp(NearDepth, FarDepth, shownDistance);
@@ -59,6 +71,9 @@ namespace MergeDrop
         public void ResetDistance() => SetDistance(1f);
 
         public void Approach(float deltaTime) => SetDistance(Distance - deltaTime / config.GhostArriveTime);
+
+        /// <summary>걷지 않고 amount만큼 한 번에 다가온다.</summary>
+        public void Leap(float amount) => SetDistance(Distance - amount);
 
         /// <summary>amount만큼 뒤로 물러난다. 처음 자리보다 멀리 가지는 않는다.</summary>
         public void Retreat(float amount) => SetDistance(Distance + amount);
@@ -85,8 +100,12 @@ namespace MergeDrop
             float sway = SwayAngle * Mathf.SmoothStep(-side, side, move);
 
             ShowWalkFrame(step, move);
+            Stand(lift, sway);
+        }
 
-            // 그림은 높이 1, 기준점은 발끝이다. 발은 도로를 딛고, 가까워지면 통 뒤로 가려진다.
+        // 그림은 높이 1, 기준점은 발끝이다. 발은 도로를 딛고, 가까워지면 통 뒤로 가려진다.
+        void Stand(float lift, float sway)
+        {
             float height = Depth * Mathf.Lerp(NearHeight, FarHeight, shownDistance);
             transform.localScale = new Vector3(height, height, 1f);
             transform.SetPositionAndRotation(

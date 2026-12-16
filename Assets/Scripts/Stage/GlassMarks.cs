@@ -48,14 +48,29 @@ namespace MergeDrop
             new Hand(2, -0.06f, -0.28f, 0.26f, 5f, false),
         };
 
+        // 귀신이 멀리 있을 때 갑자기 찍히는 자리. 통을 가리지 않는다.
+        static readonly Hand[] SurpriseHands =
+        {
+            new Hand(0, -0.58f, 0.22f, 0.62f, 10f, false),
+            new Hand(0, 0.62f, 0.18f, 0.62f, -12f, true),
+        };
+
+        Camera cam;
+        SpriteRenderer surprise;
+        float surpriseTime;
+        float surpriseLeft;
+
         SpriteRenderer[] marks = System.Array.Empty<SpriteRenderer>();
         int[] stages = System.Array.Empty<int>();
         float distance = 1f;
 
-        public void Init(GameConfig config, Camera cam)
+        public void Init(GameConfig config, Camera camera)
         {
+            cam = camera;
             if (cam == null)
                 return;
+
+            surprise = CreateMark("SurpriseHand", config.HandPrint);
 
             int crackCount = Mathf.Min(config.GlassCracks.Length, ShowAt.Length - FirstCrackStage);
             marks = new SpriteRenderer[Hands.Length + crackCount];
@@ -116,8 +131,34 @@ namespace MergeDrop
             }
         }
 
+        /// <summary>거리와 상관없이 손자국 하나를 갑자기 찍고, seconds초 동안 흐려지게 한다.</summary>
+        public void Surprise(float seconds)
+        {
+            if (surprise == null || surprise.sprite == null)
+                return;
+
+            Place(surprise, SurpriseHands[Random.Range(0, SurpriseHands.Length)], cam);
+            surpriseTime = surpriseLeft = seconds;
+        }
+
+        /// <summary>갑자기 찍은 손자국을 바로 지운다.</summary>
+        public void ClearSurprise() => surpriseLeft = 0f;
+
+        // 처음 절반은 또렷하게 남아 있다가 흐려진다.
+        void FadeSurprise()
+        {
+            if (surprise == null)
+                return;
+
+            surpriseLeft -= Time.deltaTime;
+            float alpha = surpriseLeft > 0f ? Mathf.Clamp01(surpriseLeft / surpriseTime * 2f) : 0f;
+            surprise.color = new Color(1f, 1f, 1f, alpha);
+        }
+
         void Update()
         {
+            FadeSurprise();
+
             int visible = VisibleStages;
             for (int i = 0; i < marks.Length; i++)
             {

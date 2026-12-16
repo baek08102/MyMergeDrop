@@ -29,6 +29,10 @@ namespace MergeDrop
             if (game == null)
                 return;
 
+            // 들켰을 때의 얼굴과 어둠은 글자까지 모두 가린다.
+            if (game.IsScareOnScreen)
+                return;
+
             float unit = Screen.height / 30f;
             EnsureStyles(unit);
 
@@ -67,11 +71,11 @@ namespace MergeDrop
         // 귀신이 귀를 기울이면 화면 위쪽에 크게 알린다. 글씨는 가늘게 떨린다.
         void DrawListening(float unit)
         {
-            string text = game.IsCaughtShown ? "들켰다" : game.IsGhostListening ? "소리 내지 마" : null;
-            if (text == null)
+            if (!game.IsGhostListening)
                 return;
 
-            float tremble = unit * (game.IsCaughtShown ? 0.5f : 0.15f);
+            const string text = "소리 내지 마";
+            float tremble = unit * 0.15f;
             var offset = new Vector2(Mathf.PerlinNoise(Time.time * 18f, 0.3f) - 0.5f, Mathf.PerlinNoise(Time.time * 18f, 7.7f) - 0.5f) * tremble;
             var area = new Rect(offset.x, unit * 0.6f + offset.y, Screen.width, unit * 4.4f);
             var shadow = new Rect(area.x + unit * 0.12f, area.y + unit * 0.12f, area.width, area.height);

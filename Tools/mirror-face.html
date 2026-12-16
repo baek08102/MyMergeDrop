@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>거울 속 얼굴</title>
+<!-- 청동거울에 어렴풋이 비치는 얼굴. 그냥 열면 거울색 바탕 위에 보여 주고, ?export=1 이면 바탕 없이 512x512로 그린다. 게임 그림은 헤드리스 브라우저로 캡처해 Assets/Sprites/Cell/mirror_face.png 로 저장한 것이다. 게임오버 때의 얼굴을 아껴 두려고 일부러 흐리게 그린다. -->
+<style>html,body{margin:0;background:transparent}canvas{display:block}</style></head><body><canvas width="512" height="512"></canvas><script>
+const c=document.querySelector('canvas'),g=c.getContext('2d');if(!new URLSearchParams(location.search).get('export'))document.body.style.background='#3f7d70';
+const blob=(x,y,rx,ry,col,blur,a=1,rot=0)=>{g.save();g.filter=`blur(${blur}px)`;g.globalAlpha=a;g.fillStyle=col;g.beginPath();g.ellipse(x,y,rx,ry,rot,0,7);g.fill();g.restore()};
+const strand=(x0,x1,x2,w,a)=>{g.save();g.filter='blur(3px)';g.globalAlpha=a;g.strokeStyle='#080807';g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(x0,70);g.bezierCurveTo(x1,170,x1,300,x2,440);g.stroke();g.restore()};
+g.translate(256,262);g.rotate(.13);g.scale(1.62,1.22);g.translate(-258,-285);    // 고개를 살짝 기울인다
+blob(256,285,128,190,'#0a0b09',24,.96);                       // 머리카락 덩어리
+blob(258,272,84,150,'#b3b7a2',12);                           // 창백하고 긴 얼굴
+blob(262,196,56,34,'#b4b7a2',18,.6);                         // 이마
+blob(200,322,26,74,'#2f3229',15,.9,.2);blob(314,322,26,74,'#2f3229',15,.9,-.2); // 깊게 꺼진 볼
+blob(219,236,36,38,'#1d1714',11,.95,-.25);blob(297,240,34,42,'#1d1714',11,.95,.25);
+blob(221,240,27,32,'#000',5,1,-.3);blob(296,246,26,36,'#000',5,1,.3);              // 뚫린 눈
+for(const[x,l]of[[222,70],[299,92],[291,58]]){const q=g.createLinearGradient(0,262,0,262+l);q.addColorStop(0,'#0b0303');q.addColorStop(1,'transparent');g.save();g.filter='blur(3px)';g.globalAlpha=.8;g.fillStyle=q;g.fillRect(x-4,262,8,l);g.restore()} // 눈에서 흐른 자국
+blob(259,302,8,18,'#3f4237',7,.8);
+blob(261,372,21,50,'#030202',7);blob(261,352,24,14,'#0a0706',8,.9);                // 길게 벌어진 입
+for(let i=0;i<15;i++){const r=Math.sin(i*91.7)*43758.5,u=r-Math.floor(r),side=i%3?-1:1,x=256+side*(50+u*56);strand(250+side*u*26,x-side*6,x+side*(u*22-6),3+u*9,.5+u*.45)} // 얼굴을 반쯤 가린 머리카락
+g.setTransform(1,0,0,1,0,0);
+// 거울 밖으로 번지지 않게 둥글게 잘라 낸다
+g.globalCompositeOperation='destination-in';const m=g.createRadialGradient(256,256,150,256,256,250);m.addColorStop(0,'#000');m.addColorStop(1,'transparent');g.fillStyle=m;g.fillRect(0,0,512,512);
+</script></body></html>

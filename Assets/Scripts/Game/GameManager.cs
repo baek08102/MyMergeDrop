@@ -30,6 +30,9 @@ namespace MergeDrop
         CellSpawner spawner;
         Dropper dropper;
         EyeBlink blink;
+        BlinkTrick trick;
+        StrangeEvents strange;
+        CaughtScare caught;
         float overTimer;
         float endedAt;
         float pendingPush;
@@ -42,8 +45,16 @@ namespace MergeDrop
         /// <summary>귀신이 귀를 기울이는 중인지. 이때 떨어뜨리면 들킨다.</summary>
         public bool IsGhostListening => listening.IsListening;
 
-        /// <summary>떨어뜨리는 소리를 들켰다고 알려 줄 때인지.</summary>
-        public bool IsCaughtShown => listening.IsCaughtShown;
+        /// <summary>들켰을 때의 얼굴이나 어둠이 화면을 덮고 있는지.</summary>
+        public bool IsScareOnScreen => caught.IsOnScreen;
+
+        /// <summary>글씨나 이상 현상이 나와 있어, 눈을 깜빡여 가리면 안 되는 동안인지.</summary>
+        public bool IsBlinkHeld => listening.IsListening || caught.IsPlaying || strange.IsActive;
+
+        /// <summary>무서운 일을 새로 시작해도 되는지. 한 번에 하나만 나오게 하고, 급한 때는 피한다.</summary>
+        public bool CanHaunt =>
+            State == GameState.Playing && pendingPush <= 0f && overTimer <= 0f
+            && !listening.IsListening && !caught.IsPlaying && !trick.IsActive && !strange.IsActive;
 
         public IReadOnlyList<Cell> Cells => cells;
 
@@ -63,6 +74,9 @@ namespace MergeDrop
             ghost = CreateChild<Ghost>("Ghost");
             ghost.Init(config, stage);
 
+            var peek = CreateChild<GhostPeek>("GhostPeek");
+            peek.Init(config, stage.Lamps);
+
             glassMarks = CreateChild<GlassMarks>("GlassMarks");
             glassMarks.Init(config, cam);
 
@@ -74,7 +88,8 @@ namespace MergeDrop
             shake.Init(config, cam);
 
             listening = CreateChild<GhostListening>("GhostListening");
-            listening.Init(config, ghost, shake);
+            listening.Init(config);
+            listening.Caught += GetCaught;
 
             danger = CreateChild<DangerOverlay>("DangerOverlay");
             danger.Init(config, cam);
@@ -84,6 +99,10 @@ namespace MergeDrop
 
             jumpScare = CreateChild<JumpScare>("JumpScare");
             jumpScare.Init(config, cam);
+
+            caught = CreateChild<CaughtScare>("CaughtScare");
+            caught.Init(config, cam, shake);
+            caught.Darkened += () => ghost.Leap(config.CaughtRush);
 
             spawner = CreateChild<CellSpawner>("Cells");
             spawner.Init(config, cellPrefab);
@@ -98,6 +117,12 @@ namespace MergeDrop
             blink = CreateChild<EyeBlink>("EyeBlink");
             blink.Init(config, this);
 
+            trick = CreateChild<BlinkTrick>("BlinkTrick");
+            trick.Init(config, this, ghost, blink);
+
+            strange = CreateChild<StrangeEvents>("StrangeEvents");
+            strange.Init(config, this, ghost, stage.Lamps, glassMarks, peek);
+
             gameObject.AddComponent<GameHud>().Init(config, this, dropper, blink);
 
             configVersion = config.Version;
@@ -111,10 +136,20 @@ namespace MergeDrop
             if (State != GameState.Playing)
                 return;
 
+            // 화면이 안 보이는 동안 손해를 보지 않게, 경계선 판정과 귀신과 떨어뜨리기를 모두 멈춘다.
+            if (caught.IsPlaying)
+            {
+                caught.Tick(Time.unscaledDeltaTime);
+                dropper.IsActive = !caught.IsPlaying;
+                ShowGhostDistance(ghost.Distance);
+                return;
+            }
+
             bool anyOver = IsAnyCellOverLine();
             overTimer = anyOver ? overTimer + Time.deltaTime : 0f;
             stage.ShowDanger(anyOver, Mathf.Clamp01(overTimer / config.OverLimit));
 
+            strange.Tick(Time.deltaTime, CanHaunt && !blink.IsBlinking);
             MoveGhost();
             ShowGhostDistance(ghost.Distance);
 
@@ -122,7 +157,17 @@ namespace MergeDrop
                 EndGame(GameState.GameOver);
         }
 
-        // 귀를 기울이거나 달려드는 동안은 걷지 않는다.
+        /// <summary>들킨 것으로 친다. 조각을 떨어뜨린 자리에 얼굴이 떨어지고, 깜깜한 사이 귀신이 가까이 온다.</summary>
+        public void GetCaught()
+        {
+            if (State != GameState.Playing || caught.IsPlaying)
+                return;
+
+            dropper.IsActive = false;
+            caught.Play(dropper.transform.position.x);
+        }
+
+        // 귀를 기울이는 동안은 걷지 않는다.
         // 무구를 쓴 뒤 번쩍일 때까지는 귀신이 멈춰 있다가, 가장 밝은 순간에 물러난다.
         void MoveGhost()
         {
@@ -140,13 +185,15 @@ namespace MergeDrop
                 return;
 
             flash.Play();
+            trick.End();
+            strange.EndDark();
             ghost.Retreat(pendingPush);
             pendingPush = 0f;
         }
 
         // 코앞에서 들켜 바로 끝나거나, 다른 일에 가려 글씨를 놓치는 일이 없게 한다.
         bool CanGhostListen() =>
-            ghost.Distance > CloseDistance && pendingPush <= 0f && overTimer <= 0f && !blink.IsBlinking;
+            ghost.Distance > CloseDistance && CanHaunt && !blink.IsBlinking;
 
         // 남은 거리에 맞춰 향, 가로등, 손자국과 금, 떨림, 붉은 빛을 바꾼다. 조각과 조작은 건드리지 않는다.
         void ShowGhostDistance(float distance)
@@ -168,6 +215,9 @@ namespace MergeDrop
             pendingPush = 0f;
             flash.Stop();
             listening.Stop();
+            caught.Stop();
+            trick.Stop();
+            strange.Stop();
             glassMarks.SetDistance(1f);
             shake.Stop();
             danger.Stop();
@@ -176,7 +226,7 @@ namespace MergeDrop
         /// <summary>point에 있는, 지금 쓸 수 있는 무구. 없으면 null.</summary>
         public Cell FindUsable(Vector2 point)
         {
-            if (State != GameState.Playing)
+            if (State != GameState.Playing || caught.IsPlaying)
                 return null;
 
             foreach (var cell in cells)
@@ -190,7 +240,7 @@ namespace MergeDrop
         /// <summary>무구를 태워 없애고, 잠시 뒤 화면이 번쩍이는 순간 귀신을 물러나게 한다. 점수는 주지 않는다.</summary>
         public void Use(Cell cell)
         {
-            if (State != GameState.Playing || cell.IsRemoving)
+            if (State != GameState.Playing || caught.IsPlaying || cell.IsRemoving)
                 return;
 
             // 번쩍이기 전에 또 쓰면 물러나는 양만 더해, 한 번 번쩍일 때 함께 물러난다.

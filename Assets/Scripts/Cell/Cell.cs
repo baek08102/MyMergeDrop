@@ -104,6 +104,9 @@ namespace MergeDrop
             }
         }
 
+        /// <summary>그림 위에 얼굴을 seconds초 동안 비춘다. 공이 없어지면 얼굴도 함께 없어진다.</summary>
+        public MirrorFace ShowFace(Sprite face, float seconds) => MirrorFace.Show(visual, face, seconds);
+
         // 스프라이트는 지름 1 기준이므로 윤곽도 지름만큼 키운다.
         void FitOutline(Sprite sprite, float diameter)
         {

@@ -92,7 +92,8 @@ MonoBehaviour:
   boxLeft: {fileID: 21300000, guid: 52a79829d7d466d4188273c7b96746f7, type: 3}
   boxRight: {fileID: 21300000, guid: 42cfea1ccdedc964ba3b4e5a51289cdd, type: 3}
   boxFloor: {fileID: 21300000, guid: b3909a4ec64c6704590b74ca8aad0e8e, type: 3}
-  lampLightStrength: 2
+  lampLightStrength: 4
+  lampContrast: 6
   lampFrontPull: 5
   lampMinBrightness: 0.4
   lampReviveFirst: 8
@@ -118,8 +119,15 @@ MonoBehaviour:
   listenMinTime: 2.5
   listenMaxTime: 4
   listenGrace: 0.6
-  caughtRush: 0.08
+  caughtRush: 0.15
   caughtShake: 24
+  caughtClosed: {fileID: 21300000, guid: 3fefe18257eb89d44917d895163a4e8d, type: 3}
+  caughtOpen: {fileID: 21300000, guid: 46bf41ee8e370494586f566e2c37ade2, type: 3}
+  caughtMinSilence: 0.1
+  caughtMaxSilence: 0.35
+  caughtDropTime: 0.2
+  caughtScreamTime: 0.5
+  caughtDarkTime: 0.35
   jumpScareFrames:
   - {fileID: 1909322276, guid: 9523a939c2441c444bafbacf463939a4, type: 3}
   - {fileID: 1617562262, guid: 9523a939c2441c444bafbacf463939a4, type: 3}
@@ -219,6 +227,22 @@ MonoBehaviour:
   blinkTime: 1
   blinkCooldown: 10
   blinkRandomDelay: 10
+  trickChance: 0.3
+  trickMinTime: 2.5
+  trickMaxTime: 4
+  strangeMaxCount: 2
+  strangeFirstMin: 40
+  strangeFirstMax: 70
+  strangeNextMin: 50
+  strangeNextMax: 90
+  mirrorFace: {fileID: 21300000, guid: 472ef31a58325114fb7436bdde4779ad, type: 3}
+  mirrorLevel: 7
+  blackoutMinTime: 0.3
+  blackoutMaxTime: 0.8
+  behindTime: 0.7
+  behindHead: {fileID: 21300000, guid: 46611203ac5385c4c95a7f60293555f5, type: 3}
+  behindLeftHand: {fileID: 21300000, guid: d7443a2d09277d34aac8da9f6603271c, type: 3}
+  behindRightHand: {fileID: 21300000, guid: 24303c948e8a39944845127e21817d35, type: 3}
   font: {fileID: 12800000, guid: 9244554c91318834eb896007a58c6973, type: 3}
   friction: 0.3
   bounciness: 0.05
