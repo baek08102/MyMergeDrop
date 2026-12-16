@@ -156,5 +156,48 @@ MonoBehaviour:
   - {fileID: -732756684, guid: 9523a939c2441c444bafbacf463939a4, type: 3}
   - {fileID: 1756658366, guid: 9523a939c2441c444bafbacf463939a4, type: 3}
   jumpScareFps: 24
+  glowMaterial: {fileID: 2100000, guid: 6a2ffed8f7e137a41a8fca159c439148, type: 2}
+  burnMaterial: {fileID: 2100000, guid: af63d93ef7bc01a4dbd63da3d7031400, type: 2}
+  burnTime: 0.5
+  flashDelay: 0.35
+  flashFadeTime: 0.3
+  flashStrength: 0.8
+  handPrint: {fileID: 21300000, guid: a8ea822cfb495864badebf108a21caa0, type: 3}
+  glassCracks:
+  - {fileID: 21300000, guid: cf769690b27321643bd3909a3384f0d3, type: 3}
+  - {fileID: 21300000, guid: ec47a8bf7d51fee419955fc5940da92d, type: 3}
+  middleShake: 3
+  closeShake: 8
+  dangerRedStrength: 0.4
+  dangerDimAmount: 0.35
+  blinkFrames:
+  - {fileID: 144256960, guid: 491e479460b4e604f97adaf3763d6301, type: 3}
+  - {fileID: -1511659466, guid: 491e479460b4e604f97adaf3763d6301, type: 3}
+  - {fileID: -410017779, guid: 491e479460b4e604f97adaf3763d6301, type: 3}
+  - {fileID: -126558578, guid: 491e479460b4e604f97adaf3763d6301, type: 3}
+  - {fileID: -582163913, guid: 491e479460b4e604f97adaf3763d6301, type: 3}
+  - {fileID: 607724199, guid: 491e479460b4e604f97adaf3763d6301, type: 3}
+  - {fileID: 380790732, guid: 491e479460b4e604f97adaf3763d6301, type: 3}
+  - {fileID: 568094750, guid: 491e479460b4e604f97adaf3763d6301, type: 3}
+  - {fileID: -2110828234, guid: 491e479460b4e604f97adaf3763d6301, type: 3}
+  - {fileID: -1508634223, guid: 491e479460b4e604f97adaf3763d6301, type: 3}
+  - {fileID: 421252460, guid: 491e479460b4e604f97adaf3763d6301, type: 3}
+  - {fileID: 1381398546, guid: 491e479460b4e604f97adaf3763d6301, type: 3}
+  - {fileID: -91272475, guid: 491e479460b4e604f97adaf3763d6301, type: 3}
+  - {fileID: 1342719141, guid: 491e479460b4e604f97adaf3763d6301, type: 3}
+  - {fileID: -1429899642, guid: 491e479460b4e604f97adaf3763d6301, type: 3}
+  - {fileID: -953673944, guid: 491e479460b4e604f97adaf3763d6301, type: 3}
+  - {fileID: -794454020, guid: 491e479460b4e604f97adaf3763d6301, type: 3}
+  - {fileID: 343056664, guid: 491e479460b4e604f97adaf3763d6301, type: 3}
+  - {fileID: -533113479, guid: 491e479460b4e604f97adaf3763d6301, type: 3}
+  - {fileID: 1297725767, guid: 491e479460b4e604f97adaf3763d6301, type: 3}
+  - {fileID: 128818929, guid: 491e479460b4e604f97adaf3763d6301, type: 3}
+  - {fileID: 1238650496, guid: 491e479460b4e604f97adaf3763d6301, type: 3}
+  - {fileID: 1627991176, guid: 491e479460b4e604f97adaf3763d6301, type: 3}
+  - {fileID: -1877642175, guid: 491e479460b4e604f97adaf3763d6301, type: 3}
+  blinkTime: 1
+  blinkCooldown: 10
+  blinkRandomDelay: 10
+  font: {fileID: 12800000, guid: 9244554c91318834eb896007a58c6973, type: 3}
   friction: 0.3
   bounciness: 0.05

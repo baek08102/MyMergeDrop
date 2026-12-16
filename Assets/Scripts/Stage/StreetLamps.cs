@@ -3,7 +3,7 @@ using UnityEngine;
 namespace MergeDrop
 {
     /// <summary>
-    /// 배경의 가로등. 필요한 순간에 불러서 깜빡이거나 끄고 켠다. 스스로 깜빡이지는 않는다.
+    /// 배경의 가로등. 귀신이 지나친 것부터 꺼지고, 필요하면 불러서 깜빡이거나 끄고 켤 수도 있다.
     /// 가로등은 좌우 한 쌍이 한 번호이고, 1이 가장 멀고 Count가 가장 가깝다.
     /// </summary>
     public class StreetLamps : MonoBehaviour
@@ -15,10 +15,14 @@ namespace MergeDrop
         const float LightReach = 0.3f;
         const float DepthStep = 1.6f;
 
+        // 귀신이 지나칠 때 껌뻑이다 꺼지는 시간(초).
+        const float PassFlickerSeconds = 1.5f;
+
         class Lamp
         {
             public SpriteRenderer Glow;
             public bool IsLit = true;
+            public bool IsPassed;
             public float FlickerUntil;
             public float NextChangeAt;
             public float FlickerBrightness;
@@ -45,6 +49,27 @@ namespace MergeDrop
         }
 
         public bool IsLit(int number) => TryGet(number, out var lamp) && lamp.IsLit;
+
+        /// <summary>
+        /// 귀신이 depth 깊이에 있을 때에 맞춘다. 지나친 가로등은 껌뻑이다 꺼지고, 귀신이 물러나면 바로 켜진다.
+        /// 지나치거나 물러난 순간에만 바꾸므로, 그 밖의 때에 따로 끄고 켠 것은 그대로 남는다.
+        /// </summary>
+        public void FollowGhost(float depth)
+        {
+            for (int number = 1; number <= Count && number <= Depths.Length; number++)
+            {
+                var lamp = lamps[number - 1];
+                bool isPassed = depth >= Depths[number - 1];
+                if (isPassed == lamp.IsPassed)
+                    continue;
+
+                lamp.IsPassed = isPassed;
+                if (isPassed)
+                    TurnOff(number, PassFlickerSeconds);
+                else
+                    TurnOn(number);
+            }
+        }
 
         /// <summary>한 쌍을 seconds초 동안 껌뻑인 뒤 원래 상태로 돌아간다. 꺼진 가로등도 껌뻑인다.</summary>
         public void Flicker(int number, float seconds)

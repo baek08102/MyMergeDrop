@@ -37,7 +37,8 @@ namespace MergeDrop
 
         public bool HasArrived => Distance <= 0f;
 
-        float Depth => Mathf.Lerp(NearDepth, FarDepth, shownDistance);
+        /// <summary>지금 서 있는 도로 위 깊이. 1이 화면 바로 앞이고, 작을수록 멀다.</summary>
+        public float Depth => Mathf.Lerp(NearDepth, FarDepth, shownDistance);
 
         public void Init(GameConfig gameConfig, StageManager stageManager)
         {

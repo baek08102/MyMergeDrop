@@ -55,6 +55,14 @@ namespace MergeDrop.Editor
             if (GUILayout.Button("게임오버 바로 보기"))
                 game.EndGame(GameState.GameOver);
 
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                if (GUILayout.Button("눈 깜빡이기"))
+                    FindFirstObjectByType<EyeBlink>().Play();
+                if (GUILayout.Button("번쩍이기"))
+                    FindFirstObjectByType<ScreenFlash>().Play();
+            }
+
             var spawner = FindFirstObjectByType<CellSpawner>();
             var stage = FindFirstObjectByType<StageManager>();
             if (spawner != null && stage != null && game.State == GameState.Playing)

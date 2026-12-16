@@ -75,6 +75,61 @@ namespace MergeDrop
         [Tooltip("1초에 넘기는 그림 수")]
         [SerializeField, Min(1f)] float jumpScareFps = 24f;
 
+        [Header("무구 사용")]
+        [Tooltip("쓸 수 있는 무구의 윤곽 빛을 그리는 머티리얼")]
+        [SerializeField] Material glowMaterial;
+
+        [Tooltip("쓴 무구가 타는 모습을 그리는 머티리얼")]
+        [SerializeField] Material burnMaterial;
+
+        [Tooltip("쓴 무구가 다 타서 사라질 때까지 걸리는 시간(초)")]
+        [SerializeField, Min(0.05f)] float burnTime = 0.5f;
+
+        [Tooltip("무구를 쓴 뒤 화면이 번쩍일 때까지의 시간(초). 번쩍이는 순간 귀신이 물러난다")]
+        [SerializeField, Min(0f)] float flashDelay = 0.35f;
+
+        [Tooltip("번쩍인 빛이 가라앉는 시간(초)")]
+        [SerializeField, Min(0.05f)] float flashFadeTime = 0.3f;
+
+        [Tooltip("가장 밝을 때의 세기. 1이면 화면이 완전히 하얘진다")]
+        [SerializeField, Range(0f, 1f)] float flashStrength = 0.8f;
+
+        [Header("귀신이 가까울 때")]
+        [Tooltip("화면에 찍히는 손자국")]
+        [SerializeField] Sprite handPrint;
+
+        [Tooltip("화면 전체에 가는 금. 차례로 겹쳐진다. 화면 크기로 늘려서 쓴다")]
+        [SerializeField] Sprite[] glassCracks = Array.Empty<Sprite>();
+
+        [Tooltip("중간 거리에서 카메라가 떨리는 최대 세기. 세로 1080 화면의 픽셀 수")]
+        [SerializeField, Range(0f, 30f)] float middleShake = 3f;
+
+        [Tooltip("코앞에서 카메라가 떨리는 최대 세기. 세로 1080 화면의 픽셀 수")]
+        [SerializeField, Range(0f, 30f)] float closeShake = 8f;
+
+        [Tooltip("코앞에서 화면 가장자리에 도는 붉은 빛의 최대 세기")]
+        [SerializeField, Range(0f, 1f)] float dangerRedStrength = 0.4f;
+
+        [Tooltip("코앞에서 화면이 어두워지는 최대 정도. 0.35면 밝기가 35% 줄어든다")]
+        [SerializeField, Range(0f, 1f)] float dangerDimAmount = 0.35f;
+
+        [Header("눈 깜빡임")]
+        [Tooltip("화면 전체를 덮으며 차례로 재생하는 그림. 비워 두면 깜빡이지 않는다")]
+        [SerializeField] Sprite[] blinkFrames = Array.Empty<Sprite>();
+
+        [Tooltip("한 번 깜빡이는 시간(초)")]
+        [SerializeField, Min(0.1f)] float blinkTime = 1f;
+
+        [Tooltip("한 번 깜빡인 뒤 반드시 쉬는 시간(초)")]
+        [SerializeField, Min(0f)] float blinkCooldown = 10f;
+
+        [Tooltip("쉬고 나서 0초부터 이 시간(초) 사이에 무작위로 다시 깜빡인다")]
+        [SerializeField, Min(0f)] float blinkRandomDelay = 10f;
+
+        [Header("글자")]
+        [Tooltip("게임의 모든 글자에 쓰는 폰트. 비워 두면 유니티 기본 폰트")]
+        [SerializeField] Font font;
+
         [Header("물리")]
         [SerializeField, Min(0f)] float friction = 0.3f;
         [SerializeField, Range(0f, 1f)] float bounciness = 0.05f;
@@ -96,6 +151,23 @@ namespace MergeDrop
         public float GhostStepTime => ghostStepTime;
         public Sprite[] JumpScareFrames => jumpScareFrames;
         public float JumpScareFps => jumpScareFps;
+        public Material GlowMaterial => glowMaterial;
+        public Material BurnMaterial => burnMaterial;
+        public float BurnTime => burnTime;
+        public float FlashDelay => flashDelay;
+        public float FlashFadeTime => flashFadeTime;
+        public float FlashStrength => flashStrength;
+        public Sprite HandPrint => handPrint;
+        public Sprite[] GlassCracks => glassCracks;
+        public float MiddleShake => middleShake;
+        public float CloseShake => closeShake;
+        public float DangerRedStrength => dangerRedStrength;
+        public float DangerDimAmount => dangerDimAmount;
+        public Sprite[] BlinkFrames => blinkFrames;
+        public float BlinkTime => blinkTime;
+        public float BlinkCooldown => blinkCooldown;
+        public float BlinkRandomDelay => blinkRandomDelay;
+        public Font Font => font;
         public float Friction => friction;
         public float Bounciness => bounciness;
 
