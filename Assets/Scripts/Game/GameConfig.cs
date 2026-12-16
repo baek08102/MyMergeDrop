@@ -100,10 +100,35 @@ namespace MergeDrop
         [SerializeField] Sprite[] ghostWalkFrames = Array.Empty<Sprite>();
 
         [Tooltip("귀신이 가장 먼 곳에서 도착할 때까지 걸리는 시간(초). 도착하면 게임오버")]
-        [SerializeField, Min(1f)] float ghostArriveTime = 180f;
+        [SerializeField, Min(1f)] float ghostArriveTime = 150f;
 
         [Tooltip("귀신이 한 걸음 걷는 데 걸리는 시간(초). 길수록 느리고 무겁게 걷는다. 도착 시간은 바뀌지 않는다")]
         [SerializeField, Min(0.1f)] float ghostStepTime = 1.1f;
+
+        [Header("숨죽이기")]
+        [Tooltip("시작하고 나서 귀신이 처음 귀를 기울일 때까지의 시간(초)")]
+        [SerializeField, Min(0f)] float listenFirstWait = 25f;
+
+        [Tooltip("귀를 기울인 뒤 다시 기울일 때까지의 가장 짧은 시간(초)")]
+        [SerializeField, Min(0f)] float listenMinWait = 20f;
+
+        [Tooltip("귀를 기울인 뒤 다시 기울일 때까지의 가장 긴 시간(초)")]
+        [SerializeField, Min(0f)] float listenMaxWait = 35f;
+
+        [Tooltip("귀를 기울이는 가장 짧은 시간(초)")]
+        [SerializeField, Min(0.1f)] float listenMinTime = 2.5f;
+
+        [Tooltip("귀를 기울이는 가장 긴 시간(초)")]
+        [SerializeField, Min(0.1f)] float listenMaxTime = 4f;
+
+        [Tooltip("글씨가 뜬 직후, 떨어뜨려도 봐주는 시간(초)")]
+        [SerializeField, Min(0f)] float listenGrace = 0.6f;
+
+        [Tooltip("들켰을 때 귀신이 달려드는 거리. 처음 자리까지가 1")]
+        [SerializeField, Range(0f, 0.19f)] float caughtRush = 0.08f;
+
+        [Tooltip("들켰을 때 화면이 흔들리는 세기. 세로 1080 화면의 픽셀 수")]
+        [SerializeField, Range(0f, 60f)] float caughtShake = 24f;
 
         [Header("게임오버 장면")]
         [Tooltip("화면 전체를 덮으며 차례로 재생하는 그림. 비워 두면 장면 없이 문구만 나온다")]
@@ -199,6 +224,14 @@ namespace MergeDrop
         public Sprite[] GhostWalkFrames => ghostWalkFrames;
         public float GhostArriveTime => ghostArriveTime;
         public float GhostStepTime => ghostStepTime;
+        public float ListenFirstWait => listenFirstWait;
+        public float ListenMinWait => listenMinWait;
+        public float ListenMaxWait => listenMaxWait;
+        public float ListenMinTime => listenMinTime;
+        public float ListenMaxTime => listenMaxTime;
+        public float ListenGrace => listenGrace;
+        public float CaughtRush => caughtRush;
+        public float CaughtShake => caughtShake;
         public Sprite[] JumpScareFrames => jumpScareFrames;
         public float JumpScareFps => jumpScareFps;
         public Material GlowMaterial => glowMaterial;

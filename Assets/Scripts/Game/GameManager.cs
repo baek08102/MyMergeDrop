@@ -20,6 +20,7 @@ namespace MergeDrop
 
         StageManager stage;
         Ghost ghost;
+        GhostListening listening;
         JumpScare jumpScare;
         GlassMarks glassMarks;
         Incense incense;
@@ -28,6 +29,7 @@ namespace MergeDrop
         ScreenFlash flash;
         CellSpawner spawner;
         Dropper dropper;
+        EyeBlink blink;
         float overTimer;
         float endedAt;
         float pendingPush;
@@ -37,6 +39,12 @@ namespace MergeDrop
 
         public int Score { get; private set; }
         public GameState State { get; private set; }
+        /// <summary>귀신이 귀를 기울이는 중인지. 이때 떨어뜨리면 들킨다.</summary>
+        public bool IsGhostListening => listening.IsListening;
+
+        /// <summary>떨어뜨리는 소리를 들켰다고 알려 줄 때인지.</summary>
+        public bool IsCaughtShown => listening.IsCaughtShown;
+
         public IReadOnlyList<Cell> Cells => cells;
 
         /// <summary>게임이 끝난 직후의 연속 클릭으로 결과를 못 보고 넘어가지 않게 잠깐 기다린다.</summary>
@@ -65,6 +73,9 @@ namespace MergeDrop
             shake = CreateChild<CameraShake>("CameraShake");
             shake.Init(config, cam);
 
+            listening = CreateChild<GhostListening>("GhostListening");
+            listening.Init(config, ghost, shake);
+
             danger = CreateChild<DangerOverlay>("DangerOverlay");
             danger.Init(config, cam);
 
@@ -80,10 +91,11 @@ namespace MergeDrop
 
             dropper = CreateChild<Dropper>("Dropper");
             dropper.Init(config, stage, spawner);
+            dropper.Dropped += listening.HearDrop;
 
             CreateChild<PlayerController>("Player").Init(this, dropper, cam, shake);
 
-            var blink = CreateChild<EyeBlink>("EyeBlink");
+            blink = CreateChild<EyeBlink>("EyeBlink");
             blink.Init(config, this);
 
             gameObject.AddComponent<GameHud>().Init(config, this, dropper, blink);
@@ -110,9 +122,13 @@ namespace MergeDrop
                 EndGame(GameState.GameOver);
         }
 
+        // 귀를 기울이거나 달려드는 동안은 걷지 않는다.
         // 무구를 쓴 뒤 번쩍일 때까지는 귀신이 멈춰 있다가, 가장 밝은 순간에 물러난다.
         void MoveGhost()
         {
+            if (listening.Tick(Time.deltaTime, CanGhostListen()))
+                return;
+
             if (pendingPush <= 0f)
             {
                 ghost.Approach(Time.deltaTime);
@@ -127,6 +143,10 @@ namespace MergeDrop
             ghost.Retreat(pendingPush);
             pendingPush = 0f;
         }
+
+        // 코앞에서 들켜 바로 끝나거나, 다른 일에 가려 글씨를 놓치는 일이 없게 한다.
+        bool CanGhostListen() =>
+            ghost.Distance > CloseDistance && pendingPush <= 0f && overTimer <= 0f && !blink.IsBlinking;
 
         // 남은 거리에 맞춰 향, 가로등, 손자국과 금, 떨림, 붉은 빛을 바꾼다. 조각과 조작은 건드리지 않는다.
         void ShowGhostDistance(float distance)
@@ -147,6 +167,7 @@ namespace MergeDrop
         {
             pendingPush = 0f;
             flash.Stop();
+            listening.Stop();
             glassMarks.SetDistance(1f);
             shake.Stop();
             danger.Stop();
@@ -176,6 +197,7 @@ namespace MergeDrop
             if (pendingPush <= 0f)
                 flashWait = config.FlashDelay;
             pendingPush += config.GhostPush(cell.Level);
+            listening.Cancel();
             cell.Burn();
         }
 

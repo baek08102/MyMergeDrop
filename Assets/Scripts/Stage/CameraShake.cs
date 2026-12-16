@@ -11,6 +11,9 @@ namespace MergeDrop
         // 흔들리는 빠르기.
         const float Frequency = 14f;
 
+        // 한 번 크게 흔드는 시간.
+        const float JoltTime = 0.6f;
+
         GameConfig config;
         Camera cam;
         Vector3 restPosition;
@@ -19,6 +22,7 @@ namespace MergeDrop
         float burstTime;
         float burstElapsed;
         float restLeft;
+        float joltLeft;
 
         /// <summary>떨림 때문에 카메라가 제자리에서 벗어난 정도.</summary>
         public Vector2 Offset { get; private set; }
@@ -39,16 +43,26 @@ namespace MergeDrop
             close = closeness;
         }
 
+        /// <summary>거리와 상관없이 한 번 크게 흔든다.</summary>
+        public void Jolt() => joltLeft = JoltTime;
+
         /// <summary>바로 멈추고 카메라를 제자리로 돌린다.</summary>
         public void Stop()
         {
             middle = close = 0f;
-            burstTime = restLeft = 0f;
+            burstTime = restLeft = joltLeft = 0f;
             MoveCamera(Vector2.zero);
         }
 
         void LateUpdate()
         {
+            if (joltLeft > 0f)
+            {
+                joltLeft -= Time.deltaTime;
+                Shake(config.CaughtShake * Mathf.Clamp01(joltLeft / JoltTime));
+                return;
+            }
+
             if (middle <= 0f)
             {
                 if (Offset != Vector2.zero)
@@ -72,11 +86,16 @@ namespace MergeDrop
             float pixels = close > 0f
                 ? config.CloseShake * Mathf.Lerp(0.5f, 1f, close)
                 : config.MiddleShake * Mathf.Lerp(0.35f, 1f, middle);
+            Shake(envelope * pixels);
+        }
+
+        void Shake(float pixels)
+        {
             float unitsPerPixel = cam != null ? cam.orthographicSize * 2f / ReferenceHeight : 0f;
 
             float time = Time.time * Frequency;
             var direction = new Vector2(Noise(time, 0.3f), Noise(time, 7.7f));
-            MoveCamera(Vector2.ClampMagnitude(direction, 1f) * (envelope * pixels * unitsPerPixel));
+            MoveCamera(Vector2.ClampMagnitude(direction, 1f) * (pixels * unitsPerPixel));
         }
 
         // 한 번의 떨림과, 그 뒤에 쉬는 시간을 정한다.

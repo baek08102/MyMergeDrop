@@ -1,4 +1,6 @@
+using System;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace MergeDrop
 {
@@ -16,6 +18,9 @@ namespace MergeDrop
         SpriteRenderer guide;
 
         float readyAt;
+
+        /// <summary>조각을 실제로 떨어뜨렸을 때. 쿨다운 중의 클릭은 알리지 않는다.</summary>
+        public event Action Dropped;
 
         public int CurrentLevel { get; private set; }
         public int NextLevel { get; private set; }
@@ -69,6 +74,7 @@ namespace MergeDrop
             NextLevel = RollLevel();
             readyAt = Time.time + config.DropCooldown;
             RefreshPreview();
+            Dropped?.Invoke();
         }
 
         int RollLevel() => Random.Range(1, config.MaxDropLevel + 1);
