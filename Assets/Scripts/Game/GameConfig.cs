@@ -58,6 +58,43 @@ namespace MergeDrop
         [Tooltip("불빛을 배경에 더해 그리는 머티리얼")]
         [SerializeField] Material lampGlowMaterial;
 
+        [Header("통과 가로등 빛")]
+        [Tooltip("무구와 통이 가로등 빛을 받게 그리는 머티리얼. 비워 두면 늘 같은 밝기")]
+        [SerializeField] Material lampLitMaterial;
+
+        [Tooltip("통의 왼쪽 벽, 오른쪽 벽, 바닥 그림. 비워 두면 단색")]
+        [SerializeField] Sprite boxLeft;
+        [SerializeField] Sprite boxRight;
+        [SerializeField] Sprite boxFloor;
+
+        [Tooltip("가로등이 모두 켜졌을 때 무구와 통이 받는 빛의 세기")]
+        [SerializeField, Range(0f, 5f)] float lampLightStrength = 2f;
+
+        [Tooltip("빛이 오는 방향을 플레이어 쪽으로 당기는 거리. 작을수록 위와 옆에서 비스듬히 비춘다")]
+        [SerializeField, Range(1f, 30f)] float lampFrontPull = 5f;
+
+        [Tooltip("가로등이 모두 꺼졌을 때 남는 밝기. 1이면 그림 원래 밝기")]
+        [SerializeField, Range(0f, 1f)] float lampMinBrightness = 0.4f;
+
+        [Tooltip("불이 모두 꺼진 직후, 가장 가까운 가로등이 되살아나는 간격(초)")]
+        [SerializeField, Min(0.7f)] float lampReviveFirst = 8f;
+
+        [Tooltip("귀신이 도착하기 직전의 되살아나는 간격(초). 그 사이는 거리에 따라 점점 빨라진다")]
+        [SerializeField, Min(0.7f)] float lampReviveLast = 1.5f;
+
+        [Header("향")]
+        [Tooltip("타들어 가는 향. 남은 길이가 귀신의 남은 거리다. 비워 두면 향이 나오지 않는다")]
+        [SerializeField] Sprite incenseStick;
+
+        [Tooltip("향을 꽂은 향로")]
+        [SerializeField] Sprite incenseBurner;
+
+        [Tooltip("가로등이 모두 꺼지는 자리와 거의 다 온 자리에 묶는 붉은 실")]
+        [SerializeField] Sprite incenseThread;
+
+        [Tooltip("불씨와 연기에 쓰는 번진 빛. 검은 바탕이어야 한다")]
+        [SerializeField] Sprite incenseGlow;
+
         [Header("귀신")]
         [Tooltip("걷는 그림. 앞 절반이 한 걸음, 뒤 절반이 반대 발 한 걸음. 높이 1 크기에 기준점은 발끝")]
         [SerializeField] Sprite[] ghostWalkFrames = Array.Empty<Sprite>();
@@ -146,6 +183,19 @@ namespace MergeDrop
         public Sprite Background => background;
         public Sprite[] LampGlows => lampGlows;
         public Material LampGlowMaterial => lampGlowMaterial;
+        public Material LampLitMaterial => lampLitMaterial;
+        public Sprite BoxLeft => boxLeft;
+        public Sprite BoxRight => boxRight;
+        public Sprite BoxFloor => boxFloor;
+        public float LampLightStrength => lampLightStrength;
+        public float LampFrontPull => lampFrontPull;
+        public float LampMinBrightness => lampMinBrightness;
+        public float LampReviveFirst => lampReviveFirst;
+        public float LampReviveLast => lampReviveLast;
+        public Sprite IncenseStick => incenseStick;
+        public Sprite IncenseBurner => incenseBurner;
+        public Sprite IncenseThread => incenseThread;
+        public Sprite IncenseGlow => incenseGlow;
         public Sprite[] GhostWalkFrames => ghostWalkFrames;
         public float GhostArriveTime => ghostArriveTime;
         public float GhostStepTime => ghostStepTime;

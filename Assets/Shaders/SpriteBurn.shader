@@ -4,6 +4,7 @@ Shader "Merge Drop/Sprite Burn"
     Properties
     {
         _MainTex ("Sprite Texture", 2D) = "black" {}
+        [NoScaleOffset] _NormalMap ("Normal Map", 2D) = "bump" {}
         [HideInInspector] _Color ("Tint", Color) = (1,1,1,1)
     }
 
@@ -34,9 +35,14 @@ Shader "Merge Drop/Sprite Burn"
             {
                 COMMON_2D_OUTPUTS
                 half4 color : COLOR;
+                float2 lampPosition : TEXCOORD4;
             };
 
             #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/2DCommon.hlsl"
+            #include "LampLight.hlsl"
+
+            TEXTURE2D(_NormalMap);
+            SAMPLER(sampler_NormalMap);
 
             #pragma multi_compile_instancing
             #pragma multi_compile _ DEBUG_DISPLAY SKINNED_SPRITE
@@ -53,6 +59,7 @@ Shader "Merge Drop/Sprite Burn"
 
                 Varyings o = CommonUnlitVertex(input);
                 o.color = input.color * _Color * unity_SpriteColor;
+                o.lampPosition = TransformObjectToWorld(input.positionOS).xy;
                 return o;
             }
 
@@ -73,6 +80,10 @@ Shader "Merge Drop/Sprite Burn"
             half4 UnlitFragment(Varyings input) : SV_Target
             {
                 half4 image = CommonUnlitFragment(input, half4(input.color.rgb, 1));
+
+                // 타기 전의 모습은 무구와 똑같이 가로등 빛을 받는다. 불씨는 스스로 빛나므로 그 뒤에 더한다.
+                half3 normal = UnpackNormal(SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, input.uv));
+                image.rgb *= LampLighting(input.lampPosition, LampNormalToWorld(normal, input.uv, input.lampPosition));
 
                 // 얼룩덜룩하게, 아래쪽부터 먼저 탄다. heat가 0보다 작으면 이미 탄 곳이다.
                 float order = Noise(input.uv * 5.0) * 0.5 + Noise(input.uv * 13.0) * 0.25 + input.uv.y * 0.25;

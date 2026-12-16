@@ -79,6 +79,8 @@ namespace MergeDrop
             preview.transform.localScale = new Vector3(diameter, diameter, 1f);
             preview.sprite = config.Sprite(CurrentLevel);
             preview.color = config.Color(CurrentLevel);
+            if (config.LampLitMaterial != null)
+                preview.sharedMaterial = config.LampLitMaterial;
 
             float guideLength = stage.DropY - stage.FloorTopY;
             guide.transform.localPosition = new Vector3(0f, -guideLength * 0.5f, 0f);

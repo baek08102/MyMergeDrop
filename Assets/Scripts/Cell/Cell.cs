@@ -76,6 +76,8 @@ namespace MergeDrop
             visual.transform.localScale = new Vector3(diameter, diameter, 1f);
             visual.sprite = sprite;
             visual.color = config.Color(Level);
+            if (config.LampLitMaterial != null)
+                visual.sharedMaterial = config.LampLitMaterial;
 
             if (isHighlighted)
                 SetHighlight(true);
