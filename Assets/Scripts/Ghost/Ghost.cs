@@ -33,14 +33,33 @@ namespace MergeDrop
         StageManager stage;
         SpriteRenderer figure;
         float shownDistance;
+        float? apparentDistance;
+        float standLift;
+        float standSway;
+        bool isHidden;
 
         /// <summary>남은 거리. 1이면 가장 멀고 0이면 도착.</summary>
         public float Distance { get; private set; }
 
         public bool HasArrived => Distance <= 0f;
 
+        /// <summary>길에서 사라진 것처럼 숨긴다. 남은 거리는 그대로다.</summary>
+        public bool IsHidden
+        {
+            get => isHidden;
+            set
+            {
+                isHidden = value;
+                figure.enabled = !value;
+            }
+        }
+
         /// <summary>지금 서 있는 도로 위 깊이. 1이 화면 바로 앞이고, 작을수록 멀다.</summary>
         public float Depth => Mathf.Lerp(NearDepth, FarDepth, shownDistance);
+
+        // 그림을 그리는 자리. 보통은 실제 자리와 같다.
+        float DrawnDistance => apparentDistance ?? shownDistance;
+        float DrawnDepth => Mathf.Lerp(NearDepth, FarDepth, DrawnDistance);
 
         /// <summary>도로 위 depth 깊이에 올 때의 남은 거리.</summary>
         public static float DistanceAt(float depth) => Mathf.InverseLerp(NearDepth, FarDepth, depth);
@@ -59,6 +78,9 @@ namespace MergeDrop
         public void ResetDistance() => SetDistance(1f);
 
         public void Approach(float deltaTime) => SetDistance(Distance - deltaTime / config.GhostArriveTime);
+
+        /// <summary>걷지 않고 amount만큼 한 번에 다가온다.</summary>
+        public void Leap(float amount) => SetDistance(Distance - amount);
 
         /// <summary>amount만큼 뒤로 물러난다. 처음 자리보다 멀리 가지는 않는다.</summary>
         public void Retreat(float amount) => SetDistance(Distance + amount);
@@ -85,12 +107,32 @@ namespace MergeDrop
             float sway = SwayAngle * Mathf.SmoothStep(-side, side, move);
 
             ShowWalkFrame(step, move);
+            Stand(lift, sway);
+        }
 
-            // 그림은 높이 1, 기준점은 발끝이다. 발은 도로를 딛고, 가까워지면 통 뒤로 가려진다.
-            float height = Depth * Mathf.Lerp(NearHeight, FarHeight, shownDistance);
+        /// <summary>남은 거리는 그대로 두고 도로 위 depth 깊이에 서 있는 것처럼 보이게 한다. 실제보다 멀어 보이지는 않는다.</summary>
+        public void AppearAt(float depth)
+        {
+            apparentDistance = Mathf.Min(shownDistance, DistanceAt(depth));
+            Stand(standLift, standSway);
+        }
+
+        /// <summary>다시 실제 자리에 보이게 한다.</summary>
+        public void AppearAtPlace()
+        {
+            apparentDistance = null;
+            Stand(standLift, standSway);
+        }
+
+        // 그림은 높이 1, 기준점은 발끝이다. 발은 도로를 딛고, 가까워지면 통 뒤로 가려진다.
+        void Stand(float lift, float sway)
+        {
+            standLift = lift;
+            standSway = sway;
+            float height = DrawnDepth * Mathf.Lerp(NearHeight, FarHeight, DrawnDistance);
             transform.localScale = new Vector3(height, height, 1f);
             transform.SetPositionAndRotation(
-                new Vector3(0f, stage.RoadY(Depth) + lift * height, 0f),
+                new Vector3(0f, stage.RoadY(DrawnDepth) + lift * height, 0f),
                 Quaternion.Euler(0f, 0f, sway));
         }
 
@@ -110,8 +152,8 @@ namespace MergeDrop
         void LateUpdate()
         {
             float lampsOn = stage.Lamps.MaxBrightness;
-            float ambient = Mathf.Lerp(NearAmbient, FarAmbient, shownDistance) * lampsOn;
-            float light = Mathf.Max(ambient, stage.Lamps.LightAt(Depth));
+            float ambient = Mathf.Lerp(NearAmbient, FarAmbient, DrawnDistance) * lampsOn;
+            float light = Mathf.Max(ambient, stage.Lamps.LightAt(DrawnDepth));
 
             var color = StreetLamps.LightColor.linear * light;
             color = color.gamma;

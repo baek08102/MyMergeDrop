@@ -68,7 +68,10 @@ namespace MergeDrop
         [SerializeField] Sprite boxFloor;
 
         [Tooltip("가로등이 모두 켜졌을 때 무구와 통이 받는 빛의 세기")]
-        [SerializeField, Range(0f, 5f)] float lampLightStrength = 2f;
+        [SerializeField, Range(0f, 5f)] float lampLightStrength = 4f;
+
+        [Tooltip("빛을 받는 면과 그늘진 면의 차이. 1이면 약하고, 클수록 밝은 곳은 더 밝고 어두운 곳은 더 어둡다")]
+        [SerializeField, Range(1f, 8f)] float lampContrast = 6f;
 
         [Tooltip("빛이 오는 방향을 플레이어 쪽으로 당기는 거리. 작을수록 위와 옆에서 비스듬히 비춘다")]
         [SerializeField, Range(1f, 30f)] float lampFrontPull = 5f;
@@ -125,10 +128,32 @@ namespace MergeDrop
         [SerializeField, Min(0f)] float listenGrace = 0.6f;
 
         [Tooltip("들켰을 때 귀신이 달려드는 거리. 처음 자리까지가 1")]
-        [SerializeField, Range(0f, 0.19f)] float caughtRush = 0.08f;
+        [SerializeField, Range(0f, 0.19f)] float caughtRush = 0.15f;
 
         [Tooltip("들켰을 때 화면이 흔들리는 세기. 세로 1080 화면의 픽셀 수")]
         [SerializeField, Range(0f, 60f)] float caughtShake = 24f;
+
+        [Header("들켰을 때 장면")]
+        [Tooltip("거꾸로 매달린 얼굴. 입을 다문 그림")]
+        [SerializeField] Sprite caughtClosed;
+
+        [Tooltip("거꾸로 매달린 얼굴. 입을 벌린 그림. 위 그림과 크기와 얼굴 자리가 같아야 한다")]
+        [SerializeField] Sprite caughtOpen;
+
+        [Tooltip("떨어뜨린 뒤 아무 일도 없는 가장 짧은 시간(초)")]
+        [SerializeField, Min(0f)] float caughtMinSilence = 0.1f;
+
+        [Tooltip("떨어뜨린 뒤 아무 일도 없는 가장 긴 시간(초)")]
+        [SerializeField, Min(0f)] float caughtMaxSilence = 0.35f;
+
+        [Tooltip("얼굴이 떨어져 눈앞에 멈춰 있는 시간(초)")]
+        [SerializeField, Min(0.08f)] float caughtDropTime = 0.2f;
+
+        [Tooltip("입을 벌리고 화면을 덮친 시간(초)")]
+        [SerializeField, Min(0.1f)] float caughtScreamTime = 0.5f;
+
+        [Tooltip("그 뒤 깜깜한 시간(초). 이때 귀신이 가까이 온다")]
+        [SerializeField, Min(0f)] float caughtDarkTime = 0.35f;
 
         [Header("게임오버 장면")]
         [Tooltip("화면 전체를 덮으며 차례로 재생하는 그림. 비워 두면 장면 없이 문구만 나온다")]
@@ -188,6 +213,63 @@ namespace MergeDrop
         [Tooltip("쉬고 나서 0초부터 이 시간(초) 사이에 무작위로 다시 깜빡인다")]
         [SerializeField, Min(0f)] float blinkRandomDelay = 10f;
 
+        [Header("눈속임")]
+        [Tooltip("눈을 깜빡일 때 귀신이 사라져 있을 확률")]
+        [SerializeField, Range(0f, 1f)] float trickChance = 0.3f;
+
+        [Tooltip("속인 뒤 다시 깜빡여 제자리로 돌아올 때까지의 가장 짧은 시간(초)")]
+        [SerializeField, Min(0.1f)] float trickMinTime = 2.5f;
+
+        [Tooltip("속인 뒤 다시 깜빡여 제자리로 돌아올 때까지의 가장 긴 시간(초)")]
+        [SerializeField, Min(0.1f)] float trickMaxTime = 4f;
+
+        [Header("이상 현상")]
+        [Tooltip("한 판에 나오는 가장 많은 횟수")]
+        [SerializeField, Range(0, 3)] int strangeMaxCount = 2;
+
+        [Tooltip("시작하고 첫 번째가 나올 때까지의 가장 짧은 시간(초)")]
+        [SerializeField, Min(0f)] float strangeFirstMin = 40f;
+
+        [Tooltip("시작하고 첫 번째가 나올 때까지의 가장 긴 시간(초)")]
+        [SerializeField, Min(0f)] float strangeFirstMax = 70f;
+
+        [Tooltip("그다음이 나올 때까지의 가장 짧은 시간(초)")]
+        [SerializeField, Min(0f)] float strangeNextMin = 50f;
+
+        [Tooltip("그다음이 나올 때까지의 가장 긴 시간(초)")]
+        [SerializeField, Min(0f)] float strangeNextMax = 90f;
+
+        [Tooltip("청동거울에 비치는 얼굴")]
+        [SerializeField] Sprite mirrorFace;
+
+        [Tooltip("얼굴이 비치는 무구의 단계")]
+        [SerializeField, Min(1)] int mirrorLevel = 7;
+
+        [Tooltip("첫 번째 이상 현상이 아무 일 없는 정전이 아니라 바로 뒤일 확률")]
+        [SerializeField, Range(0f, 1f)] float behindChance = 0.75f;
+
+        [Tooltip("정전 때 가로등이 한 쌍씩 꺼지는 간격(초)")]
+        [SerializeField, Min(0.05f)] float blackoutStepTime = 0.5f;
+
+        [Tooltip("모두 꺼진 뒤 깜깜한 가장 짧은 시간(초)")]
+        [SerializeField, Min(0.1f)] float blackoutMinTime = 0.5f;
+
+        [Tooltip("모두 꺼진 뒤 깜깜한 가장 긴 시간(초)")]
+        [SerializeField, Min(0.1f)] float blackoutMaxTime = 1f;
+
+        [Tooltip("바로 뒤에서 손을 걸고 머리를 다 들어 올릴 때까지의 시간(초)")]
+        [SerializeField, Min(0.1f)] float behindRiseTime = 1.8f;
+
+        [Tooltip("다 올라온 뒤 가만히 쳐다보는 시간(초)")]
+        [SerializeField, Min(0.1f)] float behindTime = 1f;
+
+        [Tooltip("통 바로 뒤에서 올라오는 귀신의 머리")]
+        [SerializeField] Sprite behindHead;
+
+        [Tooltip("통 위로 넘어온 왼쪽과 오른쪽 손가락")]
+        [SerializeField] Sprite behindLeftHand;
+        [SerializeField] Sprite behindRightHand;
+
         [Header("글자")]
         [Tooltip("게임의 모든 글자에 쓰는 폰트. 비워 두면 유니티 기본 폰트")]
         [SerializeField] Font font;
@@ -213,6 +295,7 @@ namespace MergeDrop
         public Sprite BoxRight => boxRight;
         public Sprite BoxFloor => boxFloor;
         public float LampLightStrength => lampLightStrength;
+        public float LampContrast => lampContrast;
         public float LampFrontPull => lampFrontPull;
         public float LampMinBrightness => lampMinBrightness;
         public float LampReviveFirst => lampReviveFirst;
@@ -232,6 +315,13 @@ namespace MergeDrop
         public float ListenGrace => listenGrace;
         public float CaughtRush => caughtRush;
         public float CaughtShake => caughtShake;
+        public Sprite CaughtClosed => caughtClosed;
+        public Sprite CaughtOpen => caughtOpen;
+        public float CaughtMinSilence => caughtMinSilence;
+        public float CaughtMaxSilence => caughtMaxSilence;
+        public float CaughtDropTime => caughtDropTime;
+        public float CaughtScreamTime => caughtScreamTime;
+        public float CaughtDarkTime => caughtDarkTime;
         public Sprite[] JumpScareFrames => jumpScareFrames;
         public float JumpScareFps => jumpScareFps;
         public Material GlowMaterial => glowMaterial;
@@ -250,6 +340,25 @@ namespace MergeDrop
         public float BlinkTime => blinkTime;
         public float BlinkCooldown => blinkCooldown;
         public float BlinkRandomDelay => blinkRandomDelay;
+        public float TrickChance => trickChance;
+        public float TrickMinTime => trickMinTime;
+        public float TrickMaxTime => trickMaxTime;
+        public int StrangeMaxCount => strangeMaxCount;
+        public float StrangeFirstMin => strangeFirstMin;
+        public float StrangeFirstMax => strangeFirstMax;
+        public float StrangeNextMin => strangeNextMin;
+        public float StrangeNextMax => strangeNextMax;
+        public Sprite MirrorFace => mirrorFace;
+        public int MirrorLevel => mirrorLevel;
+        public float BehindChance => behindChance;
+        public float BlackoutStepTime => blackoutStepTime;
+        public float BlackoutMinTime => blackoutMinTime;
+        public float BlackoutMaxTime => blackoutMaxTime;
+        public float BehindRiseTime => behindRiseTime;
+        public float BehindTime => behindTime;
+        public Sprite BehindHead => behindHead;
+        public Sprite BehindLeftHand => behindLeftHand;
+        public Sprite BehindRightHand => behindRightHand;
         public Font Font => font;
         public float Friction => friction;
         public float Bounciness => bounciness;

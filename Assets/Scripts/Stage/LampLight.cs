@@ -18,6 +18,9 @@ namespace MergeDrop
         // 그림에는 앞뒤 거리가 없으므로 화면 좌우로 90도를 본다고 정했다. 화면 너비의 절반과 같다.
         const float ViewDepth = 960f;
 
+        // 가로등이 켜져 있을 때 그늘에 남는 빛. 모두 꺼졌을 때의 최소 밝기에 대한 비율이다.
+        const float LitShade = 0.15f;
+
         static readonly int LightsId = Shader.PropertyToID("_LampLights");
         static readonly int ColorId = Shader.PropertyToID("_LampLightColor");
         static readonly int ParamsId = Shader.PropertyToID("_LampLightParams");
@@ -70,9 +73,11 @@ namespace MergeDrop
 
             // 최소 밝기는 눈에 보이는 밝기로 정하므로, 빛의 양으로 바꿔 넘긴다.
             float minLight = Mathf.GammaToLinearSpace(config.LampMinBrightness);
+            // 불이 켜져 있으면 그늘을 더 어둡게 해 명암을 살리고, 모두 꺼지면 무구를 구분할 수 있게 되돌린다.
+            minLight *= Mathf.Lerp(1f, LitShade, lamps.MaxBrightness);
             Shader.SetGlobalVectorArray(LightsId, lights);
             Shader.SetGlobalVector(ColorId, StreetLamps.LightColor.linear);
-            Shader.SetGlobalVector(ParamsId, new Vector4(lightCount, config.LampFrontPull, minLight, 0f));
+            Shader.SetGlobalVector(ParamsId, new Vector4(lightCount, config.LampFrontPull, minLight, config.LampContrast));
         }
 
         // 플레이가 끝나면 에디터에서 그림이 원래 밝기로 보이게 돌려놓는다.

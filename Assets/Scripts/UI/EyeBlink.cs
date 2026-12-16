@@ -1,4 +1,6 @@
+using System;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace MergeDrop
 {
@@ -8,11 +10,22 @@ namespace MergeDrop
     /// </summary>
     public class EyeBlink : MonoBehaviour
     {
+        // 깜빡임 중 눈이 완전히 감겨 있는 때.
+        const float ClosedPart = 0.56f;
+
+        // 다른 연출이 끝난 뒤 깜빡이기까지 적어도 쉬는 시간.
+        const float RestAfterHold = 3f;
+
         GameConfig config;
         GameManager game;
         float waitLeft;
         float elapsed;
         bool isBlinking;
+        bool hasClosed;
+        float? nextWait;
+
+        /// <summary>눈이 완전히 감겨 화면이 모두 가려진 순간.</summary>
+        public event Action Closed;
 
         public void Init(GameConfig gameConfig, GameManager owner)
         {
@@ -27,20 +40,26 @@ namespace MergeDrop
         public void Play()
         {
             elapsed = 0f;
+            hasClosed = false;
             isBlinking = config.BlinkFrames.Length > 0;
         }
+
+        /// <summary>지금 깜빡임이 끝나면 평소처럼 쉬지 않고 seconds초 뒤에 다시 깜빡인다.</summary>
+        public void PlayAgainAfter(float seconds) => nextWait = seconds;
 
         // 최소 시간을 쉬고, 거기에 무작위 시간을 더 기다린다.
         void Rest()
         {
             isBlinking = false;
-            waitLeft = config.BlinkCooldown + Random.Range(0f, config.BlinkRandomDelay);
+            waitLeft = nextWait ?? config.BlinkCooldown + Random.Range(0f, config.BlinkRandomDelay);
+            nextWait = null;
         }
 
         void Update()
         {
             if (game.State != GameState.Playing)
             {
+                nextWait = null;
                 Rest();
                 return;
             }
@@ -48,14 +67,21 @@ namespace MergeDrop
             if (isBlinking)
             {
                 elapsed += Time.unscaledDeltaTime;
+                if (!hasClosed && elapsed >= config.BlinkTime * ClosedPart)
+                {
+                    hasClosed = true;
+                    Closed?.Invoke();
+                }
                 if (elapsed >= config.BlinkTime)
                     Rest();
                 return;
             }
 
             waitLeft -= Time.unscaledDeltaTime;
-            // 글씨를 못 보고 들키지 않게, 귀신이 귀를 기울이는 동안은 미룬다.
-            if (waitLeft <= 0f && !game.IsGhostListening)
+            // 글씨나 이상 현상을 못 보고 지나치지 않게 미루고, 끝난 뒤에도 잠깐 쉰다.
+            if (game.IsBlinkHeld)
+                waitLeft = Mathf.Max(waitLeft, RestAfterHold);
+            if (waitLeft <= 0f)
                 Play();
         }
 
