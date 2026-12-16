@@ -36,6 +36,7 @@ namespace MergeDrop
             public float NextChangeAt;
             public float FlickerBrightness;
             public float Brightness = 1f;
+            public float? Forced;
         }
 
         Lamp[] lamps = System.Array.Empty<Lamp>();
@@ -156,10 +157,25 @@ namespace MergeDrop
         /// <summary>seconds초 동안 모든 불이 나갔다가 원래 상태로 돌아온다.</summary>
         public void Blackout(float seconds) => blackoutUntil = Time.time + seconds;
 
+        /// <summary>한 쌍을 정한 밝기(0~1)로 붙잡아 둔다. 켜짐과 꺼짐, 깜빡임은 그대로 두므로 Release로 풀면 원래대로 보인다.</summary>
+        public void Force(int number, float brightness)
+        {
+            if (TryGet(number, out var lamp))
+                lamp.Forced = brightness;
+        }
+
+        /// <summary>붙잡아 둔 밝기를 모두 푼다.</summary>
+        public void Release()
+        {
+            foreach (var lamp in lamps)
+                lamp.Forced = null;
+        }
+
         /// <summary>모두 켜고 깜빡임과 정전을 멈춘다.</summary>
         public void ResetAll()
         {
             blackoutUntil = 0f;
+            Release();
             for (int number = 1; number <= Count; number++)
                 TurnOn(number);
         }
@@ -210,6 +226,8 @@ namespace MergeDrop
         {
             if (Time.time < blackoutUntil)
                 return 0f;
+            if (lamp.Forced.HasValue)
+                return lamp.Forced.Value;
             if (Time.time >= lamp.FlickerUntil)
                 return lamp.IsLit ? 1f : 0f;
 

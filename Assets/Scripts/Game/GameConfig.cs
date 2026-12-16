@@ -245,19 +245,28 @@ namespace MergeDrop
         [Tooltip("얼굴이 비치는 무구의 단계")]
         [SerializeField, Min(1)] int mirrorLevel = 7;
 
-        [Tooltip("정전 때 불이 나가 있는 가장 짧은 시간(초)")]
-        [SerializeField, Min(0.1f)] float blackoutMinTime = 0.3f;
+        [Tooltip("첫 번째 이상 현상이 아무 일 없는 정전이 아니라 바로 뒤일 확률")]
+        [SerializeField, Range(0f, 1f)] float behindChance = 0.75f;
 
-        [Tooltip("정전 때 불이 나가 있는 가장 긴 시간(초)")]
-        [SerializeField, Min(0.1f)] float blackoutMaxTime = 0.8f;
+        [Tooltip("정전 때 가로등이 한 쌍씩 꺼지는 간격(초)")]
+        [SerializeField, Min(0.05f)] float blackoutStepTime = 0.5f;
 
-        [Tooltip("불이 켜졌을 때 통 바로 뒤에서 들여다보고 있는 시간(초)")]
-        [SerializeField, Min(0.1f)] float behindTime = 0.7f;
+        [Tooltip("모두 꺼진 뒤 깜깜한 가장 짧은 시간(초)")]
+        [SerializeField, Min(0.1f)] float blackoutMinTime = 0.5f;
 
-        [Tooltip("통 바로 뒤에서 들여다보는 귀신의 머리와 팔")]
+        [Tooltip("모두 꺼진 뒤 깜깜한 가장 긴 시간(초)")]
+        [SerializeField, Min(0.1f)] float blackoutMaxTime = 1f;
+
+        [Tooltip("바로 뒤에서 손을 걸고 머리를 다 들어 올릴 때까지의 시간(초)")]
+        [SerializeField, Min(0.1f)] float behindRiseTime = 1.8f;
+
+        [Tooltip("다 올라온 뒤 가만히 쳐다보는 시간(초)")]
+        [SerializeField, Min(0.1f)] float behindTime = 1f;
+
+        [Tooltip("통 바로 뒤에서 올라오는 귀신의 머리")]
         [SerializeField] Sprite behindHead;
 
-        [Tooltip("통의 왼쪽 벽과 오른쪽 벽을 붙잡은 손")]
+        [Tooltip("통 위로 넘어온 왼쪽과 오른쪽 손가락")]
         [SerializeField] Sprite behindLeftHand;
         [SerializeField] Sprite behindRightHand;
 
@@ -341,8 +350,11 @@ namespace MergeDrop
         public float StrangeNextMax => strangeNextMax;
         public Sprite MirrorFace => mirrorFace;
         public int MirrorLevel => mirrorLevel;
+        public float BehindChance => behindChance;
+        public float BlackoutStepTime => blackoutStepTime;
         public float BlackoutMinTime => blackoutMinTime;
         public float BlackoutMaxTime => blackoutMaxTime;
+        public float BehindRiseTime => behindRiseTime;
         public float BehindTime => behindTime;
         public Sprite BehindHead => behindHead;
         public Sprite BehindLeftHand => behindLeftHand;

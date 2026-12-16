@@ -2,43 +2,80 @@ using UnityEngine;
 
 namespace MergeDrop
 {
-    /// <summary>통 바로 뒤에서 두 손으로 벽을 붙잡고 통 안을 들여다보는 귀신. 머리는 무구 뒤에, 손은 벽 앞에 그린다.</summary>
+    /// <summary>
+    /// 통 바로 뒤에 숨어 있다가, 한 손씩 통 위로 넘기고 머리를 천천히 들어 올려 쳐다보는 귀신.
+    /// 시간은 StrangeEvents가 흘려보낸다.
+    /// </summary>
     public class GhostPeek : MonoBehaviour
     {
-        // 통 안쪽(-5)보다 앞, 벽(0)보다 뒤. 손은 벽과 바닥보다 앞, 무구(10)보다 뒤.
-        const int HeadOrder = -4;
+        // 머리는 통 안쪽(-5)보다 뒤라 통에 가린 부분이 어둡게 비친다. 손은 벽과 바닥보다 앞, 무구(10)보다 뒤.
+        const int HeadOrder = -6;
         const int HandOrder = 3;
 
-        // 그림의 가로 크기와 중심 자리. 손가락이 통의 벽 윗부분을 감싸고, 손목이 머리 그림의 팔 끝과 만난다.
-        const float HeadWidth = 10.5f;
-        const float HandWidth = 4.84f;
-        static readonly Vector2 HeadCenter = new Vector2(0f, 2.66f);
-        static readonly Vector2 HandCenter = new Vector2(3.2f, 2.64f);
+        // 그림의 가로 크기와, 다 올라왔을 때의 자리. 눈이 통 위로 나오고 코 아래는 통에 가린다.
+        const float HeadWidth = 9.9f;
+        static readonly Vector2 HeadCenter = new Vector2(0f, 3.5f);
+        const float HeadRise = 4.2f;
 
-        // 나타난 뒤 통 안으로 천천히 다가든다.
-        const float LeanSpeed = 0.06f;
+        // 손은 윗변을 통 위 끝에 건다. 양손이 똑같아 보이지 않게 높이와 기울기를 조금 다르게 한다.
+        const float HandWidth = 4.85f;
+        static readonly Vector2 LeftHandTop = new Vector2(-2.44f, 3.3f);
+        static readonly Vector2 RightHandTop = new Vector2(2.44f, 3.22f);
+        const float LeftHandAngle = -5f;
+        const float RightHandAngle = 2f;
+
+        // 올라오는 시간을 1로 본 때. 오른손, 왼손, 머리 순서로 나온다.
+        const float SecondHandAt = 0.3f;
+        const float HeadAt = 0.45f;
+        const float HandPart = 0.12f;
+
+        // 가로등이 이보다 어두우면 흐려지고, 모두 꺼지면 사라진다.
+        const float VisibleBrightness = 0.3f;
 
         StreetLamps lamps;
         SpriteRenderer head;
         SpriteRenderer leftHand;
         SpriteRenderer rightHand;
-        float shownAt;
+        float headAlpha;
 
         public bool IsShown => head.enabled;
 
         public void Init(GameConfig config, StreetLamps streetLamps)
         {
             lamps = streetLamps;
-            head = Create("Head", config.BehindHead, HeadWidth, HeadCenter, HeadOrder);
-            leftHand = Create("LeftHand", config.BehindLeftHand, HandWidth, new Vector2(-HandCenter.x, HandCenter.y), HandOrder);
-            rightHand = Create("RightHand", config.BehindRightHand, HandWidth, HandCenter, HandOrder);
-            SetShown(false);
+            head = Create("Head", config.BehindHead, HeadWidth, HeadOrder);
+            leftHand = Create("LeftHand", config.BehindLeftHand, HandWidth, HandOrder);
+            rightHand = Create("RightHand", config.BehindRightHand, HandWidth, HandOrder);
+            Hide();
         }
 
-        public void SetShown(bool shown)
+        public void Hide() => head.enabled = leftHand.enabled = rightHand.enabled = false;
+
+        /// <summary>올라온 만큼 보여 준다.</summary>
+        /// <param name="rise">0이면 막 손을 걸기 시작했고, 1이면 눈이 통 위로 다 나왔다</param>
+        public void Show(float rise)
         {
-            head.enabled = leftHand.enabled = rightHand.enabled = shown;
-            shownAt = Time.time;
+            head.enabled = leftHand.enabled = rightHand.enabled = true;
+
+            Hang(rightHand, RightHandTop, RightHandAngle, rise / HandPart);
+            Hang(leftHand, LeftHandTop, LeftHandAngle, (rise - SecondHandAt) / HandPart);
+
+            float lifted = Mathf.SmoothStep(0f, 1f, (rise - HeadAt) / (1f - HeadAt));
+            head.transform.localPosition = HeadCenter + Vector2.down * (HeadRise * (1f - lifted));
+            headAlpha = Mathf.Clamp01(lifted * 3f);
+        }
+
+        // 손가락이 통 뒤에서 넘어오듯, 윗변은 그대로 두고 아래로 늘어뜨린다.
+        static void Hang(SpriteRenderer hand, Vector2 top, float angle, float part)
+        {
+            float length = Mathf.SmoothStep(0f, 1f, part);
+            var scale = hand.transform.localScale;
+            scale.y = scale.x * length;
+
+            float halfHeight = hand.sprite != null ? hand.sprite.bounds.extents.y * scale.y : 0f;
+            var rotation = Quaternion.Euler(0f, 0f, angle);
+            hand.transform.localScale = scale;
+            hand.transform.SetLocalPositionAndRotation((Vector3)top + rotation * Vector3.down * halfHeight, rotation);
         }
 
         // 가로등이 Update에서 밝기를 정한 뒤에 받아 쓴다.
@@ -47,20 +84,19 @@ namespace MergeDrop
             if (!IsShown)
                 return;
 
-            var color = StreetLamps.LightColor;
-            color.a = lamps.MaxBrightness;
-            head.color = leftHand.color = rightHand.color = color;
+            float brightness = lamps.MaxBrightness;
+            var color = StreetLamps.LightColor * Mathf.Lerp(0.5f, 1f, brightness);
+            color.a = Mathf.SmoothStep(0f, 1f, brightness / VisibleBrightness);
+            leftHand.color = rightHand.color = color;
 
-            float lean = 1f + (Time.time - shownAt) * LeanSpeed;
-            transform.localScale = new Vector3(1f, lean, 1f);
-            transform.position = new Vector3(0f, HeadCenter.y * (1f - lean), 0f);
+            color.a *= headAlpha;
+            head.color = color;
         }
 
-        SpriteRenderer Create(string partName, Sprite sprite, float width, Vector2 center, int sortingOrder)
+        SpriteRenderer Create(string partName, Sprite sprite, float width, int sortingOrder)
         {
             var part = new GameObject(partName).AddComponent<SpriteRenderer>();
             part.transform.SetParent(transform, false);
-            part.transform.localPosition = center;
             part.sprite = sprite;
             part.sortingOrder = sortingOrder;
             if (sprite != null)

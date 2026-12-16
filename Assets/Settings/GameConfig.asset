@@ -237,9 +237,12 @@ MonoBehaviour:
   strangeNextMax: 90
   mirrorFace: {fileID: 21300000, guid: 472ef31a58325114fb7436bdde4779ad, type: 3}
   mirrorLevel: 7
-  blackoutMinTime: 0.3
-  blackoutMaxTime: 0.8
-  behindTime: 0.7
+  behindChance: 0.75
+  blackoutStepTime: 0.5
+  blackoutMinTime: 0.5
+  blackoutMaxTime: 1
+  behindRiseTime: 1.8
+  behindTime: 1
   behindHead: {fileID: 21300000, guid: 46611203ac5385c4c95a7f60293555f5, type: 3}
   behindLeftHand: {fileID: 21300000, guid: d7443a2d09277d34aac8da9f6603271c, type: 3}
   behindRightHand: {fileID: 21300000, guid: 24303c948e8a39944845127e21817d35, type: 3}

@@ -11,29 +11,38 @@ namespace MergeDrop
         /// <summary>귀신이 멀리 있는데 손자국이 찍힌다.</summary>
         HandPrint,
 
-        /// <summary>모든 가로등이 잠깐 꺼졌다가 아무 일 없이 켜진다.</summary>
+        /// <summary>가로등이 먼 것부터 꺼져 깜깜해졌다가 아무 일 없이 켜진다.</summary>
         Blackout,
 
-        /// <summary>정전 뒤 불이 켜지면 귀신이 통 바로 뒤에서 들여다보고 있다.</summary>
+        /// <summary>정전 뒤 희미한 불빛 속에서 귀신이 통 바로 뒤에서 올라온다.</summary>
         RightBehind,
     }
 
     /// <summary>
     /// 한 판에 한두 번, 무작위로 이상한 일을 일으킨다. 같은 판에 같은 일은 다시 나오지 않는다.
-    /// 첫 번째는 늘 정전이고, 그중 절반은 불이 켜졌을 때 귀신이 통 바로 뒤에 와 있다. 보이는 것만 바꾼다.
+    /// 첫 번째는 늘 정전으로 시작하고, 그중 여럿은 귀신이 통 바로 뒤에서 올라온다. 보이는 것만 바꾼다.
     /// </summary>
     public class StrangeEvents : MonoBehaviour
     {
+        // 정전의 순서. 바로 뒤가 아니면 Dark에서 끝난다.
+        enum DarkPhase { None, Closing, Dark, Peek, Leave }
+
         const float MirrorTime = 1.4f;
         const float HandTime = 3f;
 
-        // 들여다보던 귀신이 사라질 때 다시 꺼져 있는 시간.
+        // 첫 불이 꺼지기 전에 모두 껌뻑이는 시간.
+        const float WarnTime = 0.5f;
+
+        // 귀신이 올라오는 동안 가장 가까운 가로등의 밝기.
+        const float PeekBrightness = 0.5f;
+
+        // 쳐다보던 귀신이 사라질 때 다시 꺼져 있는 시간.
         const float LeaveDarkTime = 0.2f;
 
         // 귀신이 이보다 가까우면, 거리에 따른 손자국이나 꺼진 가로등과 구별되지 않는다.
         const float HandDistance = 0.55f;
         const float BlackoutDistance = 0.35f;
-        const float BehindDistance = 0.5f;
+        const float BehindDistance = 0.4f;
 
         static readonly StrangeEvent[] All = { StrangeEvent.MirrorFace, StrangeEvent.HandPrint, StrangeEvent.Blackout, StrangeEvent.RightBehind };
 
@@ -49,11 +58,13 @@ namespace MergeDrop
         MirrorFace face;
         float waitLeft;
         float activeLeft;
-        float appearAt;
-        bool isDark;
+        DarkPhase phase;
+        float phaseElapsed;
+        float phaseTime;
         bool comesBehind;
+        int firstLit;
 
-        public bool IsActive => activeLeft > 0f;
+        public bool IsActive => phase != DarkPhase.None || activeLeft > 0f;
 
         public void Init(GameConfig gameConfig, GameManager owner, Ghost target, StreetLamps streetLamps, GlassMarks glassMarks, GhostPeek ghostPeek)
         {
@@ -82,12 +93,12 @@ namespace MergeDrop
         /// <summary>정전과 바로 뒤의 귀신을 바로 끝낸다. 거울 속 얼굴과 손자국은 그대로 둔다.</summary>
         public void EndDark()
         {
-            if (!isDark)
+            if (phase == DarkPhase.None)
                 return;
 
-            isDark = false;
-            activeLeft = 0f;
-            lamps.Blackout(0f);
+            phase = DarkPhase.None;
+            lamps.Release();
+            ghost.AppearAtPlace();
             HidePeek();
         }
 
@@ -95,7 +106,7 @@ namespace MergeDrop
         {
             if (!peek.IsShown)
                 return;
-            peek.SetShown(false);
+            peek.Hide();
             ghost.IsHidden = false;
         }
 
@@ -103,7 +114,7 @@ namespace MergeDrop
         public void Tick(float deltaTime, bool canBegin)
         {
             activeLeft -= deltaTime;
-            if (isDark)
+            if (phase != DarkPhase.None)
                 TickDark(deltaTime);
             if (shown.Count >= config.StrangeMaxCount)
                 return;
@@ -121,7 +132,7 @@ namespace MergeDrop
             if (candidates.Count == 0)
                 return;
 
-            var next = candidates[Random.Range(0, candidates.Count)];
+            var next = Pick();
             shown.Add(next);
             waitLeft = Random.Range(config.StrangeNextMin, config.StrangeNextMax);
             Show(next);
@@ -130,26 +141,87 @@ namespace MergeDrop
         static bool IsDarkEvent(StrangeEvent strange) =>
             strange == StrangeEvent.Blackout || strange == StrangeEvent.RightBehind;
 
-        // 불이 켜지는 순간 들여다보고 있다가, 다시 꺼졌다 켜지면 사라진다.
+        // 첫 번째는 바로 뒤를 더 자주 고르고, 그다음부터는 고르게 뽑는다.
+        StrangeEvent Pick()
+        {
+            if (shown.Count == 0 && candidates.Contains(StrangeEvent.RightBehind))
+                return Random.value < config.BehindChance ? StrangeEvent.RightBehind : StrangeEvent.Blackout;
+            return candidates[Random.Range(0, candidates.Count)];
+        }
+
+        void Enter(DarkPhase next, float time)
+        {
+            phase = next;
+            phaseElapsed = 0f;
+            phaseTime = time;
+        }
+
         void TickDark(float deltaTime)
         {
-            if (comesBehind)
-            {
-                appearAt -= deltaTime;
-                if (!peek.IsShown && appearAt <= 0f && appearAt > -config.BehindTime)
-                {
-                    peek.SetShown(true);
-                    ghost.IsHidden = true;
-                }
-                else if (peek.IsShown && appearAt <= -config.BehindTime)
-                {
-                    HidePeek();
-                    lamps.Blackout(LeaveDarkTime);
-                }
-            }
+            phaseElapsed += deltaTime;
+            if (phase == DarkPhase.Closing)
+                CloseIn();
+            else if (phase == DarkPhase.Peek)
+                peek.Show(Mathf.Clamp01(phaseElapsed / config.BehindRiseTime));
 
-            if (activeLeft <= 0f)
-                EndDark();
+            if (phaseElapsed >= phaseTime)
+                EnterNext();
+        }
+
+        void EnterNext()
+        {
+            switch (phase)
+            {
+                case DarkPhase.Closing:
+                    ForceAll(0f);
+                    Enter(DarkPhase.Dark, Random.Range(config.BlackoutMinTime, config.BlackoutMaxTime));
+                    break;
+                case DarkPhase.Dark when comesBehind:
+                    // 통 뒤로 온 것이므로 길 위에서는 숨긴다.
+                    ghost.IsHidden = true;
+                    lamps.Force(lamps.Count, PeekBrightness);
+                    peek.Show(0f);
+                    Enter(DarkPhase.Peek, config.BehindRiseTime + config.BehindTime);
+                    break;
+                case DarkPhase.Peek:
+                    HidePeek();
+                    ForceAll(0f);
+                    Enter(DarkPhase.Leave, LeaveDarkTime);
+                    break;
+                default:
+                    EndDark();
+                    break;
+            }
+        }
+
+        void BeginDark()
+        {
+            EndDark();
+            firstLit = 1;
+            while (firstLit <= lamps.Count && !lamps.IsLit(firstLit))
+                firstLit++;
+
+            lamps.FlickerAll(WarnTime);
+            Enter(DarkPhase.Closing, WarnTime + (lamps.Count - firstLit) * config.BlackoutStepTime);
+        }
+
+        // 켜져 있던 가로등이 먼 것부터 꺼지고, 그때마다 귀신이 다음 불빛 아래까지 와 있다.
+        void CloseIn()
+        {
+            if (phaseElapsed < WarnTime)
+                return;
+
+            int off = Mathf.Min(firstLit + (int)((phaseElapsed - WarnTime) / config.BlackoutStepTime), lamps.Count);
+            for (int number = 1; number <= off; number++)
+                lamps.Force(number, 0f);
+            if (off < lamps.Count)
+                ghost.AppearAt(lamps.DepthOf(off + 1));
+        }
+
+        void ForceAll(float brightness)
+        {
+            for (int number = 1; number <= lamps.Count; number++)
+                lamps.Force(number, brightness);
         }
 
         bool CanShow(StrangeEvent strange)
@@ -180,12 +252,8 @@ namespace MergeDrop
                     activeLeft = HandTime;
                     break;
                 default:
-                    EndDark();
-                    isDark = true;
                     comesBehind = strange == StrangeEvent.RightBehind;
-                    appearAt = Random.Range(config.BlackoutMinTime, config.BlackoutMaxTime);
-                    lamps.Blackout(appearAt);
-                    activeLeft = appearAt + (comesBehind ? config.BehindTime + LeaveDarkTime : 0f);
+                    BeginDark();
                     break;
             }
         }
