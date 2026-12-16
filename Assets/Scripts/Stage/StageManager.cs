@@ -10,6 +10,12 @@ namespace MergeDrop
 
         const float ViewTopY = 11.3f;
 
+        // 부딪히는 벽의 두께. 보이는 벽은 무구보다 얇아서, 세게 밀린 무구가 가운데를 넘으면 바깥으로 밀려난다.
+        const float BarrierThickness = 3f;
+
+        // 벽 위로 넘어가거나 벽 윗면에 얹히지 않도록 부딪히는 벽은 화면 위까지 올린다.
+        const float BarrierTopY = ViewTopY + 5f;
+
         // 배경 그림의 길 끝 높이와, 거기서 화면 바로 앞(깊이 1)까지 도로가 내려오는 높이. 16:9 기준.
         const float RoadEndY = 5.92f;
         const float RoadDrop = 12.3f;
@@ -70,17 +76,37 @@ namespace MergeDrop
             float wallX = InnerHalfWidth + WallThickness * 0.5f;
 
             CreateBox("Floor", new Vector2(0f, FloorTopY - WallThickness * 0.5f),
-                new Vector2(InnerHalfWidth * 2f + WallThickness * 2f, WallThickness), wallColor, true);
-            CreateBox("LeftWall", new Vector2(-wallX, wallCenterY), new Vector2(WallThickness, wallHeight), wallColor, true);
-            CreateBox("RightWall", new Vector2(wallX, wallCenterY), new Vector2(WallThickness, wallHeight), wallColor, true);
+                new Vector2(InnerHalfWidth * 2f + WallThickness * 2f, WallThickness), wallColor);
+            CreateBox("LeftWall", new Vector2(-wallX, wallCenterY), new Vector2(WallThickness, wallHeight), wallColor);
+            CreateBox("RightWall", new Vector2(wallX, wallCenterY), new Vector2(WallThickness, wallHeight), wallColor);
+            BuildBarriers();
 
             // 통 안쪽은 어둡게 깔아 조각이 배경에 묻히지 않게 한다.
             float innerHeight = WallTopY - FloorTopY;
             CreateBox("Inside", new Vector2(0f, FloorTopY + innerHeight * 0.5f),
-                new Vector2(InnerHalfWidth * 2f, innerHeight), new Color(0.03f, 0.04f, 0.05f, 0.6f), false, -5);
+                new Vector2(InnerHalfWidth * 2f, innerHeight), new Color(0.03f, 0.04f, 0.05f, 0.6f), -5);
 
             line = CreateBox("OverLine", Vector2.zero,
-                new Vector2(InnerHalfWidth * 2f, 0.05f), new Color(1f, 0.3f, 0.3f, 0.35f), false, 5);
+                new Vector2(InnerHalfWidth * 2f, 0.05f), new Color(1f, 0.3f, 0.3f, 0.35f), 5);
+        }
+
+        // 안쪽 면은 보이는 벽과 같고, 바깥쪽으로만 두껍다. 바닥은 양쪽 벽 밑까지 넓혀 모서리를 막는다.
+        void BuildBarriers()
+        {
+            float outerX = InnerHalfWidth + BarrierThickness;
+            float bottomY = FloorTopY - BarrierThickness;
+
+            CreateBarrier("FloorBarrier", new Vector2(-outerX, bottomY), new Vector2(outerX, FloorTopY));
+            CreateBarrier("LeftBarrier", new Vector2(-outerX, bottomY), new Vector2(-InnerHalfWidth, BarrierTopY));
+            CreateBarrier("RightBarrier", new Vector2(InnerHalfWidth, bottomY), new Vector2(outerX, BarrierTopY));
+        }
+
+        void CreateBarrier(string barrierName, Vector2 min, Vector2 max)
+        {
+            var go = new GameObject(barrierName);
+            go.transform.SetParent(transform, false);
+            go.transform.position = (min + max) * 0.5f;
+            go.AddComponent<BoxCollider2D>().size = max - min;
         }
 
         // 비율을 지키며 화면을 꽉 채운다. 화면비가 그림과 다르면 넘치는 쪽이 잘린다.
@@ -109,7 +135,7 @@ namespace MergeDrop
             Lamps.Init(config.LampGlows, config.LampGlowMaterial, sr.sortingOrder + 1);
         }
 
-        SpriteRenderer CreateBox(string boxName, Vector2 center, Vector2 size, Color color, bool solid, int sortingOrder = 0)
+        SpriteRenderer CreateBox(string boxName, Vector2 center, Vector2 size, Color color, int sortingOrder = 0)
         {
             var go = new GameObject(boxName);
             go.transform.SetParent(transform, false);
@@ -120,9 +146,6 @@ namespace MergeDrop
             sr.sprite = ShapeFactory.Square;
             sr.color = color;
             sr.sortingOrder = sortingOrder;
-
-            if (solid)
-                go.AddComponent<BoxCollider2D>().size = Vector2.one;
 
             return sr;
         }
