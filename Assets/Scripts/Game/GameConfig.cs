@@ -22,6 +22,9 @@ namespace MergeDrop
 
             [Tooltip("켜면 원 대신 그림의 윤곽대로 부딪힌다")]
             public bool outlineCollider;
+
+            [Tooltip("무구를 쓰면 귀신이 물러나는 정도. 1이면 처음 자리까지. 0이면 쓸 수 없는 단계")]
+            [Range(0f, 1f)] public float ghostPush;
         }
 
         [Header("단계 (위에서부터 1단계)")]
@@ -104,6 +107,8 @@ namespace MergeDrop
         public float Radius(int level) => LevelAt(level).radius;
 
         public Color Color(int level) => LevelAt(level).color;
+
+        public float GhostPush(int level) => LevelAt(level).ghostPush;
 
         public bool UsesOutline(int level) => LevelAt(level).outlineCollider;
 

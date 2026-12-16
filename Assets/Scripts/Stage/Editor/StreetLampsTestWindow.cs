@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace MergeDrop.Editor
 {
-    /// <summary>플레이 중에 게임을 배속하고, 귀신을 옮기고, 가로등을 깜빡여 보는 창. 메뉴: Merge Drop > 연출 테스트</summary>
+    /// <summary>플레이 중에 게임을 배속하고, 무구를 떨어뜨리고, 귀신을 옮기고, 가로등을 깜빡여 보는 창. 메뉴: Merge Drop > 연출 테스트</summary>
     public class StreetLampsTestWindow : EditorWindow
     {
         float flickerSeconds = 2f;
@@ -54,6 +54,21 @@ namespace MergeDrop.Editor
 
             if (GUILayout.Button("게임오버 바로 보기"))
                 game.EndGame(GameState.GameOver);
+
+            var spawner = FindFirstObjectByType<CellSpawner>();
+            var stage = FindFirstObjectByType<StageManager>();
+            if (spawner != null && stage != null && game.State == GameState.Playing)
+            {
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    GUILayout.Label("무구 떨어뜨리기", GUILayout.Width(100));
+                    for (int level = 6; level <= 9; level++)
+                    {
+                        if (GUILayout.Button($"{level}단계"))
+                            spawner.Spawn(level, new Vector2(0f, stage.DropY));
+                    }
+                }
+            }
 
             EditorGUILayout.Space();
         }

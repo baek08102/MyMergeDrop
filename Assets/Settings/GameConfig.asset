@@ -18,51 +18,61 @@ MonoBehaviour:
     color: {r: 1, g: 1, b: 1, a: 1}
     sprite: {fileID: 21300000, guid: 2fe95ec5039c23a4799b9fde43beb317, type: 3}
     outlineCollider: 1
+    ghostPush: 0
   - name: "\uD325\uC54C"
     radius: 0.32
     color: {r: 1, g: 1, b: 1, a: 1}
     sprite: {fileID: 21300000, guid: 83cf414626885ce47a8842968f03c3d0, type: 3}
     outlineCollider: 1
+    ghostPush: 0
   - name: "\uC5FD\uC804"
     radius: 0.38
     color: {r: 1, g: 1, b: 1, a: 1}
     sprite: {fileID: 21300000, guid: 194fe6d124ca0a24fb90b05af130f6d5, type: 3}
     outlineCollider: 0
+    ghostPush: 0
   - name: "\uBC29\uC6B8"
     radius: 0.51
     color: {r: 1, g: 1, b: 1, a: 1}
     sprite: {fileID: 21300000, guid: 09e137d0efa4e25459a7a045b3fd74fe, type: 3}
     outlineCollider: 1
+    ghostPush: 0
   - name: "\uBCF5\uC8FC\uBA38\uB2C8"
     radius: 0.61
     color: {r: 1, g: 1, b: 1, a: 1}
     sprite: {fileID: 21300000, guid: 8600102d31269b54d918dfcf1b5de471, type: 3}
     outlineCollider: 1
+    ghostPush: 0
   - name: "\uB465\uAE00\uAC8C \uBB49\uCE5C \uBD80\uC801"
     radius: 0.74
     color: {r: 1, g: 1, b: 1, a: 1}
     sprite: {fileID: 21300000, guid: b1cf3222513996842b5cfa7f3eeffc38, type: 3}
     outlineCollider: 1
+    ghostPush: 0.1
   - name: "\uCCAD\uB3D9\uAC70\uC6B8"
     radius: 0.88
     color: {r: 1, g: 1, b: 1, a: 1}
     sprite: {fileID: 21300000, guid: febfd1c5341e3414abba31de3f019e54, type: 3}
     outlineCollider: 0
+    ghostPush: 0.22
   - name: "\uC9D5"
     radius: 1.19
     color: {r: 1, g: 1, b: 1, a: 1}
     sprite: {fileID: 21300000, guid: ea9cebf723099694b807044fee64670f, type: 3}
     outlineCollider: 0
+    ghostPush: 0.48
   - name: "\uD070\uBD81"
     radius: 1.43
     color: {r: 1, g: 1, b: 1, a: 1}
     sprite: {fileID: 21300000, guid: d32032c8ccc5f214288256b0623174a5, type: 3}
     outlineCollider: 0
+    ghostPush: 1
   - name: "\uC5EC\uC758\uC8FC"
     radius: 1.72
     color: {r: 1, g: 1, b: 1, a: 1}
     sprite: {fileID: 21300000, guid: 6b8d4c3275e2a2c4d8b0eb46f3e526bd, type: 3}
     outlineCollider: 0
+    ghostPush: 0
   maxDropLevel: 5
   dropCooldown: 0.5
   lineY: 2.6

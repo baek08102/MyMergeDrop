@@ -23,6 +23,9 @@ namespace MergeDrop
         /// <summary>꺼져 있으면 미리보기를 숨기고 떨어뜨리지 않는다.</summary>
         public bool IsActive { get; set; } = true;
 
+        /// <summary>클릭해도 떨어뜨리지 않는 동안 켠다. 미리보기와 안내선만 숨긴다.</summary>
+        public bool IsPreviewHidden { get; set; }
+
         bool IsReady => IsActive && Time.time >= readyAt;
 
         public void Init(GameConfig gameConfig, StageManager stageManager, CellSpawner cellSpawner)
@@ -45,7 +48,7 @@ namespace MergeDrop
             RefreshPreview();
         }
 
-        void Update() => SetPreviewVisible(IsReady);
+        void Update() => SetPreviewVisible(IsReady && !IsPreviewHidden);
 
         /// <summary>공이 벽에 박히지 않는 범위 안에서 가로로 옮긴다.</summary>
         public void MoveTo(float worldX)

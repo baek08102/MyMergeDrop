@@ -11,6 +11,9 @@ namespace MergeDrop
     [RequireComponent(typeof(Rigidbody2D), typeof(CircleCollider2D))]
     public class Cell : MonoBehaviour
     {
+        // 쓸 수 있는 무구에 커서를 올렸을 때 그림만 키우는 비율.
+        const float HighlightScale = 1.1f;
+
         static int nextSerial;
         static readonly List<Vector2> outlinePoints = new List<Vector2>();
 
@@ -21,6 +24,7 @@ namespace MergeDrop
 
         GameConfig config;
         CellSpawner spawner;
+        bool isHighlighted;
 
         /// <summary>합체로 새 단계가 생겼을 때. 인자는 새로 생긴 단계.</summary>
         public event Action<int> Merged;
@@ -69,9 +73,25 @@ namespace MergeDrop
             circle.enabled = !useOutline;
             outline.enabled = useOutline;
 
-            visual.transform.localScale = new Vector3(diameter, diameter, 1f);
+            ApplyVisualScale();
             visual.sprite = sprite;
             visual.color = config.Color(Level);
+        }
+
+        /// <summary>point가 이 공 위인지. 실제로 부딪히는 모양으로 잰다.</summary>
+        public bool Covers(Vector2 point) => outline.enabled ? outline.OverlapPoint(point) : circle.OverlapPoint(point);
+
+        /// <summary>쓸 수 있다는 표시로 그림을 살짝 키운다. 부딪히는 크기는 그대로다.</summary>
+        public void SetHighlight(bool highlighted)
+        {
+            isHighlighted = highlighted;
+            ApplyVisualScale();
+        }
+
+        void ApplyVisualScale()
+        {
+            float size = Radius * 2f * (isHighlighted ? HighlightScale : 1f);
+            visual.transform.localScale = new Vector3(size, size, 1f);
         }
 
         // 스프라이트는 지름 1 기준이므로 윤곽도 지름만큼 키운다.

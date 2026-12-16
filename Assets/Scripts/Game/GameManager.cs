@@ -78,6 +78,31 @@ namespace MergeDrop
                 EndGame(GameState.GameOver);
         }
 
+        /// <summary>point에 있는, 지금 쓸 수 있는 무구. 없으면 null.</summary>
+        public Cell FindUsable(Vector2 point)
+        {
+            if (State != GameState.Playing)
+                return null;
+
+            foreach (var cell in cells)
+            {
+                if (config.GhostPush(cell.Level) > 0f && cell.Covers(point))
+                    return cell;
+            }
+            return null;
+        }
+
+        /// <summary>무구를 써서 없애고 귀신을 물러나게 한다. 점수는 주지 않는다.</summary>
+        public void Use(Cell cell)
+        {
+            if (State != GameState.Playing || cell.IsRemoving)
+                return;
+
+            float push = config.GhostPush(cell.Level);
+            cell.Remove();
+            ghost.Retreat(push);
+        }
+
         public void TryRestart()
         {
             if (CanRestart)
