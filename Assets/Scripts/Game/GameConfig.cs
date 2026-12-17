@@ -175,9 +175,6 @@ namespace MergeDrop
         [Tooltip("멀리 서 있는 뒷모습 전신. 높이 1 크기에 기준점은 발끝")]
         [SerializeField] Sprite ghostBodyBack;
 
-        [Tooltip("가드레일을 타고 다가오는 뒷모습 자세들. 돌아볼 때마다 다음 자세로 바뀐다. 높이 1 크기에 기준점은 발끝")]
-        [SerializeField] Sprite[] ghostRoadPoses = Array.Empty<Sprite>();
-
         [Tooltip("중간 거리에서 이쪽을 보는 정면 전신. 높이 1 크기에 기준점은 발끝")]
         [SerializeField] Sprite ghostBodyFront;
 
@@ -542,7 +539,6 @@ namespace MergeDrop
         public Sprite IncenseGlow => incenseGlow;
         public Sprite[] GhostWalkFrames => ghostWalkFrames;
         public Sprite GhostBodyBack => ghostBodyBack;
-        public Sprite[] GhostRoadPoses => ghostRoadPoses;
         public Sprite GhostBodyFront => ghostBodyFront;
         public Sprite GhostFaceFrown => ghostFaceFrown;
         public Sprite GhostFaceGrin => ghostFaceGrin;

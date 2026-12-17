@@ -24,28 +24,39 @@ namespace MergeDrop
         // 어둠은 붉은 빛(51)과 얼굴까지 덮는다.
         const int DarkOrder = 55;
 
-        // 트렁크 안의 얼굴. 화면 높이가 1이고 가운데가 0이다. 눈이 화면 위쪽 3분의 1에 온다.
-        const float TrunkFaceHeight = 0.9f;
-        const float TrunkFaceY = 0.02f;
+        // 해치에 거꾸로 매달린 얼굴. 화면 높이가 1이고 가운데가 0이다. 열린 해치 윗턱 아래로만 보이고,
+        // 얼굴 높이의 이만큼(턱부터 눈 조금 아래까지)만 내려온다.
+        const float HatchLipY = 0.41f;
+        const float HangFaceHeight = 0.6f;
+        const float HangShownPart = 0.7f;
 
-        // 트렁크 안의 얼굴이 나오기 전, 평소 트렁크를 보여 주는 시간과 다시 꺼지는 시간(초).
-        const float TrunkGlimpseTime = 0.1f;
-        const float TrunkBlackTime = 0.15f;
+        // 얼굴이 천천히 내려오는 시간과 휙 올라가는 시간(초).
+        const float HangDownTime = 2.2f;
+        const float HangUpTime = 0.14f;
 
-        // 얼굴이 사라진 뒤 다시 깜깜한 시간(초).
+        // 차가 내려앉을 때 흔드는 세기(들켰을 때의 배수)와 시간(초).
+        const float SettleShake = 0.7f;
+        const float SettleShakeTime = 0.6f;
+
+        // 얼굴이 사라진 뒤 장면을 끝내기까지의 시간(초).
         const float AfterDarkTime = 0.25f;
 
         // 촛불에 드러나는 얼굴. 길 화면의 높이가 1이고 가운데가 0이다. 초의 오른쪽 뒤에 서고, 아래에서 촛불 빛을 받는다.
         static readonly Vector2 CandleFacePlace = new Vector2(0.2f, 0.04f);
         const float CandleFaceHeight = 0.86f;
         static readonly Color CandleFaceColor = new Color(1f, 0.82f, 0.62f);
-        const float CandleFaceTime = 0.5f;
+        const float CandleFaceTime = 0.4f;
+        // 불빛을 따라 다 드러나기까지의 시간(초)과, 다 보이는 촛불 밝기.
+        const float CandleRevealTime = 1f;
+        const float CandleFaceFullLight = 0.6f;
         const float FlinchTime = 0.1f;
 
-        // 돌아보자마자 코앞의 얼굴. 길 화면 한가운데에 화면 높이만큼 크게.
-        const float TurnFaceHeight = 1f;
-        const float TurnFaceTime = 0.4f;
-        const float TurnBlackTime = 0.2f;
+        // 돌아보자마자 코앞의 얼굴. 길 화면 높이보다 크게, 오른쪽 끝에 반쯤 잘려 걸친다.
+        // 자리는 화면 오른쪽 끝에서 얼굴 가운데까지 들어온 거리와 높이로, 화면 높이에 대한 비율이다.
+        const float TurnFaceHeight = 1.15f;
+        const float TurnFaceInset = 0.12f;
+        const float TurnFaceY = -0.04f;
+        const float TurnFaceTime = 0.5f;
 
         // 룸미러의 자리와 크기. 트렁크 화면의 높이가 1이고 가운데가 0이다. 떨어뜨릴 무구와 겹치지 않게 왼쪽 위에 둔다.
         static readonly Vector2 MirrorPlace = new Vector2(-0.585f, 0.4f);
@@ -77,6 +88,8 @@ namespace MergeDrop
         Candle candle;
         StageManager stage;
         GameSound sound;
+        CameraShake shake;
+        float viewAspect;
         SpriteRenderer trunkDark;
         SpriteRenderer roadDark;
         SpriteRenderer trunkFace;
@@ -91,6 +104,7 @@ namespace MergeDrop
         bool isBusy;
         bool turnedBack;
         int seenLitCount;
+        bool breathed;
 
         /// <summary>귀신과 경계선 시간을 멈춰야 하는 동안인지.</summary>
         public bool IsHolding { get; private set; }
@@ -102,8 +116,10 @@ namespace MergeDrop
         public bool HoldsBack { get; private set; }
 
         public void Init(GameConfig gameConfig, HeadTurn headTurn, Ghost target, Candle roadCandle, StageManager stageManager,
-            GameSound gameSound)
+            GameSound gameSound, CameraShake cameraShake = null)
         {
+            shake = cameraShake;
+            viewAspect = Camera.main != null ? Camera.main.aspect : 16f / 9f;
             config = gameConfig;
             turn = headTurn;
             ghost = target;
@@ -125,9 +141,21 @@ namespace MergeDrop
             roadDark.color = Color.black;
             roadDark.enabled = false;
 
+            // 거꾸로 매달린 얼굴은 해치 윗턱 아래로만 보인다. 가림막은 이 얼굴에만 쓴다.
             trunkFace = CreatePart("TrunkFace", config.GhostFaceFrown, FrontFaceOrder);
-            Fit(trunkFace, new Vector2(0f, TrunkFaceY) * viewHeight, TrunkFaceHeight * viewHeight);
+            Fit(trunkFace, Vector2.zero, HangFaceHeight * viewHeight);
+            trunkFace.flipY = true;
+            trunkFace.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
             trunkFace.enabled = false;
+
+            var hatchMask = new GameObject("HatchMask").AddComponent<SpriteMask>();
+            hatchMask.transform.SetParent(transform, false);
+            hatchMask.sprite = ShapeFactory.Square;
+            hatchMask.transform.position = new Vector3(0f, (HatchLipY - 1f) * viewHeight, 0f);
+            hatchMask.transform.localScale = new Vector3(viewHeight * 2f, viewHeight * 2f, 1f);
+            hatchMask.isCustomRangeActive = true;
+            hatchMask.frontSortingOrder = FrontFaceOrder;
+            hatchMask.backSortingOrder = FrontFaceOrder - 1;
 
             roadFace = CreatePart("RoadFace", null, FrontFaceOrder);
             roadFace.enabled = false;
@@ -354,7 +382,8 @@ namespace MergeDrop
             mirrorEyes.color = color;
         }
 
-        // 꺼진 초에 다시 불을 붙인 순간, 초의 오른쪽 뒤에 얼굴이 드러난다. 숨소리가 나고, 불꽃이 움찔한 뒤 다시 밝아지면 길이 비어 있다.
+        // 꺼진 초에 다시 불을 붙이면, 불빛이 커지는 만큼 초의 오른쪽 뒤에서 얼굴이 어둠 밖으로 드러난다.
+        // 나타나는 게 아니라 원래 거기 있던 것이 비춰지는 것이다. 숨소리가 나고, 불꽃이 움찔하는 순간 사라지면 길이 비어 있다.
         IEnumerator CandleFace()
         {
             yield return new WaitUntil(IsFree);
@@ -366,11 +395,23 @@ namespace MergeDrop
 
             roadFace.sprite = config.GhostFaceFrown;
             roadFace.sortingOrder = CandleFaceOrder;
-            roadFace.color = CandleFaceColor;
             Fit(roadFace, new Vector2(stage.RoadX, 0f) + CandleFacePlace * stage.ViewHeight, CandleFaceHeight * stage.ViewHeight);
             roadFace.enabled = true;
-            sound.BreatheBehind();
-            yield return new WaitForSeconds(CandleFaceTime);
+            breathed = false;
+            for (float t = 0f; t < CandleRevealTime + CandleFaceTime; t += Time.deltaTime)
+            {
+                // 막 붙은 작은 불빛에는 거의 안 보이고, 불꽃이 자랄수록 어둠 밖으로 드러난다.
+                float light = candle.Brightness * Mathf.SmoothStep(0f, 1f, t / CandleRevealTime);
+                var color = CandleFaceColor * Mathf.Lerp(0.15f, 1f, light);
+                color.a = Mathf.SmoothStep(0f, 1f, light / CandleFaceFullLight);
+                roadFace.color = color;
+                if (!breathed && t >= CandleRevealTime * 0.5f)
+                {
+                    breathed = true;
+                    sound.BreatheBehind();
+                }
+                yield return null;
+            }
 
             candle.Flinch(FlinchTime);
             roadFace.enabled = false;
@@ -380,7 +421,8 @@ namespace MergeDrop
             yield return LeaveRoadEmpty();
         }
 
-        // 홱 돌아보는 움직임이 멈추는 순간, 웃는 얼굴이 이미 코앞에 있다. 쿵 소리 뒤 잠깐 깜깜했다가 빈 길이 보인다.
+        // 돌아보기 시작하면 웃는 얼굴이 이미 길 화면 오른쪽 끝에 반쯤 걸쳐 있다. 화면이 돌아오며 함께 밀려 들어와,
+        // 회전이 멈추는 순간 코앞이다. 쿵 소리 뒤 촛불이 움찔하는 사이에 사라지고 빈 길이 남는다. 암전은 없다.
         IEnumerator TurnFace()
         {
             yield return new WaitUntil(IsFree);
@@ -389,10 +431,19 @@ namespace MergeDrop
 
             isBusy = true;
             ghost.IsHidden = true;
+            roadFace.sprite = config.GhostFaceGrin;
+            roadFace.sortingOrder = FrontFaceOrder;
+            roadFace.color = Color.white;
+            float halfWidth = stage.ViewHeight * 0.5f * viewAspect;
+            Fit(roadFace, new Vector2(stage.RoadX + halfWidth - TurnFaceInset * stage.ViewHeight, TurnFaceY * stage.ViewHeight),
+                TurnFaceHeight * stage.ViewHeight);
+            roadFace.enabled = true;
+
             yield return new WaitUntil(() => turn.IsBack || turn.IsFront);
             if (turn.IsFront)
             {
                 // 다 돌아보기 전에 그만두면 다음에 다시 노린다.
+                roadFace.enabled = false;
                 isBusy = false;
                 ghost.IsHidden = false;
                 yield return TurnFace();
@@ -400,24 +451,16 @@ namespace MergeDrop
             }
 
             HoldsBack = IsHolding = true;
-            roadFace.sprite = config.GhostFaceGrin;
-            roadFace.sortingOrder = FrontFaceOrder;
-            roadFace.color = Color.white;
-            Fit(roadFace, new Vector2(stage.RoadX, 0f), TurnFaceHeight * stage.ViewHeight);
-            roadFace.enabled = true;
             sound.Scare(config.ImpactSound);
             yield return new WaitForSeconds(TurnFaceTime);
 
+            candle.Flinch(FlinchTime);
             roadFace.enabled = false;
-            roadDark.enabled = true;
-            sound.CutScare();
-            yield return new WaitForSeconds(TurnBlackTime);
+            yield return new WaitForSeconds(FlinchTime);
 
-            roadDark.enabled = false;
             HoldsBack = IsHolding = false;
             yield return LeaveRoadEmpty();
         }
-
         // 다시 트렁크를 볼 때까지 길에는 아무도 없다.
         IEnumerator LeaveRoadEmpty()
         {
@@ -426,8 +469,9 @@ namespace MergeDrop
             isBusy = false;
         }
 
-        // 등 뒤에서 숨소리가 났는데 돌아보면 아무도 없다. 차가 내려앉는 소리에 돌아오면,
-        // 깜깜하고 조용한 트렁크가 잠깐 평소대로 보였다가 다시 꺼지고, 통과 무구 앞에 얼굴이 있다.
+        // 등 뒤에서 숨소리가 났는데 돌아보면 아무도 없다. 차가 내려앉는 소리와 함께 차가 흔들려 돌아오면,
+        // 조용해진 트렁크의 열린 해치 윗턱에서 거꾸로 매달린 얼굴이 머리카락부터 천천히 내려와 눈까지만 보이고 멈춘다.
+        // 잠깐 조용하다가 휙 올라가 사라진다.
         IEnumerator TrunkFace()
         {
             yield return new WaitUntil(IsFree);
@@ -438,31 +482,43 @@ namespace MergeDrop
             yield return WatchEmptyRoad();
 
             sound.Scare(config.CarSettleSound.Clip != null ? config.CarSettleSound : config.CreakSound);
+            shake?.Jolt(SettleShake, SettleShakeTime);
             IsInTrunk = true;
-            DarkenTrunk(true);
             // 소리를 듣고 스스로 돌아올 때까지 기다린다.
             yield return new WaitUntil(() => turn.IsFront);
 
             sound.IsHushed = true;
             yield return new WaitForSeconds(config.TrunkDarkTime);
 
-            DarkenTrunk(false);
-            yield return new WaitForSeconds(TrunkGlimpseTime);
-
-            DarkenTrunk(true);
-            yield return new WaitForSeconds(TrunkBlackTime);
-
+            // 얼굴의 턱이 위, 이마와 머리카락이 아래다. 윗턱 아래로만 보이므로 처음엔 다 가려져 있다.
+            float faceHeight = HangFaceHeight * stage.ViewHeight;
+            float lip = HatchLipY * stage.ViewHeight;
+            Vector2 hidden = new Vector2(0f, lip + faceHeight * 0.5f);
+            Vector2 shown = new Vector2(0f, lip + faceHeight * (0.5f - HangShownPart));
             trunkFace.enabled = true;
-            DarkenTrunk(false);
-            sound.Scare(config.ScreamSound);
+            yield return Slide(trunkFace, hidden, shown, HangDownTime, true);
             yield return new WaitForSeconds(config.TrunkFaceTime);
 
+            sound.Scare(config.ImpactSound);
+            yield return Slide(trunkFace, shown, hidden, HangUpTime, false);
             trunkFace.enabled = false;
-            DarkenTrunk(true);
-            sound.CutScare();
             yield return new WaitForSeconds(AfterDarkTime);
             Clear();
         }
+
+        // 그림을 from에서 to로 seconds 동안 옮긴다. 천천히 내려올 때는 부드럽게 멈추고, 휙 올라갈 때는 처음부터 빠르다.
+        static IEnumerator Slide(SpriteRenderer part, Vector2 from, Vector2 to, float seconds, bool isGentle)
+        {
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                float k = t / seconds;
+                k = isGentle ? Mathf.SmoothStep(0f, 1f, k) : 1f - (1f - k) * (1f - k);
+                part.transform.position = Vector2.Lerp(from, to, k);
+                yield return null;
+            }
+            part.transform.position = to;
+        }
+
         // 빈 길을 충분히 볼 때까지 기다린다. 그 전에 돌아서면 다음에 돌아볼 때 다시 시작한다.
         IEnumerator WatchEmptyRoad()
         {

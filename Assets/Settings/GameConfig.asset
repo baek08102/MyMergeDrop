@@ -145,10 +145,6 @@ MonoBehaviour:
   - {fileID: -1677232910, guid: 54629a61598f84b4ca33904837ee3aed, type: 3}
   - {fileID: 195659026, guid: 54629a61598f84b4ca33904837ee3aed, type: 3}
   ghostBodyBack: {fileID: 21300000, guid: 779110e5bd8818944b1dd6078d2e33a1, type: 3}
-  ghostRoadPoses:
-  - {fileID: 21300000, guid: 63bf3e1009bf4444fac0398734851e30, type: 3}
-  - {fileID: 21300000, guid: cae05bb7b2b77d94bbb9b5866982cc91, type: 3}
-  - {fileID: 21300000, guid: 392acd23d8748d6418aa7a3b4881fcb1, type: 3}
   ghostBodyFront: {fileID: 21300000, guid: 07c79dd5318769648989743b7930480f, type: 3}
   ghostFaceFrown: {fileID: 21300000, guid: b41dd3c6bdf94e3428de915931c5ce7b, type: 3}
   ghostFaceGrin: {fileID: 21300000, guid: 209baf0520944854f92b3f80f1ccfce1, type: 3}
