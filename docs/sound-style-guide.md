@@ -95,23 +95,23 @@ Freesound의 녹음을 자르고 다듬어 썼다. 직접 합성한 소리도 �
 | 파일 | 출처 | 라이선스 |
 | --- | --- | --- |
 | `jumpscare_breviceps.wav` | [Jumpscare Scream](https://freesound.org/people/Breviceps/sounds/587354/), Breviceps · 공개 Ogg 버전을 WAV로 변환 | CC0 1.0 |
-| `ghost_whisper.wav` | [Woman Whispering ASMR 01.wav](https://freesound.org/people/vero.marengere/sounds/513410/), vero.marengere · 공개 Ogg 버전의 짧은 구절 편집, 왼쪽 귀 근접 믹스 | CC0 1.0 |
+| `ghost_whisper.wav` | [Woman Whispering ASMR 01.wav](https://freesound.org/people/vero.marengere/sounds/513410/), vero.marengere · 공개 Ogg 버전의 짧은 구절 편집, 왼쪽 귀 근접 믹스, 파일 크기를 1.65배(+4.4dB)로 키움 | CC0 1.0 |
 | `dark_voice_drone.wav` | [Dark Voice Drone 02 - Loop](https://freesound.org/people/kkenny101/sounds/872936/), kkenny101 · 공개 Ogg 버전을 WAV로 변환 | CC0 1.0 |
 
 덮침 비명은 게임오버 연출과 함께 재생한다. 속삭임은 트렁크를 볼 때 주기적으로 나는 등 뒤 신호 중 하나다. 배경 저음은 빗소리 아래에 반복 재생하고, 빗소리가 끊기는 연출에서는 함께 멈춘다.
 ### 트렁크와 촛불 효과음
 
-`Assets/Sounds/`의 기존 녹음을 재료로 쓰고, 나머지는 직접 합성했다. 재료 녹음의 원 출처는 위 표와 같다.
+라이터, 촛불, 어깨, 차 소리 7개는 Freesound의 CC0 녹음을 잘라 다듬었고 합성은 넣지 않았다. 나머지는 `Assets/Sounds/`의 기존 녹음을 재료로 쓰고 직접 합성했으며, 재료 녹음의 원 출처는 위 표와 같다.
 
 | 파일 | 재료 녹음 | 직접 합성 및 편집 | 라이선스 |
 | --- | --- | --- | --- |
 | `head_turn.wav` | `footstep.wav` | 젖은 질감에 옷 마찰과 낮은 공기층을 합성 | CC0 1.0 |
-| `lighter_ignite.wav` | `burn.wav` | 마찰 녹음의 대역을 좁히고 톱니, 가스 점화, 약한 잔향을 합성 | CC0 1.0 |
-| `lighter_loop.wav` | — | 가스 분사와 불꽃의 미세한 떨림을 합성 | — |
-| `candle_light.wav` | `burn.wav` | 심지로 불이 옮겨붙는 낮고 부드러운 불꽃을 합성 | CC0 1.0 |
-| `candle_out.wav` | `burn.wav` | 심지 파열을 덧대고 사그라드는 소리를 합성 | CC0 1.0 |
-| `candle_sputter.wav` | `burn.wav` | 심지 파열을 합성해 녹음 조각과 세 번 겹침 | CC0 1.0 |
-| `shoulder_tap.wav` | `footstep.wav` | 짧고 낮은 접촉 질감에 몸통과 천 소리를 합성 | CC0 1.0 |
-| `car_settle.wav` | `gong.wav` | 낡은 쇠의 마찰과 하중이 실리는 낮은 충격을 합성하고 대역을 좁힌 금속 진동을 섞음 | CC0 1.0 |
+| `lighter_ignite.wav` | [flint_lighter.wav](https://freesound.org/people/nikowski/sounds/463993/), nikowski · [Flame Lighter_WAV](https://freesound.org/people/coilesfera/sounds/435759/), coilesfera | 부싯돌 소리 끝을 눌러 두고, 가스가 붙는 부분을 겹침 | CC0 1.0 |
+| `lighter_loop.wav` | [Flame Lighter_WAV](https://freesound.org/people/coilesfera/sounds/435759/), coilesfera | 고른 가스 소리 2초를 끊김 없이 이음 | CC0 1.0 |
+| `candle_light.wav` | [Igniting Candle Lighter.wav](https://freesound.org/people/baidonovan/sounds/187348/), baidonovan · [Flame Lighter_WAV](https://freesound.org/people/coilesfera/sounds/435759/), coilesfera | 점화기 클릭을 빼고 불꽃만 키움 | CC0 1.0 |
+| `candle_out.wav` | [candle-extinguish.wav](https://freesound.org/people/Krokulator/sounds/653911/), Krokulator · [Fire Crackling Woodwick Candle](https://freesound.org/people/mbanga/sounds/807942/), mbanga | "치직" 뒤에 심지 소리를 사그라들게 이음 | CC0 1.0 |
+| `candle_sputter.wav` | [Fire Crackling Woodwick Candle](https://freesound.org/people/mbanga/sounds/807942/), mbanga | 작은 튐 세 번을 고르지 않은 간격으로 놓음 | CC0 1.0 |
+| `shoulder_tap.wav` | [FOLEY pat on the jacket.wav](https://freesound.org/people/krnfa/sounds/413634/), krnfa | 둔한 두 번을 0.28초 간격으로 놓고 낮은 소리를 키움 | CC0 1.0 |
+| `car_settle.wav` | [Car_Suspension_Creak.aif](https://freesound.org/people/nmscher/sounds/86234/), nmscher · [MTLimpt_Metal Impact Medium Bang Resonate x17](https://freesound.org/people/harrisonlace/sounds/798843/), harrisonlace | 삐걱임을 낮추고, 차체를 친 소리를 둔하게 깎아 0.7초에 놓음 | CC0 1.0 |
 | `trunk_rain_loop.wav` | `rain_loop.wav` | 낮은 바람을 줄이고 차체 철판에 떨어지는 작은 빗방울을 합성 | CC0 1.0 |
 | `mirror_sting.wav` | — | 주파수가 가까운 다섯 현, 활 마찰, 느린 반음 상승을 합성 | — |
