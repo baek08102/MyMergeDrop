@@ -41,6 +41,10 @@ namespace MergeDrop
                 DrawStatus(unit);
             else if (game.IsResultVisible)
                 DrawResult(unit);
+
+            float mutter = game.MutterAlpha;
+            if (mutter > 0f)
+                DrawMutter(unit, mutter);
         }
 
         void DrawStatus(float unit)
@@ -84,6 +88,12 @@ namespace MergeDrop
         {
             float alpha = Mathf.Lerp(0.35f, 0.9f, 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 2f));
             ScreenText.Draw(new Rect(0f, unit * 24.5f, Screen.width, unit * 2.5f), "Space", hintStyle, new Color(1f, 1f, 1f, alpha));
+        }
+
+        // 무당의 혼잣말. 돌아보는 키 안내와 같은 자리, 같은 글씨로 띄운다.
+        void DrawMutter(float unit, float alpha)
+        {
+            ScreenText.Draw(new Rect(0f, unit * 24.5f, Screen.width, unit * 2.5f), "눈 떼면 안 돼…", hintStyle, new Color(1f, 1f, 1f, alpha * 0.9f));
         }
 
         // 여러 그림을 한 장에 모은 이미지여도 해당 스프라이트 영역만, 비율을 지켜 그린다.

@@ -199,8 +199,29 @@ namespace MergeDrop
         [Tooltip("촛불이 이보다 어두우면 귀신이 절반 빠르기로 다가온다")]
         [SerializeField, Range(0f, 1f)] float ghostWeakLight = 0.3f;
 
-        [Tooltip("촛불이 밝을 때 귀신이 바로 앞에서 처음 자리까지 물러나는 시간(초)")]
-        [SerializeField, Min(1f)] float ghostRetreatTime = 100f;
+        [Tooltip("촛불이 밝을 때 귀신을 쳐다보고 있으면, 바로 앞에서 처음 자리까지 밀려나는 시간(초)")]
+        [SerializeField, Min(1f)] float ghostPushTime = 20f;
+
+        [Tooltip("밀려나는 귀신이 한 걸음씩 뒷걸음질하는 간격(초)")]
+        [SerializeField, Min(0.1f)] float ghostPushStep = 0.5f;
+
+        [Tooltip("퍼즐 중 처음 꺼진 촛불을 다시 붙일 때, 귀신이 이보다 멀면 이 거리까지 당겨 둔다")]
+        [SerializeField, Range(0f, 1f)] float ghostFirstPullDistance = 0.55f;
+
+        [Tooltip("그때 Space를 떼도 뒤를 본 채로 두는 시간(초)")]
+        [SerializeField, Min(0f)] float ghostFirstHoldTime = 1.5f;
+
+        [Tooltip("그동안 귀신이 밀려나는 빠르기 배수")]
+        [SerializeField, Min(1f)] float ghostFirstPushBoost = 2f;
+
+        [Tooltip("직접 밀어낸 거리가 합쳐서 이보다 적은데 귀신이 가까이 오면 혼잣말이 나온다")]
+        [SerializeField, Range(0f, 1f)] float mutterPushedLimit = 0.1f;
+
+        [Tooltip("혼잣말이 나오는 귀신의 남은 거리")]
+        [SerializeField, Range(0f, 1f)] float mutterDistance = 0.4f;
+
+        [Tooltip("혼잣말 글씨가 보이는 시간(초). 마지막 1초 동안 흐려진다")]
+        [SerializeField, Min(0.5f)] float mutterShowTime = 3f;
 
         [Header("등 뒤의 신호와 이상 현상")]
         [Tooltip("숨소리나 어깨를 치는 소리가 나는 가장 짧은 간격(초)")]
@@ -547,7 +568,14 @@ namespace MergeDrop
         public float GhostFaceDistance => ghostFaceDistance;
         public float GhostArriveTime => ghostArriveTime;
         public float GhostWeakLight => ghostWeakLight;
-        public float GhostRetreatTime => ghostRetreatTime;
+        public float GhostPushTime => ghostPushTime;
+        public float GhostPushStep => ghostPushStep;
+        public float GhostFirstPullDistance => ghostFirstPullDistance;
+        public float GhostFirstHoldTime => ghostFirstHoldTime;
+        public float GhostFirstPushBoost => ghostFirstPushBoost;
+        public float MutterPushedLimit => mutterPushedLimit;
+        public float MutterDistance => mutterDistance;
+        public float MutterShowTime => mutterShowTime;
         public float SignalMinWait => signalMinWait;
         public float SignalMaxWait => signalMaxWait;
         public float QuietTime => quietTime;

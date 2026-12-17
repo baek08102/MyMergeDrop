@@ -136,6 +136,8 @@ namespace MergeDrop
                     hauntings.StartFootsteps();
                 if (GUILayout.Button("바람에 촛불 꺼짐"))
                     hauntings.StartGust();
+                if (GUILayout.Button("혼잣말 보기"))
+                    game.ShowMutter();
             }
 
             var sound = FindFirstObjectByType<GameSound>();
