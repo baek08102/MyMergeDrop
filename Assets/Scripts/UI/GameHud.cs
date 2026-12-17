@@ -97,7 +97,7 @@ namespace MergeDrop
         }
 
         // 여러 그림을 한 장에 모은 이미지여도 해당 스프라이트 영역만, 비율을 지켜 그린다.
-        static void DrawSprite(Rect area, Sprite sprite)
+        public static void DrawSprite(Rect area, Sprite sprite)
         {
             var texture = sprite.texture;
             var source = sprite.textureRect;
