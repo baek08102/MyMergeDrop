@@ -37,6 +37,7 @@ namespace MergeDrop
         GameConfig config;
         Camera cam;
         CameraShake shake;
+        GameSound sound;
         SpriteRenderer shade;
         SpriteRenderer face;
         SpriteRenderer dark;
@@ -54,11 +55,12 @@ namespace MergeDrop
         /// <summary>화면이 완전히 깜깜해진 순간.</summary>
         public event Action Darkened;
 
-        public void Init(GameConfig gameConfig, Camera camera, CameraShake cameraShake)
+        public void Init(GameConfig gameConfig, Camera camera, CameraShake cameraShake, GameSound gameSound)
         {
             config = gameConfig;
             cam = camera;
             shake = cameraShake;
+            sound = gameSound;
 
             shade = Create("Shade", ShapeFactory.Square, ShadeOrder);
             face = Create("Face", config.CaughtClosed, FaceOrder);
@@ -94,13 +96,16 @@ namespace MergeDrop
             {
                 case Phase.Silence:
                     Enter(Phase.Drop, config.CaughtDropTime);
+                    sound.Scare(config.ImpactSound);
                     break;
                 case Phase.Drop:
                     Enter(Phase.Scream, config.CaughtScreamTime);
+                    sound.Scare(config.ScreamSound);
                     shake.Jolt();
                     break;
                 case Phase.Scream:
                     Enter(Phase.Dark, config.CaughtDarkTime);
+                    sound.CutScare();
                     Darkened?.Invoke();
                     break;
                 default:

@@ -246,6 +246,51 @@ MonoBehaviour:
   behindHead: {fileID: 21300000, guid: 46611203ac5385c4c95a7f60293555f5, type: 3}
   behindLeftHand: {fileID: 21300000, guid: d7443a2d09277d34aac8da9f6603271c, type: 3}
   behindRightHand: {fileID: 21300000, guid: 24303c948e8a39944845127e21817d35, type: 3}
+  rainSound:
+    clip: {fileID: 8300000, guid: 3e951c5635b30e64b9c66cab3637af8f, type: 3}
+    volume: 1
+  dropSound:
+    clip: {fileID: 8300000, guid: 5459b023d63d3a04c8e6793802c59e05, type: 3}
+    volume: 1
+  mergeSound:
+    clip: {fileID: 8300000, guid: aacb607ab5e059c44adb1661e8e58125, type: 3}
+    volume: 1
+  burnSound:
+    clip: {fileID: 8300000, guid: 3e3fede37800b07419adde188db98fb1, type: 3}
+    volume: 1
+  gongSound:
+    clip: {fileID: 8300000, guid: 92d95afd5e0264f488c9975c81db5bb7, type: 3}
+    volume: 1
+  creakSound:
+    clip: {fileID: 8300000, guid: 753f3f17b66c1b84a8c9db51a12c9f9d, type: 3}
+    volume: 1
+  footstepSound:
+    clip: {fileID: 8300000, guid: 3e73be5102c81a94a9b94af3e126d8ff, type: 3}
+    volume: 1
+  breathSound:
+    clip: {fileID: 8300000, guid: ff310375e2545f345b633d92e900a2ff, type: 3}
+    volume: 1
+  glassKnockSound:
+    clip: {fileID: 8300000, guid: 65ec3f10293d2cb46a3f661dae6e81b9, type: 3}
+    volume: 1
+  lampOutSound:
+    clip: {fileID: 8300000, guid: dc4ffe2814462bc42ba88761a583ba39, type: 3}
+    volume: 1
+  impactSound:
+    clip: {fileID: 8300000, guid: 9ddc9f2202b5fcd439d1753bacf53fe2, type: 3}
+    volume: 1
+  screamSound:
+    clip: {fileID: 8300000, guid: 7c288c2a3b59eda44bc04af7dafff935, type: 3}
+    volume: 1
+  scratchSound:
+    clip: {fileID: 8300000, guid: 2dd5d83b48cbcb74ea01f839afe38b3b, type: 3}
+    volume: 1
+  clearSound:
+    clip: {fileID: 8300000, guid: 8365b06f793c94e48a9a315f8426547d, type: 3}
+    volume: 1
+  gameOverSound:
+    clip: {fileID: 8300000, guid: 0c13235d3c2a37c4785df32d463bc9f0, type: 3}
+    volume: 1
   font: {fileID: 12800000, guid: 9244554c91318834eb896007a58c6973, type: 3}
   friction: 0.3
   bounciness: 0.05
