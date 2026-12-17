@@ -58,6 +58,13 @@ namespace MergeDrop
         const float EyeSpan = 0.66f;
         const float EyeLine = 0.37f;
 
+        // 길의 소리 신호는 트렁크 쪽보다 드물게 난다.
+        const float RoadSignalSlowness = 1.5f;
+
+        // 길의 신호가 바람일 확률과, 발자국이 나오는 가장 가까운 귀신 거리.
+        const float GustChance = 0.35f;
+        const float SplashMinDistance = 0.4f;
+
         // 룸미러의 귀신이 올라오고, 한쪽 눈으로 멈추고, 옆으로 빼고, 가라앉는 시간(초).
         const float MirrorRiseTime = 1.1f;
         const float MirrorOneEyeTime = 0.35f;
@@ -77,6 +84,8 @@ namespace MergeDrop
         SpriteRenderer mirrorFrame;
         SpriteRenderer mirrorGlass;
         SpriteRenderer mirrorEyes;
+        RoadSplashes splashes;
+        bool gusted;
         Vector2 mirrorEyesHome;
         Vector2 mirrorSize;
         bool isBusy;
@@ -124,6 +133,10 @@ namespace MergeDrop
             roadFace.enabled = false;
 
             BuildMirror(viewHeight);
+
+            splashes = new GameObject("RoadSplashes").AddComponent<RoadSplashes>();
+            splashes.transform.SetParent(transform, false);
+            splashes.Init(config, stage, sound);
             turn.TurnStarted += OnTurnStarted;
         }
 
@@ -131,8 +144,10 @@ namespace MergeDrop
         public void Begin()
         {
             Stop();
+            gusted = false;
             StartCoroutine(Signals());
             StartCoroutine(Director());
+            StartCoroutine(RoadSignals());
         }
 
         /// <summary>모두 멈추고 치운다.</summary>
@@ -166,6 +181,7 @@ namespace MergeDrop
             isBusy = IsHolding = IsInTrunk = HoldsBack = false;
             trunkFace.enabled = roadFace.enabled = false;
             mirrorEyes.enabled = false;
+            splashes.Hide();
             trunkDark.enabled = roadDark.enabled = false;
             ghost.IsHidden = false;
             sound.IsHushed = false;
@@ -255,6 +271,42 @@ namespace MergeDrop
                     sound.TapShoulder();
             }
         }
+
+        // 길을 보는 동안 가끔 빈 길에 발자국 물 튐이 다가오고, 한 판에 한 번은 바람에 촛불이 찢겨 꺼진다.
+        IEnumerator RoadSignals()
+        {
+            while (true)
+            {
+                yield return new WaitForSeconds(Random.Range(config.SignalMinWait, config.SignalMaxWait) * RoadSignalSlowness);
+                yield return new WaitUntil(() => !isBusy && turn.IsBack);
+                if (!gusted && candle.IsLit && Random.value < GustChance)
+                    yield return Gust();
+                else if (ghost.Distance > SplashMinDistance)
+                    yield return Footsteps();
+            }
+        }
+
+        IEnumerator Footsteps()
+        {
+            isBusy = true;
+            yield return splashes.Play();
+            isBusy = false;
+        }
+
+        // 왼쪽 귀 가까이 숨을 훅 부는 소리가 나고 촛불이 오른쪽으로 찢겨 꺼진다.
+        IEnumerator Gust()
+        {
+            gusted = true;
+            sound.BreatheBehind();
+            candle.Gust();
+            yield return null;
+        }
+
+        /// <summary>기다리지 않고 빈 길에 발자국 물 튐을 보여 준다. 길을 볼 때 보인다.</summary>
+        public void StartFootsteps() => StartScene(Footsteps());
+
+        /// <summary>기다리지 않고 바람에 촛불을 끈다.</summary>
+        public void StartGust() => StartScene(Gust());
 
         // 트렁크 왼쪽 위의 빈 거울에 뒷좌석에서 몸을 세운 귀신이 비친다.
         // 이마가 아래에서 올라와 한쪽 눈이 보이고, 고개를 옆으로 빼 두 눈이 들어온 뒤 아래로 가라앉는다. 돌아보면 바로 사라진다.

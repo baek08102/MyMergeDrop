@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<!--
+  귀신 자세 그림을 만든다. 새로 그리지 않고 기존 전신 그림(ghost_body_back/front)을 부위별로 잘라 돌리고 옮긴다.
+  주소 뒤에 #자세이름 을 붙여 연다. 예) ghost-pose.html#title_neck
+  배경이 투명한 1024x1536 그림이 나오므로 헤드리스 Chrome으로 찍는다:
+  chrome --headless=new --default-background-color=00000000 --window-size=1024,1536 --screenshot=out.png "file:///.../ghost-pose.html#title_neck"
+-->
+<html><body style="margin:0;background:transparent;overflow:hidden">
+<canvas id="c" width="1024" height="1536"></canvas>
+<script>
+const W = 1024, H = 1536;
+const ctx = document.getElementById('c').getContext('2d');
+const base = '../Assets/Sprites/Ghost/';
+
+function load(name) {
+  return new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.src = base + name + '.png'; });
+}
+
+// 원본 그림의 부위. 좌표는 1024x1536 원본 기준.
+const parts = {
+  // 뒷모습
+  backRightArm: [[606, 352], [690, 365], [708, 600], [712, 800], [700, 965], [636, 965], [622, 800], [612, 600]],
+  backLeftArm: [[418, 352], [334, 365], [316, 600], [312, 800], [324, 965], [388, 965], [402, 800], [412, 600]],
+  backHead: [[380, 20], [640, 20], [650, 330], [620, 360], [400, 360], [372, 330]],
+  // 정면 얼굴과 앞머리
+  frontFace: [[420, 40], [610, 40], [630, 200], [600, 380], [430, 380], [400, 200]],
+};
+
+// 부위를 잘라 pivot을 축으로 돌리고 옮겨 그린다.
+function part(img, poly, pivot, deg = 0, dx = 0, dy = 0, sx = 1, sy = 1) {
+  ctx.save();
+  ctx.translate(pivot[0] + dx, pivot[1] + dy);
+  ctx.rotate(deg * Math.PI / 180);
+  ctx.scale(sx, sy);
+  ctx.translate(-pivot[0], -pivot[1]);
+  ctx.beginPath();
+  poly.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+  ctx.closePath();
+  ctx.clip();
+  ctx.drawImage(img, 0, 0);
+  ctx.restore();
+}
+
+// 부위 바깥만 그린다. 팔을 떼어 낸 몸통을 그릴 때 쓴다.
+function without(img, polys, pivot = [W / 2, H], deg = 0, dx = 0, dy = 0, sx = 1, sy = 1) {
+  const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H;
+  const t = tmp.getContext('2d');
+  t.drawImage(img, 0, 0);
+  t.globalCompositeOperation = 'destination-out';
+  for (const poly of polys) {
+    t.beginPath(); poly.forEach(([x, y], i) => i ? t.lineTo(x, y) : t.moveTo(x, y)); t.closePath(); t.fill();
+  }
+  ctx.save();
+  ctx.translate(pivot[0] + dx, pivot[1] + dy); ctx.rotate(deg * Math.PI / 180); ctx.scale(sx, sy); ctx.translate(-pivot[0], -pivot[1]);
+  ctx.drawImage(tmp, 0, 0);
+  ctx.restore();
+}
+
+// 팔을 떼어 낸 자리를 옆 옷자락으로 메운다.
+function patchSleeve(img, side, pivot, deg, dx = 0, dy = 0, sy = 1) {
+  const x = side > 0 ? 560 : 400;
+  ctx.save();
+  ctx.translate(pivot[0] + dx, pivot[1] + dy); ctx.rotate(deg * Math.PI / 180); ctx.scale(1, sy); ctx.translate(-pivot[0], -pivot[1]);
+  ctx.beginPath(); ctx.rect(side > 0 ? 600 : 360, 380, 64, 600); ctx.clip();
+  ctx.drawImage(img, x, 380, 64, 600, side > 0 ? 600 : 360, 380, 64, 600);
+  ctx.restore();
+}
+
+// 몸 전체를 기울인다. 발밑이 축이다.
+const FEET = [512, 1490];
+
+const poses = {
+  // 01 타이틀: 등을 보인 채 목만 돌아 얼굴이 이쪽을 본다.
+  title_neck(back, front) {
+    // 뒤통수를 지우고 그 자리에 얼굴을 비스듬히 돌려 붙인다.
+    without(back, [[[360, 0], [670, 0], [660, 300], [600, 345], [420, 345], [360, 300]]]);
+    part(front, parts.frontFace, [515, 210], -24, -10, 20);
+    // 등에 늘어진 머리카락이 얼굴 아래로 보여 뒤를 향한 몸인 게 드러난다.
+    part(back, [[430, 330], [600, 330], [610, 700], [420, 700]], [515, 330]);
+  },
+  // 01 타이틀: 반쯤 돈 몸. 정면 그림을 좁히고 돌아간 쪽을 어둡게 한다.
+  title_half(back, front) {
+    ctx.save();
+    ctx.translate(512, 0); ctx.transform(0.72, 0.03, -0.04, 1, 0, 0); ctx.translate(-512, 0);
+    ctx.drawImage(front, 0, 0);
+    const g = ctx.createLinearGradient(380, 0, 700, 0);
+    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.55)');
+    ctx.globalCompositeOperation = 'source-atop'; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  },
+  // 01 타이틀: 기둥 뒤로 숨는다. 몸의 오른쪽 절반이 기둥에 가린 자리라 잘라 낸다. 머리가 가장 늦게 빠진다.
+  title_hide(back, front) {
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, 0, 505, H); ctx.clip();
+    ctx.translate(FEET[0], FEET[1]); ctx.rotate(-4 * Math.PI / 180); ctx.translate(-FEET[0], -FEET[1]);
+    ctx.drawImage(front, 0, 0);
+    ctx.restore();
+    // 머리는 기둥 밖으로 기울여 내민다.
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 560, H); ctx.clip();
+    part(front, parts.frontFace, [515, 380], -16, -20, 10);
+    ctx.restore();
+  },
+  // 02 도로: 가드레일 쪽(오른쪽)으로 기대 오른손으로 레일을 누른다.
+  road_lean(back) {
+    const deg = 6;
+    without(back, [parts.backRightArm], FEET, deg);
+    patchSleeve(back, 1, FEET, deg);
+    part(back, parts.backRightArm, [650, 375], -24, 40, -20);
+  },
+  // 02 도로: 몸을 낮춰 레일 쪽으로 끌어당긴다. 팔꿈치가 접힌다.
+  road_pull(back) {
+    const deg = 11;
+    without(back, [parts.backRightArm], FEET, deg, 0, 0, 1.04, 0.86);
+    patchSleeve(back, 1, FEET, deg, 0, 0, 0.86);
+    part(back, parts.backRightArm, [650, 375], -30, 95, 150, 1, 0.85);
+  },
+  // 02 도로: 레일을 놓고 도로 안쪽(왼쪽)으로 한 발 들어온다. 팔은 늦게 따라온다.
+  road_step(back) {
+    const deg = -5;
+    without(back, [parts.backRightArm], FEET, deg, -30);
+    patchSleeve(back, 1, FEET, deg, -30);
+    part(back, parts.backRightArm, [650, 375], 18, -50, 30);
+  },
+};
+
+(async () => {
+  const [back, front] = await Promise.all([load('ghost_body_back'), load('ghost_body_front')]);
+  const name = location.hash.slice(1);
+  ctx.clearRect(0, 0, W, H);
+  poses[name](back, front);
+  document.title = 'done';
+})();
+</script>
+</body></html>

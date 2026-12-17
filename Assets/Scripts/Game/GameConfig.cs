@@ -91,6 +91,15 @@ namespace MergeDrop
 
         [SerializeField] Sprite candleFlameSprite;
 
+        [Tooltip("꺼진 심지에서 오르는 연기. 아래 끝이 심지 자리")]
+        [SerializeField] Sprite candleSmokeSprite;
+
+        [Tooltip("발자국처럼 물이 튀는 그림")]
+        [SerializeField] Sprite waterSplashSprite;
+
+        [Tooltip("물 튐 뒤에 퍼지는 납작한 물결")]
+        [SerializeField] Sprite waterRippleSprite;
+
         [SerializeField] Sprite lighterSprite;
 
         [SerializeField] Sprite lighterFlameSprite;
@@ -165,6 +174,9 @@ namespace MergeDrop
 
         [Tooltip("멀리 서 있는 뒷모습 전신. 높이 1 크기에 기준점은 발끝")]
         [SerializeField] Sprite ghostBodyBack;
+
+        [Tooltip("가드레일을 타고 다가오는 뒷모습 자세들. 돌아볼 때마다 다음 자세로 바뀐다. 높이 1 크기에 기준점은 발끝")]
+        [SerializeField] Sprite[] ghostRoadPoses = Array.Empty<Sprite>();
 
         [Tooltip("중간 거리에서 이쪽을 보는 정면 전신. 높이 1 크기에 기준점은 발끝")]
         [SerializeField] Sprite ghostBodyFront;
@@ -501,6 +513,9 @@ namespace MergeDrop
         public HeadTurn.Style HeadTurnStyle => headTurnStyle;
         public Sprite CandleSprite => candleSprite;
         public Sprite CandleFlameSprite => candleFlameSprite;
+        public Sprite CandleSmokeSprite => candleSmokeSprite;
+        public Sprite WaterSplashSprite => waterSplashSprite;
+        public Sprite WaterRippleSprite => waterRippleSprite;
         public Sprite LighterSprite => lighterSprite;
         public Sprite LighterFlameSprite => lighterFlameSprite;
         public float CandleRelightTime => candleRelightTime;
@@ -527,6 +542,7 @@ namespace MergeDrop
         public Sprite IncenseGlow => incenseGlow;
         public Sprite[] GhostWalkFrames => ghostWalkFrames;
         public Sprite GhostBodyBack => ghostBodyBack;
+        public Sprite[] GhostRoadPoses => ghostRoadPoses;
         public Sprite GhostBodyFront => ghostBodyFront;
         public Sprite GhostFaceFrown => ghostFaceFrown;
         public Sprite GhostFaceGrin => ghostFaceGrin;
