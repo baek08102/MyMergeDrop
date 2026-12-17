@@ -33,6 +33,12 @@ namespace MergeDrop
         SpriteRenderer glow;
         float viewHeight;
         float strength;
+        float recoilLeft;
+
+        // 불이 안 붙었을 때 물러나 있는 시간(초)과 물러나는 거리(화면 높이 비율), 기울기(도).
+        const float RecoilTime = 0.5f;
+        static readonly Vector2 RecoilShift = new Vector2(-0.025f, -0.01f);
+        const float RecoilTilt = 15f;
         bool isPressed;
 
         /// <summary>나와 있는지. 뒤를 보는 동안 나온다.</summary>
@@ -42,11 +48,14 @@ namespace MergeDrop
         public float Brightness { get; private set; }
 
         /// <summary>나와 있고 눌러서 켜고 있는지.</summary>
-        public bool IsBurning => IsShown && isPressed;
+        public bool IsBurning => IsShown && isPressed && recoilLeft <= 0f;
 
         /// <summary>켠 채로 초에 대고 있는지.</summary>
         public bool IsTouchingCandle =>
-            IsShown && isPressed && Vector2.Distance(transform.position, candle.WickPoint) <= Reach * viewHeight;
+            IsBurning && Vector2.Distance(transform.position, candle.WickPoint) <= Reach * viewHeight;
+
+        /// <summary>불이 안 붙어 손목이 움찔 물러난다. 그동안 불꽃이 죽는다.</summary>
+        public void Recoil() => recoilLeft = RecoilTime;
 
         public void Init(GameConfig config, Candle target, float roadViewHeight)
         {
@@ -84,13 +93,17 @@ namespace MergeDrop
         /// <param name="pressed">눌러서 켜고 있는지</param>
         public void Hold(Vector2 point, bool pressed)
         {
-            transform.position = point;
+            // 물러날 때는 빨리 빠졌다가 천천히 돌아온다.
+            float recoil = recoilLeft > 0f ? Mathf.Sin(Mathf.PI * Mathf.Sqrt(1f - recoilLeft / RecoilTime)) : 0f;
+            transform.position = point + RecoilShift * (viewHeight * recoil);
+            transform.rotation = Quaternion.Euler(0f, 0f, RecoilTilt * recoil);
             isPressed = pressed;
         }
 
         void Update()
         {
-            strength = Mathf.MoveTowards(strength, IsShown && isPressed ? 1f : 0f, BrightenSpeed * Time.deltaTime);
+            recoilLeft = Mathf.Max(0f, recoilLeft - Time.deltaTime);
+            strength = Mathf.MoveTowards(strength, IsBurning ? 1f : 0f, BrightenSpeed * Time.deltaTime);
             Draw();
         }
 
