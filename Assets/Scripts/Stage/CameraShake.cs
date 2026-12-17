@@ -2,7 +2,10 @@ using UnityEngine;
 
 namespace MergeDrop
 {
-    /// <summary>귀신이 가까울 때 카메라를 떤다. 중간에서는 가끔 살짝, 코앞에서는 거의 쉬지 않고 세게.</summary>
+    /// <summary>
+    /// 귀신이 가까울 때 카메라를 떤다. 중간에서는 가끔 살짝, 코앞에서는 거의 쉬지 않고 세게.
+    /// 얼마나 벗어날지만 정하고, 카메라는 HeadTurn이 옮긴다.
+    /// </summary>
     public class CameraShake : MonoBehaviour
     {
         // 설정의 세기는 세로 1080 화면의 픽셀 수다.
@@ -16,7 +19,6 @@ namespace MergeDrop
 
         GameConfig config;
         Camera cam;
-        Vector3 restPosition;
         float middle;
         float close;
         float burstTime;
@@ -31,8 +33,6 @@ namespace MergeDrop
         {
             config = gameConfig;
             cam = camera;
-            if (cam != null)
-                restPosition = cam.transform.position;
         }
 
         /// <param name="middleness">중간 거리에 들어선 정도 (0~1). 코앞에서는 1</param>
@@ -46,7 +46,7 @@ namespace MergeDrop
         /// <summary>거리와 상관없이 한 번 크게 흔든다.</summary>
         public void Jolt() => joltLeft = JoltTime;
 
-        /// <summary>바로 멈추고 카메라를 제자리로 돌린다.</summary>
+        /// <summary>바로 멈춘다.</summary>
         public void Stop()
         {
             middle = close = 0f;
@@ -110,11 +110,6 @@ namespace MergeDrop
         // 펄린 노이즈는 0.5 근처에 몰려 있어, 세기를 다 쓰도록 넓힌다.
         static float Noise(float time, float seed) => (Mathf.PerlinNoise(time, seed) - 0.5f) * 3f;
 
-        void MoveCamera(Vector2 offset)
-        {
-            Offset = offset;
-            if (cam != null)
-                cam.transform.position = restPosition + (Vector3)offset;
-        }
+        void MoveCamera(Vector2 offset) => Offset = offset;
     }
 }

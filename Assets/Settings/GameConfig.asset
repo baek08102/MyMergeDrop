@@ -88,6 +88,36 @@ MonoBehaviour:
   - {fileID: 21300000, guid: bad4dc8dd6d5c14429536c5b97bded51, type: 3}
   - {fileID: 21300000, guid: 1bedf8c7345e0174199aca4524c4facb, type: 3}
   lampGlowMaterial: {fileID: 2100000, guid: 3d60ab03e6ea7b3499ab34c5e45e1289, type: 2}
+  trunkBackground: {fileID: 21300000, guid: 1676c98ae3567f845bbe156e1e82bec6, type: 3}
+  roadsideBackground: {fileID: 21300000, guid: a5faf6342d7d2b643bda356d68c974a4, type: 3}
+  headTurnShader: {fileID: 4800000, guid: 97b8c6db36596674b8671ec23fe278a1, type: 3}
+  headTurnStyle:
+    name: "\uD671 \uB3CC\uC544\uBCF4\uAE30"
+    turnTime: 0.22
+    streak: 1.5
+    blur: 1
+    tilt: 1.8
+    settle: 2.4
+    backRoll: 0
+    backDrop: 0
+    backView: 1
+    cover: {fileID: 0}
+    coverFront: {x: 0, y: 0}
+    coverBack: {x: 0, y: 0}
+    coversFront: 0
+    coverLag: 0
+  candleSprite: {fileID: 21300000, guid: f9248afd281715f43b79306233e37290, type: 3}
+  candleFlameSprite: {fileID: 21300000, guid: 3fce75ff7e745114b8ac7ff66a6af257, type: 3}
+  lighterSprite: {fileID: 21300000, guid: 57087761c46afe24780911120ccffbf3, type: 3}
+  lighterFlameSprite: {fileID: 21300000, guid: ee3f48d368b6f2944bc6e1bf7c568e3d, type: 3}
+  candleRelightTime: 1
+  candleFirstTime: 15
+  candleStartTime: 35
+  candleEndTime: 20
+  candleHasteTime: 240
+  candleLightStrength: 2.6
+  candleContrast: 3
+  candleDarkBrightness: 0.3
   lampLitMaterial: {fileID: 2100000, guid: 17547d384ede47f4e999fc5dc8fa54ba, type: 2}
   boxLeft: {fileID: 21300000, guid: 52a79829d7d466d4188273c7b96746f7, type: 3}
   boxRight: {fileID: 21300000, guid: 42cfea1ccdedc964ba3b4e5a51289cdd, type: 3}
@@ -111,7 +141,16 @@ MonoBehaviour:
   - {fileID: -1737897697, guid: 54629a61598f84b4ca33904837ee3aed, type: 3}
   - {fileID: -1677232910, guid: 54629a61598f84b4ca33904837ee3aed, type: 3}
   - {fileID: 195659026, guid: 54629a61598f84b4ca33904837ee3aed, type: 3}
-  ghostArriveTime: 150
+  ghostArriveTime: 25
+  ghostWeakLight: 0.3
+  ghostRetreatTime: 100
+  signalMinWait: 25
+  signalMaxWait: 45
+  trunkFaceMinWait: 90
+  trunkFaceMaxWait: 180
+  emptyRoadTime: 0.8
+  trunkDarkTime: 0.4
+  trunkFaceTime: 0.7
   ghostStepTime: 1.1
   listenFirstWait: 25
   listenMinWait: 20

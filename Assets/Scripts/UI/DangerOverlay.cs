@@ -24,6 +24,7 @@ namespace MergeDrop
         static readonly Color EdgeColor = new Color(0.75f, 0.02f, 0.02f);
 
         GameConfig config;
+        HeadTurn turn;
         SpriteRenderer edge;
         SpriteRenderer dim;
         float target;
@@ -31,9 +32,10 @@ namespace MergeDrop
         float pulseTime = MaxPulseTime;
         float pulseElapsed;
 
-        public void Init(GameConfig gameConfig, Camera cam)
+        public void Init(GameConfig gameConfig, Camera cam, HeadTurn headTurn)
         {
             config = gameConfig;
+            turn = headTurn;
             dim = CreateScreen("Dim", ShapeFactory.Square, SortingOrder, cam);
             edge = CreateScreen("RedEdge", ShapeFactory.Vignette, SortingOrder + 1, cam);
             Stop();
@@ -67,7 +69,8 @@ namespace MergeDrop
 
         void Show()
         {
-            edge.enabled = dim.enabled = strength > 0f;
+            // 도는 동안은 화면보다 넓게 찍으므로 가장자리가 드러나지 않게 숨긴다.
+            edge.enabled = dim.enabled = strength > 0f && !turn.IsTurning;
             // 화면은 선형 색 공간에서 섞여 옅은 빛도 진해 보이므로, 눈에 보이는 세기에 맞게 줄인다.
             float red = Mathf.Pow(strength * config.DangerRedStrength, Gamma);
             edge.color = new Color(EdgeColor.r, EdgeColor.g, EdgeColor.b, red);
@@ -86,6 +89,8 @@ namespace MergeDrop
             sr.sprite = sprite;
             sr.sortingOrder = sortingOrder;
             CameraView.Stretch(sr, cam);
+            // 앞을 보든 뒤를 보든 화면에 붙어 있게 한다.
+            sr.transform.SetParent(cam.transform, true);
             return sr;
         }
     }

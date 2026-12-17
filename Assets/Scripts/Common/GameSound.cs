@@ -3,7 +3,7 @@ using UnityEngine;
 namespace MergeDrop
 {
     /// <summary>
-    /// 게임의 소리를 튼다. 빗소리, 발소리, 숨소리, 유리 두드리는 소리는 평소에 깔리고,
+    /// 게임의 소리를 튼다. 빗소리, 발소리, 숨소리, 어깨 두드리는 소리는 평소에 깔리고,
     /// IsQuiet를 켜면 모두 뚝 끊겼다가 끄면 빗소리부터 천천히 돌아온다. 나머지 소리는 조용한 동안에도 난다.
     /// </summary>
     public class GameSound : MonoBehaviour
@@ -14,9 +14,13 @@ namespace MergeDrop
         // 가장 멀 때의 발소리 크기. 코앞이면 1.
         const float FarFootstep = 0.12f;
 
-        // 남은 거리가 이 값 이하일 때부터 난다. 손자국과 금이 생기는 거리와 같다.
+        // 남은 거리가 이 값 이하일 때부터 난다.
         const float BreathDistance = 0.5f;
         const float KnockDistance = 0.2f;
+
+        // 등 뒤의 신호 크기와, 유리 두드리는 소리를 어깨 두드리는 소리로 낮추는 정도.
+        const float SignalVolume = 0.8f;
+        const float TapPitch = 0.6f;
 
         // 합체가 잇달아도 뭉개지지 않게 동시에 낼 수 있는 수.
         const int MergeVoices = 4;
@@ -47,10 +51,13 @@ namespace MergeDrop
         /// <summary>깔리는 소리를 모두 끊는다.</summary>
         public bool IsQuiet { get; set; }
 
+        /// <summary>이상 현상이 깔리는 소리를 끊어 둔 동안인지. IsQuiet와 따로 켜고 끈다.</summary>
+        public bool IsHushed { get; set; }
+
         /// <summary>경계선을 넘은 공이 있는지. 켜져 있는 동안 경고가 되풀이된다.</summary>
         public bool IsOverLine { get; set; }
 
-        /// <summary>귀신의 남은 거리. 가까우면 숨소리와 유리 두드리는 소리가 난다.</summary>
+        /// <summary>귀신의 남은 거리. 가까우면 숨소리와 어깨 두드리는 소리가 난다.</summary>
         public void SetDistance(float ghostDistance) => distance = ghostDistance;
 
         public void Init(GameConfig gameConfig)
@@ -97,12 +104,26 @@ namespace MergeDrop
         /// <summary>발소리를 한 번 낸다. 가까울수록 크고 묵직하다.</summary>
         public void Footstep()
         {
-            if (IsQuiet)
+            if (IsQuiet || IsHushed)
                 return;
 
             float closeness = 1f - distance;
             footstep.pitch = Mathf.Lerp(1.1f, 0.8f, closeness) * Random.Range(0.95f, 1.05f);
             Play(footstep, config.FootstepSound, Mathf.Lerp(FarFootstep, 1f, closeness * closeness));
+        }
+
+        /// <summary>바로 등 뒤에서 나는 숨소리.</summary>
+        public void BreatheBehind()
+        {
+            breath.pitch = 0.9f;
+            Play(breath, config.BreathSound, SignalVolume);
+        }
+
+        /// <summary>어깨를 툭툭 치는 소리.</summary>
+        public void TapShoulder()
+        {
+            knock.pitch = TapPitch;
+            Play(knock, config.GlassKnockSound, SignalVolume);
         }
 
         /// <summary>장면의 소리를 낸다. 앞의 소리와 겹쳐 난다.</summary>
@@ -120,12 +141,13 @@ namespace MergeDrop
             foreach (var source in merges)
                 source.Stop();
             IsOverLine = false;
+            IsHushed = false;
             distance = 1f;
         }
 
         void Update()
         {
-            if (IsQuiet)
+            if (IsQuiet || IsHushed)
                 CutAmbience();
             else
                 PlayAmbience();
@@ -164,7 +186,7 @@ namespace MergeDrop
             if (IsDue(KnockDistance, ref knockWait, out closeness))
             {
                 knockWait = Mathf.Lerp(4.5f, 1.6f, closeness) * Random.Range(0.7f, 1.3f);
-                knock.pitch = Random.Range(0.9f, 1.08f);
+                knock.pitch = TapPitch * Random.Range(0.95f, 1.08f);
                 Play(knock, config.GlassKnockSound, Mathf.Lerp(0.6f, 1f, closeness));
             }
         }

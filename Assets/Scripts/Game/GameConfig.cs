@@ -71,6 +71,54 @@ namespace MergeDrop
         [Tooltip("불빛을 배경에 더해 그리는 머티리얼")]
         [SerializeField] Material lampGlowMaterial;
 
+        [Header("돌아보기")]
+        [Tooltip("앞쪽의 트렁크 그림")]
+        [SerializeField] Sprite trunkBackground;
+
+        [Tooltip("트렁크와 도로 사이에 스쳐 가는 길가 그림")]
+        [SerializeField] Sprite roadsideBackground;
+
+        [SerializeField] Shader headTurnShader;
+
+        [SerializeField] HeadTurn.Style headTurnStyle = new HeadTurn.Style
+        {
+            name = "홱 돌아보기", turnTime = 0.22f, streak = 1.5f, blur = 1f, tilt = 1.8f, settle = 2.4f,
+        };
+
+        [Header("촛불")]
+        [Tooltip("초 그림. 심지까지 들어 있다")]
+        [SerializeField] Sprite candleSprite;
+
+        [SerializeField] Sprite candleFlameSprite;
+
+        [SerializeField] Sprite lighterSprite;
+
+        [SerializeField] Sprite lighterFlameSprite;
+
+        [Tooltip("꺼진 초나 약해진 초에 라이터를 대고 있어야 다시 환하게 붙는 시간(초)")]
+        [SerializeField, Min(0.1f)] float candleRelightTime = 1f;
+
+        [Tooltip("처음 붙인 불이 꺼질 때까지의 시간(초). 이 동안은 귀신이 움직이지 않는다")]
+        [SerializeField, Min(1f)] float candleFirstTime = 15f;
+
+        [Tooltip("그다음부터 불이 꺼질 때까지의 시간(초)")]
+        [SerializeField, Min(1f)] float candleStartTime = 35f;
+
+        [Tooltip("오래 버텼을 때 불이 꺼질 때까지의 시간(초)")]
+        [SerializeField, Min(1f)] float candleEndTime = 20f;
+
+        [Tooltip("불이 켜져 있던 시간이 모두 이만큼(초) 되면 가장 빨리 꺼진다")]
+        [SerializeField, Min(1f)] float candleHasteTime = 240f;
+
+        [Tooltip("촛불이 환할 때 무구와 통이 받는 빛의 세기")]
+        [SerializeField, Range(0f, 5f)] float candleLightStrength = 2.6f;
+
+        [Tooltip("촛불을 받는 면과 그늘진 면의 차이. 1이면 약하고, 클수록 차이가 크다")]
+        [SerializeField, Range(1f, 8f)] float candleContrast = 3f;
+
+        [Tooltip("촛불이 꺼졌을 때 무구에 남는 밝기. 1이면 그림 원래 밝기")]
+        [SerializeField, Range(0f, 1f)] float candleDarkBrightness = 0.3f;
+
         [Header("통과 가로등 빛")]
         [Tooltip("무구와 통이 가로등 빛을 받게 그리는 머티리얼. 비워 두면 늘 같은 밝기")]
         [SerializeField] Material lampLitMaterial;
@@ -115,8 +163,36 @@ namespace MergeDrop
         [Tooltip("걷는 그림. 앞 절반이 한 걸음, 뒤 절반이 반대 발 한 걸음. 높이 1 크기에 기준점은 발끝")]
         [SerializeField] Sprite[] ghostWalkFrames = Array.Empty<Sprite>();
 
-        [Tooltip("귀신이 가장 먼 곳에서 도착할 때까지 걸리는 시간(초). 도착하면 게임오버")]
-        [SerializeField, Min(1f)] float ghostArriveTime = 150f;
+        [Tooltip("촛불이 꺼졌을 때 귀신이 가장 먼 곳에서 도착할 때까지 걸리는 시간(초). 도착하면 게임오버")]
+        [SerializeField, Min(1f)] float ghostArriveTime = 25f;
+
+        [Tooltip("촛불이 이보다 어두우면 귀신이 절반 빠르기로 다가온다")]
+        [SerializeField, Range(0f, 1f)] float ghostWeakLight = 0.3f;
+
+        [Tooltip("촛불이 밝을 때 귀신이 바로 앞에서 처음 자리까지 물러나는 시간(초)")]
+        [SerializeField, Min(1f)] float ghostRetreatTime = 100f;
+
+        [Header("등 뒤의 신호와 이상 현상")]
+        [Tooltip("숨소리나 어깨를 치는 소리가 나는 가장 짧은 간격(초)")]
+        [SerializeField, Min(1f)] float signalMinWait = 25f;
+
+        [Tooltip("숨소리나 어깨를 치는 소리가 나는 가장 긴 간격(초)")]
+        [SerializeField, Min(1f)] float signalMaxWait = 45f;
+
+        [Tooltip("트렁크 안의 얼굴이 시작될 때까지의 가장 짧은 시간(초). 한 판에 한 번 나온다")]
+        [SerializeField, Min(0f)] float trunkFaceMinWait = 90f;
+
+        [Tooltip("트렁크 안의 얼굴이 시작될 때까지의 가장 긴 시간(초)")]
+        [SerializeField, Min(0f)] float trunkFaceMaxWait = 180f;
+
+        [Tooltip("텅 빈 길을 보고 나서 차가 내려앉는 소리가 날 때까지의 시간(초)")]
+        [SerializeField, Min(0f)] float emptyRoadTime = 0.8f;
+
+        [Tooltip("트렁크로 돌아온 뒤 얼굴이 나올 때까지 깜깜한 시간(초)")]
+        [SerializeField, Min(0f)] float trunkDarkTime = 0.4f;
+
+        [Tooltip("얼굴이 쳐다보는 시간(초)")]
+        [SerializeField, Min(0.1f)] float trunkFaceTime = 0.7f;
 
         [Tooltip("귀신이 한 걸음 걷는 데 걸리는 시간(초). 길수록 느리고 무겁게 걷는다. 도착 시간은 바뀌지 않는다")]
         [SerializeField, Min(0.1f)] float ghostStepTime = 1.1f;
@@ -349,6 +425,22 @@ namespace MergeDrop
         public Sprite Background => background;
         public Sprite[] LampGlows => lampGlows;
         public Material LampGlowMaterial => lampGlowMaterial;
+        public Sprite TrunkBackground => trunkBackground;
+        public Sprite RoadsideBackground => roadsideBackground;
+        public Shader HeadTurnShader => headTurnShader;
+        public HeadTurn.Style HeadTurnStyle => headTurnStyle;
+        public Sprite CandleSprite => candleSprite;
+        public Sprite CandleFlameSprite => candleFlameSprite;
+        public Sprite LighterSprite => lighterSprite;
+        public Sprite LighterFlameSprite => lighterFlameSprite;
+        public float CandleRelightTime => candleRelightTime;
+        public float CandleFirstTime => candleFirstTime;
+        public float CandleStartTime => candleStartTime;
+        public float CandleEndTime => candleEndTime;
+        public float CandleHasteTime => candleHasteTime;
+        public float CandleLightStrength => candleLightStrength;
+        public float CandleContrast => candleContrast;
+        public float CandleDarkBrightness => candleDarkBrightness;
         public Material LampLitMaterial => lampLitMaterial;
         public Sprite BoxLeft => boxLeft;
         public Sprite BoxRight => boxRight;
@@ -365,6 +457,15 @@ namespace MergeDrop
         public Sprite IncenseGlow => incenseGlow;
         public Sprite[] GhostWalkFrames => ghostWalkFrames;
         public float GhostArriveTime => ghostArriveTime;
+        public float GhostWeakLight => ghostWeakLight;
+        public float GhostRetreatTime => ghostRetreatTime;
+        public float SignalMinWait => signalMinWait;
+        public float SignalMaxWait => signalMaxWait;
+        public float TrunkFaceMinWait => trunkFaceMinWait;
+        public float TrunkFaceMaxWait => trunkFaceMaxWait;
+        public float EmptyRoadTime => emptyRoadTime;
+        public float TrunkDarkTime => trunkDarkTime;
+        public float TrunkFaceTime => trunkFaceTime;
         public float GhostStepTime => ghostStepTime;
         public float ListenFirstWait => listenFirstWait;
         public float ListenMinWait => listenMinWait;

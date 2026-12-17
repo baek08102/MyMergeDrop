@@ -4,8 +4,8 @@ using UnityEngine;
 namespace MergeDrop
 {
     /// <summary>
-    /// 게임 흐름 관리. 시작할 때 스테이지, 귀신, 스포너, 드로퍼, 입력, HUD를 만들어 연결하고
-    /// 점수, 게임 상태, 게임오버 판정, 재시작을 맡는다.
+    /// 게임 흐름 관리. 시작할 때 스테이지, 촛불, 라이터, 귀신, 스포너, 드로퍼, 입력, HUD를 만들어 연결하고
+    /// 게임 상태, 점수, 게임오버 판정을 맡는다.
     /// </summary>
     public class GameManager : MonoBehaviour
     {
@@ -16,46 +16,48 @@ namespace MergeDrop
         const float MiddleDistance = 0.5f;
         const float CloseDistance = 0.2f;
 
+        // 촛불이 약할 때 귀신이 다가오는 빠르기. 꺼졌을 때가 1이다.
+        const float WeakLightPace = 0.5f;
+
         readonly List<Cell> cells = new List<Cell>();
 
         StageManager stage;
+        HeadTurn turn;
+        Candle candle;
+        Lighter lighter;
         Ghost ghost;
-        GhostListening listening;
+        Hauntings hauntings;
         JumpScare jumpScare;
-        GlassMarks glassMarks;
-        Incense incense;
         CameraShake shake;
         DangerOverlay danger;
-        ScreenFlash flash;
         CellSpawner spawner;
         Dropper dropper;
-        EyeBlink blink;
-        BlinkTrick trick;
-        StrangeEvents strange;
-        CaughtScare caught;
         GameSound sound;
         float overTimer;
         float endedAt;
-        float pendingPush;
-        float flashWait;
         float blackoutDistance;
         int configVersion;
 
         public int Score { get; private set; }
-        public GameState State { get; private set; }
-        /// <summary>귀신이 귀를 기울이는 중인지. 이때 떨어뜨리면 들킨다.</summary>
-        public bool IsGhostListening => listening.IsListening;
+        public GameState State { get; private set; } = GameState.Intro;
 
-        /// <summary>들켰을 때의 얼굴이나 어둠이 화면을 덮고 있는지.</summary>
-        public bool IsScareOnScreen => caught.IsOnScreen;
+        /// <summary>뒤를 보려고 Space를 누르고 있는지. PlayerController가 넣는다.</summary>
+        public bool IsLookingBack { get; set; }
 
-        /// <summary>글씨나 이상 현상이 나와 있어, 눈을 깜빡여 가리면 안 되는 동안인지.</summary>
-        public bool IsBlinkHeld => listening.IsListening || caught.IsPlaying || strange.IsActive;
+        /// <summary>트렁크를 보며 퍼즐을 하는 중인지. 돌아보거나 얼굴이 나오는 동안은 아니다.</summary>
+        public bool IsAtTrunk => State == GameState.Playing && turn.IsFront && !hauntings.IsInTrunk;
 
-        /// <summary>무서운 일을 새로 시작해도 되는지. 한 번에 하나만 나오게 하고, 급한 때는 피한다.</summary>
-        public bool CanHaunt =>
-            State == GameState.Playing && pendingPush <= 0f && overTimer <= 0f
-            && !listening.IsListening && !caught.IsPlaying && !trick.IsActive && !strange.IsActive;
+        /// <summary>뒤를 보며 라이터를 쓸 수 있는 동안인지.</summary>
+        public bool IsAtRoad => State <= GameState.Playing && turn.IsBack;
+
+        /// <summary>시작하기 전에 트렁크를 보고 있어, 돌아보는 키를 알려 줘야 하는지.</summary>
+        public bool NeedsLookBackHint => State == GameState.Intro && turn.IsFront;
+
+        /// <summary>눈을 깜빡여 가리면 안 되는 동안인지.</summary>
+        public bool IsBlinkHeld => !CanHaunt;
+
+        /// <summary>무서운 일을 새로 시작해도 되는지.</summary>
+        public bool CanHaunt => IsAtTrunk && overTimer <= 0f;
 
         public IReadOnlyList<Cell> Cells => cells;
 
@@ -63,7 +65,7 @@ namespace MergeDrop
         public bool CanRestart => IsResultVisible && Time.unscaledTime - endedAt >= config.RestartDelay;
 
         /// <summary>결과 문구를 보여 줄 때인지. 게임오버 장면이 나오는 동안은 아니다.</summary>
-        public bool IsResultVisible => State != GameState.Playing && !jumpScare.IsPlaying;
+        public bool IsResultVisible => State > GameState.Playing && !jumpScare.IsPlaying;
 
         void Start()
         {
@@ -75,40 +77,37 @@ namespace MergeDrop
             stage = CreateChild<StageManager>("Stage");
             stage.Init(config, cam);
             stage.Lamps.WentOut += OnLampWentOut;
-
-            ghost = CreateChild<Ghost>("Ghost");
-            ghost.Init(config, stage);
-            ghost.Stepped += sound.Footstep;
-
-            var peek = CreateChild<GhostPeek>("GhostPeek");
-            peek.Init(config, stage.Lamps);
-
-            glassMarks = CreateChild<GlassMarks>("GlassMarks");
-            glassMarks.Init(config, cam);
-
             blackoutDistance = Ghost.DistanceAt(stage.Lamps.NearestDepth);
-            incense = CreateChild<Incense>("Incense");
-            incense.Init(config, blackoutDistance, stage.InnerHalfWidth, stage.FloorTopY);
 
             shake = CreateChild<CameraShake>("CameraShake");
             shake.Init(config, cam);
 
-            listening = CreateChild<GhostListening>("GhostListening");
-            listening.Init(config);
-            listening.Caught += GetCaught;
+            turn = CreateChild<HeadTurn>("HeadTurn");
+            turn.Init(cam, stage.RoadX, config.HeadTurnShader, shake);
+            turn.Use(config.HeadTurnStyle);
+
+            candle = CreateChild<Candle>("Candle");
+            candle.Init(config, stage.CandleFoot, stage.ViewHeight);
+            candle.Lit += stage.Lamps.Release;
+            candle.WentOut += PutOutLamps;
+
+            CreateChild<CandleLight>("CandleLight").Init(config, candle, stage.Trunk, stage.BoxCenter);
+
+            lighter = CreateChild<Lighter>("Lighter");
+            lighter.Init(config, candle, stage.ViewHeight);
+
+            ghost = CreateChild<Ghost>("Ghost");
+            ghost.Init(config, stage, candle, lighter);
+            ghost.Stepped += sound.Footstep;
 
             danger = CreateChild<DangerOverlay>("DangerOverlay");
-            danger.Init(config, cam);
-
-            flash = CreateChild<ScreenFlash>("ScreenFlash");
-            flash.Init(config, cam);
+            danger.Init(config, cam, turn);
 
             jumpScare = CreateChild<JumpScare>("JumpScare");
             jumpScare.Init(config, cam);
 
-            caught = CreateChild<CaughtScare>("CaughtScare");
-            caught.Init(config, cam, shake, sound);
-            caught.Darkened += () => ghost.Leap(config.CaughtRush);
+            hauntings = CreateChild<Hauntings>("Hauntings");
+            hauntings.Init(config, turn, ghost, stage, shake, sound);
 
             spawner = CreateChild<CellSpawner>("Cells");
             spawner.Init(config, cellPrefab);
@@ -116,21 +115,14 @@ namespace MergeDrop
 
             dropper = CreateChild<Dropper>("Dropper");
             dropper.Init(config, stage, spawner);
+            dropper.IsActive = false;
             dropper.Dropped += sound.Drop;
-            dropper.Dropped += listening.HearDrop;
 
-            CreateChild<PlayerController>("Player").Init(this, dropper, cam, shake);
+            CreateChild<PlayerController>("Player").Init(this, dropper, lighter, cam, shake);
+            gameObject.AddComponent<GameHud>().Init(config, this, dropper);
 
-            blink = CreateChild<EyeBlink>("EyeBlink");
-            blink.Init(config, this);
-
-            trick = CreateChild<BlinkTrick>("BlinkTrick");
-            trick.Init(config, this, ghost, blink);
-
-            strange = CreateChild<StrangeEvents>("StrangeEvents");
-            strange.Init(config, this, ghost, stage.Lamps, glassMarks, peek, sound);
-
-            gameObject.AddComponent<GameHud>().Init(config, this, dropper, blink);
+            // 촛불이 꺼진 깜깜한 트렁크에서 시작한다.
+            PutOutLamps();
 
             configVersion = config.Version;
         }
@@ -140,73 +132,71 @@ namespace MergeDrop
             if (configVersion != config.Version)
                 ApplyConfig();
 
-            sound.IsQuiet = State != GameState.Playing || listening.IsListening || caught.IsPlaying || strange.IsSilent;
-            sound.IsOverLine = false;
-            if (State != GameState.Playing)
+            sound.IsQuiet = State > GameState.Playing;
+            if (lighter.IsShown != IsAtRoad)
+                lighter.Show(IsAtRoad);
+
+            if (State == GameState.Intro)
+                LightFirstCandle();
+            else if (State == GameState.Playing)
+                Play();
+        }
+
+        // 돌아봐서 초에 불을 붙이고 트렁크로 돌아오면 퍼즐이 시작된다. 안 붙이고 돌아오면 그대로 기다린다.
+        void LightFirstCandle()
+        {
+            turn.WantsBack = IsLookingBack;
+            candle.Tick(Time.deltaTime, lighter.IsTouchingCandle);
+            if (!candle.IsLit || !turn.IsFront)
                 return;
 
-            // 화면이 안 보이는 동안 손해를 보지 않게, 경계선 판정과 귀신과 떨어뜨리기를 모두 멈춘다.
-            if (caught.IsPlaying)
-            {
-                caught.Tick(Time.unscaledDeltaTime);
-                dropper.IsActive = !caught.IsPlaying;
-                ShowGhostDistance(ghost.Distance);
-                return;
-            }
+            SetState(GameState.Playing);
+            hauntings.Begin();
+        }
 
-            bool anyOver = IsAnyCellOverLine();
-            sound.IsOverLine = anyOver;
-            overTimer = anyOver ? overTimer + Time.deltaTime : 0f;
-            stage.ShowDanger(anyOver, Mathf.Clamp01(overTimer / config.OverLimit));
+        void Play()
+        {
+            // 트렁크 안에서 일이 벌어지면, 이미 돌아선 뒤에는 다시 뒤를 볼 수 없다.
+            turn.WantsBack = IsLookingBack && (!hauntings.IsInTrunk || turn.IsBack);
+            dropper.IsActive = IsAtTrunk;
 
-            strange.Tick(Time.deltaTime, CanHaunt && !blink.IsBlinking);
-            MoveGhost();
+            candle.Tick(Time.deltaTime, lighter.IsTouchingCandle);
+            if (IsAtTrunk)
+                CountOverLine();
+            else
+                sound.IsOverLine = false;
+            if (!hauntings.IsHolding && !hauntings.IsInTrunk)
+                MoveGhost();
             ShowGhostDistance(ghost.Distance);
 
             if (overTimer >= config.OverLimit || ghost.HasArrived)
                 EndGame(GameState.GameOver);
         }
 
-        /// <summary>들킨 것으로 친다. 조각을 떨어뜨린 자리에 얼굴이 떨어지고, 깜깜한 사이 귀신이 가까이 온다.</summary>
-        public void GetCaught()
+        // 트렁크가 안 보이는 동안 손해를 보지 않게, 시간은 트렁크를 볼 때만 흐른다.
+        void CountOverLine()
         {
-            if (State != GameState.Playing || caught.IsPlaying)
-                return;
-
-            dropper.IsActive = false;
-            caught.Play(dropper.transform.position.x);
+            bool anyOver = IsAnyCellOverLine();
+            sound.IsOverLine = anyOver;
+            overTimer = anyOver ? overTimer + Time.deltaTime : 0f;
+            stage.ShowDanger(anyOver, Mathf.Clamp01(overTimer / config.OverLimit));
         }
 
-        // 귀를 기울이는 동안은 걷지 않는다.
-        // 무구를 쓴 뒤 번쩍일 때까지는 귀신이 멈춰 있다가, 가장 밝은 순간에 물러난다.
+        // 촛불이 꺼지면 다가오고, 약하면 천천히 다가오고, 밝으면 물러난다. 첫 촛불 동안은 움직이지 않는다.
         void MoveGhost()
         {
-            if (listening.Tick(Time.deltaTime, CanGhostListen()))
-                return;
-
-            if (pendingPush <= 0f)
-            {
+            if (!candle.IsLit)
                 ghost.Approach(Time.deltaTime);
+            else if (candle.LitCount <= 1)
                 return;
-            }
-
-            flashWait -= Time.deltaTime;
-            if (flashWait > 0f)
-                return;
-
-            flash.Play();
-            sound.Gong();
-            trick.End();
-            strange.EndDark();
-            ghost.Retreat(pendingPush);
-            pendingPush = 0f;
+            else if (candle.Strength < config.GhostWeakLight)
+                ghost.Approach(Time.deltaTime * WeakLightPace);
+            // 뒷걸음질하는 모습은 보이지 않게 한다.
+            else if (turn.IsFront)
+                ghost.Retreat(Time.deltaTime / config.GhostRetreatTime);
         }
 
-        // 코앞에서 들켜 바로 끝나거나, 다른 일에 가려 글씨를 놓치는 일이 없게 한다.
-        bool CanGhostListen() =>
-            ghost.Distance > CloseDistance && CanHaunt && !blink.IsBlinking;
-
-        // 남은 거리에 맞춰 향, 가로등, 손자국과 금, 떨림, 붉은 빛을 바꾼다. 조각과 조작은 건드리지 않는다.
+        // 남은 거리에 맞춰 가로등, 소리, 떨림, 붉은 빛을 바꾼다. 조각과 조작은 건드리지 않는다.
         void ShowGhostDistance(float distance)
         {
             float closeness = Mathf.InverseLerp(CloseDistance, 0f, distance);
@@ -214,76 +204,16 @@ namespace MergeDrop
             float reviveInterval = Mathf.Lerp(config.LampReviveLast, config.LampReviveFirst,
                 Mathf.InverseLerp(0f, blackoutDistance, distance));
             stage.Lamps.FollowGhost(ghost.Depth, reviveInterval);
-            incense.SetDistance(distance);
-            glassMarks.SetDistance(distance);
             sound.SetDistance(distance);
             shake.SetDistance(Mathf.InverseLerp(MiddleDistance, CloseDistance, distance), closeness);
             danger.SetCloseness(closeness);
         }
 
-        // 게임이 끝나거나 다시 시작할 때, 기다리던 번쩍임을 취소하고 거리에 따른 연출을 모두 멈춘다.
-        void StopEffects()
+        // 촛불이 꺼지면 길의 불빛도 모두 나가, 다시 붙일 때까지 귀신이 보이지 않는다.
+        void PutOutLamps()
         {
-            pendingPush = 0f;
-            flash.Stop();
-            sound.Stop();
-            listening.Stop();
-            caught.Stop();
-            trick.Stop();
-            strange.Stop();
-            glassMarks.SetDistance(1f);
-            shake.Stop();
-            danger.Stop();
-        }
-
-        /// <summary>point에 있는, 지금 쓸 수 있는 무구. 없으면 null.</summary>
-        public Cell FindUsable(Vector2 point)
-        {
-            if (State != GameState.Playing || caught.IsPlaying)
-                return null;
-
-            foreach (var cell in cells)
-            {
-                if (config.GhostPush(cell.Level) > 0f && cell.Covers(point))
-                    return cell;
-            }
-            return null;
-        }
-
-        /// <summary>무구를 태워 없애고, 잠시 뒤 화면이 번쩍이는 순간 귀신을 물러나게 한다. 점수는 주지 않는다.</summary>
-        public void Use(Cell cell)
-        {
-            if (State != GameState.Playing || caught.IsPlaying || cell.IsRemoving)
-                return;
-
-            // 번쩍이기 전에 또 쓰면 물러나는 양만 더해, 한 번 번쩍일 때 함께 물러난다.
-            if (pendingPush <= 0f)
-                flashWait = config.FlashDelay;
-            pendingPush += config.GhostPush(cell.Level);
-            listening.Cancel();
-            cell.Burn();
-            sound.Burn();
-        }
-
-        public void TryRestart()
-        {
-            if (CanRestart)
-                Restart();
-        }
-
-        public void Restart()
-        {
-            foreach (var cell in cells.ToArray())
-                cell.Remove();
-
-            Score = 0;
-            overTimer = 0f;
-            jumpScare.Hide();
-            StopEffects();
-            ghost.ResetDistance();
-            stage.Lamps.ResetAll();
-            SetState(GameState.Playing);
-            dropper.ResetQueue();
+            for (int number = 1; number <= stage.Lamps.Count; number++)
+                stage.Lamps.Force(number, 0f);
         }
 
         /// <summary>게임을 끝낸다. 이미 끝났으면 먼저 나온 결과를 유지한다.</summary>
@@ -293,7 +223,12 @@ namespace MergeDrop
                 return;
 
             endedAt = Time.unscaledTime;
-            StopEffects();
+            hauntings.Stop();
+            sound.Stop();
+            shake.Stop();
+            danger.Stop();
+            // 도는 중에 끝나도 결과가 화면에 꼭 맞게 나오도록 바로 멈춘다.
+            turn.Snap();
             SetState(result);
             sound.Scare(result == GameState.GameOver ? config.GameOverSound : config.ClearSound);
             if (result == GameState.GameOver)
@@ -305,7 +240,7 @@ namespace MergeDrop
         {
             State = state;
             bool playing = state == GameState.Playing;
-            dropper.IsActive = playing;
+            dropper.IsActive = playing && turn.IsFront;
             foreach (var cell in cells)
                 cell.CanMerge = playing;
         }
@@ -330,10 +265,10 @@ namespace MergeDrop
             cells.Add(cell);
         }
 
-        // 들켰을 때와 게임이 끝날 때의 소리에 끼어들지 않게 한다.
+        // 게임이 끝날 때의 소리에 끼어들지 않게 한다.
         void OnLampWentOut(int number)
         {
-            if (State == GameState.Playing && !caught.IsPlaying)
+            if (State == GameState.Playing)
                 sound.LampOut((float)number / stage.Lamps.Count);
         }
 

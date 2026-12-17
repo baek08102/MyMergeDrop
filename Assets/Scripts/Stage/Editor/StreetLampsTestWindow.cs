@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace MergeDrop.Editor
 {
-    /// <summary>플레이 중에 게임을 배속하고, 무구를 떨어뜨리고, 귀신을 옮기고, 가로등을 깜빡여 보는 창. 메뉴: Merge Drop > 연출 테스트</summary>
+    /// <summary>플레이 중에 게임을 배속하고, 촛불을 끄고, 무구를 떨어뜨리고, 귀신을 옮기고, 가로등을 깜빡여 보는 창. 메뉴: Merge Drop > 연출 테스트</summary>
     public class StreetLampsTestWindow : EditorWindow
     {
         float flickerSeconds = 2f;
@@ -55,36 +55,18 @@ namespace MergeDrop.Editor
             if (GUILayout.Button("게임오버 바로 보기"))
                 game.EndGame(GameState.GameOver);
 
-            using (new EditorGUILayout.HorizontalScope())
+            var candle = FindFirstObjectByType<Candle>();
+            var hauntings = FindFirstObjectByType<Hauntings>();
+            if (candle != null && hauntings != null && game.State == GameState.Playing)
             {
-                if (GUILayout.Button("눈 깜빡이기"))
-                    FindFirstObjectByType<EyeBlink>().Play();
-                if (GUILayout.Button("귀 기울이기"))
-                    FindFirstObjectByType<GhostListening>().Begin();
-                if (GUILayout.Button("들켰을 때"))
-                    game.GetCaught();
-                if (GUILayout.Button("번쩍이기"))
-                    FindFirstObjectByType<ScreenFlash>().Play();
-            }
-
-            using (new EditorGUILayout.HorizontalScope())
-            {
-                GUILayout.Label("눈속임", GUILayout.Width(100));
-                if (GUILayout.Button("사라짐"))
-                    FindFirstObjectByType<BlinkTrick>().Play();
-            }
-
-            using (new EditorGUILayout.HorizontalScope())
-            {
-                GUILayout.Label("이상 현상", GUILayout.Width(100));
-                if (GUILayout.Button("거울 속 얼굴"))
-                    FindFirstObjectByType<StrangeEvents>().Show(StrangeEvent.MirrorFace);
-                if (GUILayout.Button("손자국"))
-                    FindFirstObjectByType<StrangeEvents>().Show(StrangeEvent.HandPrint);
-                if (GUILayout.Button("정전"))
-                    FindFirstObjectByType<StrangeEvents>().Show(StrangeEvent.Blackout);
-                if (GUILayout.Button("바로 뒤"))
-                    FindFirstObjectByType<StrangeEvents>().Show(StrangeEvent.RightBehind);
+                GUILayout.Label($"촛불 {candle.Strength * 100f:0}%");
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    if (GUILayout.Button("촛불 끄기"))
+                        candle.PutOut();
+                    if (GUILayout.Button("트렁크 얼굴 (누르고 뒤돌아보기)"))
+                        hauntings.StartTrunkFace();
+                }
             }
 
             var spawner = FindFirstObjectByType<CellSpawner>();

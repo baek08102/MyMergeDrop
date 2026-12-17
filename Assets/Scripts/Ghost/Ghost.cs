@@ -3,7 +3,10 @@ using UnityEngine;
 
 namespace MergeDrop
 {
-    /// <summary>배경의 길 끝에서 도로를 따라 터벅터벅 걸어오는 귀신. 남은 거리를 계산하고, 거리에 맞는 자리와 크기, 빛으로 그린다.</summary>
+    /// <summary>
+    /// 등 뒤의 길 끝에서 도로를 따라 터벅터벅 걸어오는 귀신. 남은 거리를 계산하고, 거리에 맞는 자리와 크기로 그린다.
+    /// 가로등과 촛불, 라이터의 빛을 받고, 불이 모두 꺼지면 보이지 않는다.
+    /// </summary>
     public class Ghost : MonoBehaviour
     {
         // 배경(-20)보다 앞, 통 안쪽(-5)보다 뒤에 그린다.
@@ -13,9 +16,18 @@ namespace MergeDrop
         const float FarDepth = 0.067f;
         const float NearDepth = 1f;
 
-        // 깊이 1에서의 키. 멀 때는 사람만 하고, 다가올수록 비정상적으로 커져 머리가 늘 통 위로 보인다.
-        const float FarHeight = 9f;
-        const float NearHeight = 16.9f;
+        // 깊이 1에서의 키. 화면 높이가 1이다. 멀 때는 사람만 하고, 다가올수록 비정상적으로 커진다.
+        const float FarHeight = 0.54f;
+        const float NearHeight = 1.02f;
+
+        // 촛불이 비추기 시작하는 깊이와, 다 비추는 깊이.
+        const float CandleFarDepth = 0.25f;
+        const float CandleNearDepth = 0.8f;
+
+        // 라이터가 비추기 시작하는 깊이와, 다 비추는 깊이. 가까이 온 귀신만 어렴풋이 보인다.
+        const float LighterFarDepth = 0.4f;
+        const float LighterNearDepth = 0.95f;
+        const float LighterStrength = 0.5f;
 
         // 걸음. 한 걸음 중 앞부분에만 나아가고 나머지는 발을 디딘 채 멈춘다. 높이는 키에 대한 비율이다.
         const float MovePart = 0.65f;
@@ -32,6 +44,8 @@ namespace MergeDrop
 
         GameConfig config;
         StageManager stage;
+        Candle candle;
+        Lighter lighter;
         SpriteRenderer figure;
         float shownDistance;
         float? apparentDistance;
@@ -68,9 +82,11 @@ namespace MergeDrop
         /// <summary>도로 위 depth 깊이에 올 때의 남은 거리.</summary>
         public static float DistanceAt(float depth) => Mathf.InverseLerp(NearDepth, FarDepth, depth);
 
-        public void Init(GameConfig gameConfig, StageManager stageManager)
+        public void Init(GameConfig gameConfig, StageManager stageManager, Candle roadCandle, Lighter handLighter)
         {
             config = gameConfig;
+            candle = roadCandle;
+            lighter = handLighter;
             stage = stageManager;
 
             figure = gameObject.AddComponent<SpriteRenderer>();
@@ -145,10 +161,10 @@ namespace MergeDrop
         {
             standLift = lift;
             standSway = sway;
-            float height = DrawnDepth * Mathf.Lerp(NearHeight, FarHeight, DrawnDistance);
+            float height = DrawnDepth * Mathf.Lerp(NearHeight, FarHeight, DrawnDistance) * stage.ViewHeight;
             transform.localScale = new Vector3(height, height, 1f);
             transform.SetPositionAndRotation(
-                new Vector3(0f, stage.RoadY(DrawnDepth) + lift * height, 0f),
+                new Vector3(stage.RoadX, stage.RoadY(DrawnDepth) + lift * height, 0f),
                 Quaternion.Euler(0f, 0f, sway));
         }
 
@@ -164,19 +180,25 @@ namespace MergeDrop
             figure.sprite = frames[step % 2 * perStep + frame];
         }
 
-        // 가로등이 Update에서 밝기를 정한 뒤에 받아 쓴다.
+        // 가로등과 촛불, 라이터가 Update에서 밝기를 정한 뒤에 받아 쓴다.
         void LateUpdate()
         {
             float lampsOn = stage.Lamps.MaxBrightness;
             float ambient = Mathf.Lerp(NearAmbient, FarAmbient, DrawnDistance) * lampsOn;
-            float light = Mathf.Max(ambient, stage.Lamps.LightAt(DrawnDepth));
+            float fireLight = Mathf.Max(
+                candle.Brightness * Nearness(CandleFarDepth, CandleNearDepth),
+                lighter.Brightness * LighterStrength * Nearness(LighterFarDepth, LighterNearDepth));
+            float light = Mathf.Max(ambient, stage.Lamps.LightAt(DrawnDepth), fireLight);
 
             var color = StreetLamps.LightColor.linear * light;
             color = color.gamma;
 
             // 검게만 칠하면 밤하늘 앞에 윤곽이 남으므로, 불이 모두 꺼지면 투명하게 한다.
-            color.a = Mathf.SmoothStep(0f, 1f, lampsOn / VisibleBrightness);
+            color.a = Mathf.SmoothStep(0f, 1f, Mathf.Max(lampsOn, fireLight) / VisibleBrightness);
             figure.color = color;
         }
+
+        // far 깊이에서 0, near 깊이에서 1.
+        float Nearness(float far, float near) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(far, near, DrawnDepth));
     }
 }
