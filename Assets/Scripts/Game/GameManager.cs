@@ -28,6 +28,8 @@ namespace MergeDrop
         Ghost ghost;
         Hauntings hauntings;
         JumpScare jumpScare;
+        FinalRite rite;
+        Cell pearl;
         CameraShake shake;
         DangerOverlay danger;
         CellSpawner spawner;
@@ -98,7 +100,10 @@ namespace MergeDrop
         public bool CanRestart => IsResultVisible && Time.unscaledTime - endedAt >= config.RestartDelay;
 
         /// <summary>결과 문구를 보여 줄 때인지. 게임오버 장면이 나오는 동안은 아니다.</summary>
-        public bool IsResultVisible => State > GameState.Playing && !jumpScare.IsPlaying;
+        public bool IsResultVisible => State >= GameState.Cleared && !jumpScare.IsPlaying;
+
+        /// <summary>여의주로 퇴마 주문을 채우는 마지막 장면 중인지.</summary>
+        public bool IsInRite => State == GameState.Rite;
 
         void Start()
         {
@@ -146,6 +151,11 @@ namespace MergeDrop
             jumpScare = CreateChild<JumpScare>("JumpScare");
             jumpScare.Init(config, cam, sound, shake);
 
+            rite = CreateChild<FinalRite>("FinalRite");
+            rite.Init(config, cam, sound, shake, danger);
+            rite.Succeeded += () => EndGame(GameState.Cleared);
+            rite.Failed += () => EndGame(GameState.GameOver);
+
             hauntings = CreateChild<Hauntings>("Hauntings");
             hauntings.Init(config, turn, ghost, candle, stage, sound, shake);
 
@@ -174,7 +184,7 @@ namespace MergeDrop
             if (configVersion != config.Version)
                 ApplyConfig();
 
-            sound.IsQuiet = State > GameState.Playing;
+            sound.IsQuiet = State >= GameState.Cleared;
             if (lighter.IsShown != IsAtRoad)
                 lighter.Show(IsAtRoad);
             sound.SetBackness(turn.Progress);
@@ -187,6 +197,8 @@ namespace MergeDrop
                 LightFirstCandle();
             else if (State == GameState.Playing)
                 Play();
+            else if (State == GameState.Rite)
+                Rite();
         }
 
         // 돌아봐서 초에 불을 붙이고 트렁크로 돌아오면 퍼즐이 시작된다. 안 붙이고 돌아오면 그대로 기다린다.
@@ -224,6 +236,37 @@ namespace MergeDrop
             if (overTimer >= config.OverLimit || ghost.HasArrived)
                 EndGame(GameState.GameOver);
         }
+
+        // 마지막 장면 동안은 촛불, 귀신, 경계선, 이상 현상이 모두 멈춘다. 뒤를 보고 있었으면 트렁크로 돌아온 뒤에 시작한다.
+        void Rite()
+        {
+            turn.WantsBack = false;
+            if (!rite.HasBegun && turn.IsFront)
+                rite.Begin(pearl);
+        }
+
+        /// <summary>여의주 cell이 완성되어 마지막 장면을 시작한다.</summary>
+        public void BeginRite(Cell cell)
+        {
+            if (State != GameState.Playing || rite.HasBegun)
+                return;
+
+            pearl = cell;
+            hauntings.Stop();
+            SetState(GameState.Rite);
+            sound.IsOverLine = false;
+            stage.ShowDanger(false, 0f);
+        }
+
+        /// <summary>여의주를 바로 하나 떨어뜨리고 마지막 장면을 시작한다. 이벤트 시험 메뉴에서 부른다.</summary>
+        public void StartRiteNow()
+        {
+            if (State == GameState.Playing)
+                BeginRite(spawner.Spawn(config.MaxLevel, new Vector2(0f, stage.DropY)));
+        }
+
+        /// <summary>마지막 장면에서 point를 클릭했다. PlayerController가 넣는다.</summary>
+        public void StrikeRite(Vector2 point) => rite.Strike(point);
 
         // 트렁크가 안 보이는 동안 손해를 보지 않게, 시간은 트렁크를 볼 때만 흐른다.
         void CountOverLine()
@@ -302,7 +345,7 @@ namespace MergeDrop
         /// <summary>게임을 끝낸다. 이미 끝났으면 먼저 나온 결과를 유지한다.</summary>
         public void EndGame(GameState result)
         {
-            if (State != GameState.Playing)
+            if (State != GameState.Playing && State != GameState.Rite)
                 return;
 
             endedAt = Time.unscaledTime;
@@ -357,13 +400,14 @@ namespace MergeDrop
                 sound.LampOut((float)number / stage.Lamps.Count);
         }
 
-        // 합쳐서 n단계가 생기면 n × (n + 1) / 2점. 마지막 단계가 생기면 클리어.
+        // 합쳐서 n단계가 생기면 n × (n + 1) / 2점. 마지막 단계인 여의주가 생기면 마지막 장면이 시작된다.
+        // 합쳐진 무구는 Merged보다 먼저 Spawned로 목록에 들어와 있다.
         void OnCellMerged(int newLevel)
         {
             Score += newLevel * (newLevel + 1) / 2;
-            if (newLevel >= config.MaxLevel)
-                EndGame(GameState.Cleared);
             sound.Merge(newLevel);
+            if (newLevel >= config.MaxLevel)
+                BeginRite(cells.FindLast(cell => cell.Level == newLevel && !cell.IsRemoving));
         }
 
         void OnCellRemoved(Cell cell) => cells.Remove(cell);

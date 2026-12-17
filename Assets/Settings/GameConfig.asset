@@ -115,9 +115,9 @@ MonoBehaviour:
   lighterFlameSprite: {fileID: 21300000, guid: ee3f48d368b6f2944bc6e1bf7c568e3d, type: 3}
   candleRelightTime: 1
   candleFirstTime: 15
-  candleStartTime: 35
-  candleEndTime: 20
-  candleHasteTime: 240
+  candleStartTime: 22
+  candleEndTime: 12
+  candleHasteTime: 180
   candleLightStrength: 2.6
   candleContrast: 3
   candleDarkBrightness: 0.3
