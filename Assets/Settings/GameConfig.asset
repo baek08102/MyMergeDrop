@@ -291,6 +291,6 @@ MonoBehaviour:
   gameOverSound:
     clip: {fileID: 8300000, guid: 0c13235d3c2a37c4785df32d463bc9f0, type: 3}
     volume: 1
-  font: {fileID: 12800000, guid: 9244554c91318834eb896007a58c6973, type: 3}
+  font: {fileID: 12800000, guid: 433f52ea23650384eada9c33bdf7600e, type: 3}
   friction: 0.3
   bounciness: 0.05
