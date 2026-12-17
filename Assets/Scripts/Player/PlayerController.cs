@@ -35,6 +35,10 @@ namespace MergeDrop
 
         void Update()
         {
+            // 멈춘 동안 메뉴 버튼을 누르는 클릭이 떨어뜨리기나 라이터로 새지 않게 한다.
+            if (game.IsPaused)
+                return;
+
             game.IsLookingBack = Keyboard.current != null && Keyboard.current.spaceKey.isPressed;
             if (game.IsAtTrunk)
                 dropper.MoveTo(PointerWorldPosition().x);

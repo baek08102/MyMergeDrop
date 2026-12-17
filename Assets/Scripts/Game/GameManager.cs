@@ -32,6 +32,7 @@ namespace MergeDrop
         DangerOverlay danger;
         CellSpawner spawner;
         Dropper dropper;
+        PauseMenu pauseMenu;
         GameSound sound;
         float overTimer;
         float endedAt;
@@ -78,6 +79,18 @@ namespace MergeDrop
 
         /// <summary>무서운 일을 새로 시작해도 되는지.</summary>
         public bool CanHaunt => IsAtTrunk && overTimer <= 0f;
+
+        /// <summary>ESC 메뉴로 게임이 멈춘 동안인지.</summary>
+        public bool IsPaused => pauseMenu != null && pauseMenu.IsOpen;
+
+        /// <summary>
+        /// ESC로 멈춰도 되는지. 게임 중이고, 점프스케어·트렁크나 길에서 벌어지는 일·처음 밀어내기·고개를 돌리는 중이 아닐 때.
+        /// </summary>
+        public bool CanPause => State <= GameState.Playing
+            && !jumpScare.IsPlaying
+            && !hauntings.IsInTrunk && !hauntings.HoldsBack && !hauntings.IsHolding
+            && firstPushLeft <= 0f
+            && !turn.IsTurning;
 
         public IReadOnlyList<Cell> Cells => cells;
 
@@ -147,6 +160,8 @@ namespace MergeDrop
 
             CreateChild<PlayerController>("Player").Init(this, dropper, lighter, cam, shake);
             gameObject.AddComponent<GameHud>().Init(config, this, dropper);
+            pauseMenu = CreateChild<PauseMenu>("PauseMenu");
+            pauseMenu.Init(config, this);
 
             // 촛불이 꺼진 깜깜한 트렁크에서 시작한다.
             PutOutLamps();
