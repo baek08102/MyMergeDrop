@@ -6,7 +6,7 @@ namespace MergeDrop
     /// <summary>
     /// 포인터와 클릭을 읽어 드로퍼나 게임에 전한다. 클릭 한 번은 동작 하나로만 이어진다.
     /// 그냥 클릭하면 드롭이고, 왼쪽 Ctrl을 누른 채 클릭하면 무구를 쓴다.
-    /// 쿨다운은 드로퍼가, 재시작 대기는 GameManager가 판단한다.
+    /// 게임이 끝난 뒤에 클릭하면 타이틀로 돌아간다. 쿨다운은 드로퍼가, 결과를 보여 주는 시간은 GameManager가 판단한다.
     /// 입력은 프로젝트 Input Action의 UI/Point, UI/Click을 쓴다.
     /// </summary>
     public class PlayerController : MonoBehaviour
@@ -64,11 +64,17 @@ namespace MergeDrop
         void HandleClick()
         {
             if (game.State != GameState.Playing)
-                game.TryRestart();
+                LeaveResult();
             else if (!isChoosing)
                 dropper.TryDrop();
             else if (hovered != null)
                 game.Use(hovered);
+        }
+
+        void LeaveResult()
+        {
+            if (game.CanRestart)
+                SceneFlow.GoToTitle();
         }
 
         // 카메라가 떨려도 떨어지는 자리는 흔들리지 않게, 떨리기 전 카메라를 기준으로 잰다.

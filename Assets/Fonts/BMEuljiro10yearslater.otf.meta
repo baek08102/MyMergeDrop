@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 9244554c91318834eb896007a58c6973
+guid: 433f52ea23650384eada9c33bdf7600e
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
@@ -9,7 +9,7 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - BM EULJIRO TTF
+  - BM Euljiro 10 years later OTF
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0
