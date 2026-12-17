@@ -117,6 +117,32 @@ namespace MergeDrop
         float direction = 1f;
         float settled = SettleTime;
 
+        // 카메라를 한 점으로 당겨 확대하는 정도. 0이면 평소, 1이면 다 당겼다.
+        Vector2 focusPoint;
+        float focusZoom = 1f;
+        float focusAmount;
+        float focusTarget;
+        float focusSpeed = 1f;
+
+        /// <summary>
+        /// 앞을 보는 카메라를 point로 당겨 seconds 동안 확대한다. zoom은 보이는 높이의 비율(1보다 작을수록 크게 보인다)이다.
+        /// 확대한 화면은 원래 화면 밖으로 나가지 않는다. 다시 불러 따라가게 할 수 있다.
+        /// </summary>
+        public void Focus(Vector2 point, float zoom, float seconds)
+        {
+            focusPoint = point;
+            focusZoom = Mathf.Clamp(zoom, 0.05f, 1f);
+            focusTarget = 1f;
+            focusSpeed = 1f / Mathf.Max(0.01f, seconds);
+        }
+
+        /// <summary>seconds 동안 평소 화면으로 돌아간다.</summary>
+        public void Unfocus(float seconds)
+        {
+            focusTarget = 0f;
+            focusSpeed = 1f / Mathf.Max(0.01f, seconds);
+        }
+
         /// <summary>뒤를 보려는지. 도는 중에 바꾸면 그 자리에서 바로 되돌아간다.</summary>
         public bool WantsBack { get; set; }
 
@@ -206,6 +232,7 @@ namespace MergeDrop
                 return;
 
             settled += Time.deltaTime;
+            focusAmount = Mathf.MoveTowards(focusAmount, focusTarget, Time.deltaTime * focusSpeed);
             float target = WantsBack ? 1f : 0f;
             if (progress != target)
             {
@@ -231,10 +258,13 @@ namespace MergeDrop
                 ? direction * style.settle * Mathf.Exp(-settled * SettleFade) * Mathf.Sin(settled * SettleSpeed)
                 : 0f;
 
-            cam.orthographicSize = size * Mathf.Lerp(1f, style.backView, eased);
+            // 확대는 처음에 확 당기고 끝에서 천천히 멈춘다.
+            float focus = 1f - Mathf.Pow(1f - focusAmount, 3f);
+            float zoom = Mathf.Lerp(1f, focusZoom, focus);
+            cam.orthographicSize = size * Mathf.Lerp(1f, style.backView, eased) * zoom;
             float viewWidth = cam.orthographicSize * 2f * ScreenAspect;
             cam.transform.SetPositionAndRotation(
-                front + new Vector3(distance * eased + viewWidth * wobble * SettleSize, -style.backDrop * eased, 0f) + ShakeOffset,
+                front + FocusOffset(zoom) * focus + new Vector3(distance * eased + viewWidth * wobble * SettleSize, -style.backDrop * eased, 0f) + ShakeOffset,
                 Quaternion.Euler(0f, 0f, style.backRoll * eased + wobble * SettleTilt));
 
             ShowCover(eased);
@@ -245,6 +275,16 @@ namespace MergeDrop
         }
 
         Vector3 ShakeOffset => shake != null ? (Vector3)shake.Offset : Vector3.zero;
+
+        // 당길 점까지의 거리. 확대한 화면이 원래 화면 밖을 보이지 않게 줄인다.
+        Vector3 FocusOffset(float zoom)
+        {
+            float spare = 1f - zoom;
+            var offset = focusPoint - (Vector2)front;
+            offset.x = Mathf.Clamp(offset.x, -size * ScreenAspect * spare, size * ScreenAspect * spare);
+            offset.y = Mathf.Clamp(offset.y, -size * spare, size * spare);
+            return offset;
+        }
 
         // 가리는 것은 흐려지지 않게 넓게 찍은 화면 위에 따로 얹는다.
         void ShowCover(float eased)
