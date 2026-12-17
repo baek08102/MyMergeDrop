@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace MergeDrop
 {
-    /// <summary>다음 단계, 안내, 클리어·게임오버 문구를 IMGUI로 그리고, 그 위에 눈 깜빡임을 덮는다.</summary>
+    /// <summary>다음 단계, 시작 안내, 클리어·게임오버 문구를 IMGUI로 그린다.</summary>
     public class GameHud : MonoBehaviour
     {
         static readonly Color WarningColor = new Color(0.72f, 0.11f, 0.08f);
@@ -16,17 +16,15 @@ namespace MergeDrop
         GameConfig config;
         GameManager game;
         Dropper dropper;
-        EyeBlink blink;
         GUIStyle textStyle;
         GUIStyle hintStyle;
         GUIStyle warningStyle;
 
-        public void Init(GameConfig gameConfig, GameManager owner, Dropper drop, EyeBlink eyeBlink)
+        public void Init(GameConfig gameConfig, GameManager owner, Dropper drop)
         {
             config = gameConfig;
             game = owner;
             dropper = drop;
-            blink = eyeBlink;
         }
 
         void OnGUI()
@@ -34,25 +32,15 @@ namespace MergeDrop
             if (game == null)
                 return;
 
-            // 들켰을 때의 얼굴과 어둠은 글자까지 모두 가린다.
-            if (game.IsScareOnScreen)
-                return;
-
             float unit = Screen.height / 30f;
             EnsureStyles(unit);
 
-            if (game.State == GameState.Playing)
-            {
+            if (game.NeedsLookBackHint)
+                DrawLookBackKey(unit);
+            else if (game.IsAtTrunk)
                 DrawStatus(unit);
-                DrawListening(unit);
-            }
             else if (game.IsResultVisible)
-            {
                 DrawResult(unit);
-            }
-
-            // 글자까지 모두 덮어야 하므로 맨 마지막에 그린다.
-            blink.Draw();
         }
 
         void DrawStatus(float unit)
@@ -69,8 +57,6 @@ namespace MergeDrop
             GUI.color = config.Color(next);
             DrawSprite(nextRect, config.Sprite(next));
             GUI.color = prevColor;
-
-            GUI.Label(new Rect(unit, Screen.height - unit * 3.2f, unit * 20f, unit * 2.8f), UseHint(), textStyle);
         }
 
         // 결과는 위쪽에 크게, 안내는 타이틀의 시작 안내와 같은 자리에 띄운다.
@@ -93,27 +79,11 @@ namespace MergeDrop
                 ScreenText.Draw(new Rect(0f, unit * 24.5f, Screen.width, unit * 2.5f), "클릭해서 타이틀로", hintStyle, Color.white);
         }
 
-        // 귀신이 귀를 기울이면 화면 위쪽에 크게 알린다. 글씨는 가늘게 떨린다.
-        void DrawListening(float unit)
+        // 돌아보는 법을 몸으로 알게, 키 이름만 띄운다. 타이틀의 시작 안내와 같은 자리에서 천천히 흐려졌다 또렷해진다.
+        void DrawLookBackKey(float unit)
         {
-            if (!game.IsGhostListening)
-                return;
-
-            const string text = "소리 내지 마";
-            float tremble = unit * 0.15f;
-            var offset = new Vector2(Mathf.PerlinNoise(Time.time * 18f, 0.3f) - 0.5f, Mathf.PerlinNoise(Time.time * 18f, 7.7f) - 0.5f) * tremble;
-            var area = new Rect(offset.x, unit * 0.6f + offset.y, Screen.width, unit * 4.4f);
-            ScreenText.Draw(area, text, warningStyle, WarningColor);
-        }
-
-        string UseHint()
-        {
-            for (int level = 1; level <= config.MaxLevel; level++)
-            {
-                if (config.GhostPush(level) > 0f)
-                    return $"왼쪽 Ctrl + 클릭  무구 사용\n<size={(int)(textStyle.fontSize * 0.75f)}>{config.Name(level)}부터 쓸 수 있음</size>";
-            }
-            return "";
+            float alpha = Mathf.Lerp(0.35f, 0.9f, 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 2f));
+            ScreenText.Draw(new Rect(0f, unit * 24.5f, Screen.width, unit * 2.5f), "Space", hintStyle, new Color(1f, 1f, 1f, alpha));
         }
 
         // 여러 그림을 한 장에 모은 이미지여도 해당 스프라이트 영역만, 비율을 지켜 그린다.

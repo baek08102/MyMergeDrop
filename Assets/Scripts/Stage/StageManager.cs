@@ -2,13 +2,19 @@ using UnityEngine;
 
 namespace MergeDrop
 {
-    /// <summary>배경, 통, 경계선을 만들고, 통 치수를 알려 주고, 경계선 깜박임과 카메라를 맡는다.</summary>
+    /// <summary>앞쪽의 트렁크와 통, 오른쪽으로 떨어진 뒤쪽의 도로를 만들고, 통 치수와 도로 위의 자리를 알려 주고, 경계선 깜박임을 맡는다.</summary>
     public class StageManager : MonoBehaviour
     {
         const float WallThickness = 0.3f;
         const float WallTopY = 3.2f;
 
-        const float ViewTopY = 11.3f;
+        // 트렁크를 볼 때의 화면. 떨어뜨릴 무구가 위에서 잘리지 않는 만큼 가까이 본다.
+        const float ViewTopY = 5.3f;
+        const float ViewBottomY = -5.3f;
+
+        // 트렁크 그림의 바닥이 통 바닥에 맞는 크기와 높이. 그림을 화면에 꼭 맞춘 크기가 1이다.
+        const float TrunkScale = 1.12f;
+        const float TrunkY = -0.35f;
 
         // 부딪히는 벽의 두께. 보이는 벽은 무구보다 얇아서, 세게 밀린 무구가 가운데를 넘으면 바깥으로 밀려난다.
         const float BarrierThickness = 3f;
@@ -16,9 +22,12 @@ namespace MergeDrop
         // 벽 위로 넘어가거나 벽 윗면에 얹히지 않도록 부딪히는 벽은 화면 위까지 올린다.
         const float BarrierTopY = ViewTopY + 5f;
 
-        // 배경 그림의 길 끝 높이와, 거기서 화면 바로 앞(깊이 1)까지 도로가 내려오는 높이. 16:9 기준.
-        const float RoadEndY = 5.92f;
-        const float RoadDrop = 12.3f;
+        // 배경 그림의 길 끝 높이와, 거기서 화면 바로 앞(깊이 1)까지 도로가 내려오는 높이. 화면 높이가 1이고 가운데가 0이다. 16:9 기준.
+        const float RoadEnd = 0.176f;
+        const float RoadDrop = 0.741f;
+
+        // 초가 서는 자리. 길 화면의 높이가 1이고 가운데가 0이다. 귀신이 걸어오는 가운데를 비켜선다.
+        static readonly Vector2 CandlePlace = new Vector2(-0.2f, -0.43f);
 
         GameConfig config;
         SpriteRenderer line;
@@ -26,19 +35,35 @@ namespace MergeDrop
         /// <summary>배경의 가로등. 예: Lamps.Flicker(1, 2f)</summary>
         public StreetLamps Lamps { get; private set; }
 
+        /// <summary>트렁크 배경. 촛불에 맞춰 어두워진다.</summary>
+        public SpriteRenderer Trunk { get; private set; }
+
+        /// <summary>화면의 높이. 트렁크를 볼 때와 길을 볼 때가 같다.</summary>
+        public float ViewHeight { get; private set; }
+
+        /// <summary>트렁크 화면에서 도로 화면까지 오른쪽으로 떨어진 거리. 사이에 길가 풍경이 한 칸 있다.</summary>
+        public float RoadX { get; private set; }
+
+        /// <summary>초가 서는 자리.</summary>
+        public Vector2 CandleFoot => new Vector2(RoadX, 0f) + CandlePlace * ViewHeight;
+
+        /// <summary>통의 한가운데.</summary>
+        public Vector2 BoxCenter => new Vector2(0f, (WallTopY + FloorTopY) * 0.5f);
+
         public float InnerHalfWidth => 3f;
         public float FloorTopY => -4.5f;
         public float DropY => 3.7f;
 
         /// <summary>도로 위 depth 깊이(0~1, 1이 화면 바로 앞)인 곳의 바닥 높이.</summary>
-        public float RoadY(float depth) => RoadEndY - RoadDrop * depth;
+        public float RoadY(float depth) => (RoadEnd - RoadDrop * depth) * ViewHeight;
 
         public void Init(GameConfig gameConfig, Camera cam)
         {
             config = gameConfig;
             SetupCamera(cam);
             BuildContainer();
-            BuildBackground(cam);
+            BuildTrunk(cam);
+            BuildRoad(cam);
             ApplyConfig();
         }
 
@@ -60,13 +85,11 @@ namespace MergeDrop
 
             // 카메라가 떨리면 배경 밖이 살짝 보이므로, 밤 풍경에 묻히는 검은색으로 둔다.
             cam.backgroundColor = Color.black;
-            float top = ViewTopY;
-            float bottom = FloorTopY - WallThickness - 0.5f;
-            float halfHeight = (top - bottom) * 0.5f;
+            float halfHeight = (ViewTopY - ViewBottomY) * 0.5f;
             float halfWidthNeeded = InnerHalfWidth + WallThickness + 0.6f;
             cam.orthographic = true;
             cam.orthographicSize = Mathf.Max(halfHeight, halfWidthNeeded / cam.aspect);
-            cam.transform.position = new Vector3(0f, (top + bottom) * 0.5f, -10f);
+            cam.transform.position = new Vector3(0f, (ViewTopY + ViewBottomY) * 0.5f, -10f);
         }
 
         void BuildContainer()
@@ -110,36 +133,48 @@ namespace MergeDrop
             go.AddComponent<BoxCollider2D>().size = max - min;
         }
 
-        // 비율을 지키며 화면을 꽉 채운다. 화면비가 그림과 다르면 넘치는 쪽이 잘린다.
-        void BuildBackground(Camera cam)
+        void BuildTrunk(Camera cam)
+        {
+            ViewHeight = cam.orthographicSize * 2f;
+            float width = ViewHeight * cam.aspect;
+            RoadX = width * 2f;
+
+            Trunk = CreatePicture("Trunk", config.TrunkBackground, 0f, -20);
+            Trunk.transform.position = new Vector3(0f, TrunkY, 0f);
+            Trunk.transform.localScale *= TrunkScale;
+
+            // 트렁크 그림이 넘친 자리를 덮게 앞에 그린다.
+            CreatePicture("Roadside", config.RoadsideBackground, width, -19);
+        }
+
+        void BuildRoad(Camera cam)
         {
             Lamps = new GameObject("StreetLamps").AddComponent<StreetLamps>();
             Lamps.transform.SetParent(transform, false);
-
-            var sprite = config.Background;
-            if (sprite == null || cam == null)
+            if (config.Background == null)
                 return;
 
-            var sr = new GameObject("Background").AddComponent<SpriteRenderer>();
-            sr.transform.SetParent(transform, false);
-            sr.sprite = sprite;
-            sr.sortingOrder = -20;
-
-            float viewHeight = cam.orthographicSize * 2f;
-            Vector2 size = sprite.bounds.size;
-            float scale = Mathf.Max(viewHeight / size.y, viewHeight * cam.aspect / size.x);
-            sr.transform.localScale = new Vector3(scale, scale, 1f);
-            sr.transform.position = new Vector3(0f, cam.transform.position.y, 0f);
-
             // 불빛 그림은 배경과 크기가 같아 그대로 겹치면 자리가 맞는다.
-            Lamps.transform.SetParent(sr.transform, false);
-            Lamps.Init(config.LampGlows, config.LampGlowMaterial, sr.sortingOrder + 1);
+            var road = CreatePicture("Road", config.Background, RoadX, -18);
+            Lamps.transform.SetParent(road.transform, false);
+            Lamps.Init(config.LampGlows, config.LampGlowMaterial, road.sortingOrder + 1);
+        }
 
-            float boxDepth = (RoadEndY - FloorTopY) / RoadDrop;
-            var boxCenter = new Vector2(0f, (WallTopY + FloorTopY) * 0.5f);
-            var lampLight = new GameObject("LampLight").AddComponent<LampLight>();
-            lampLight.transform.SetParent(transform, false);
-            lampLight.Init(config, Lamps, boxDepth, FloorTopY, RoadDrop, boxCenter);
+        // 비율을 지키며 화면 한 칸을 꽉 채운다. 화면비가 그림과 다르면 넘치는 쪽이 옆 칸에 가린다.
+        SpriteRenderer CreatePicture(string pictureName, Sprite sprite, float x, int sortingOrder)
+        {
+            var sr = new GameObject(pictureName).AddComponent<SpriteRenderer>();
+            sr.transform.SetParent(transform, false);
+            sr.transform.position = new Vector3(x, 0f, 0f);
+            sr.sprite = sprite;
+            sr.sortingOrder = sortingOrder;
+            if (sprite == null)
+                return sr;
+
+            Vector2 size = sprite.bounds.size;
+            float scale = Mathf.Max(ViewHeight / size.y, RoadX * 0.5f / size.x);
+            sr.transform.localScale = new Vector3(scale, scale, 1f);
+            return sr;
         }
 
         // 그림이 없으면 나무색 단색으로 그린다. 그림은 크기에 꼭 맞게 늘린다.
