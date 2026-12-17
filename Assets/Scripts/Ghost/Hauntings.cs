@@ -451,7 +451,7 @@ namespace MergeDrop
             }
 
             HoldsBack = IsHolding = true;
-            sound.Scare(config.ImpactSound);
+            sound.Scare(config.TurnFaceSound.Clip != null ? config.TurnFaceSound : config.ImpactSound);
             yield return new WaitForSeconds(TurnFaceTime);
 
             candle.Flinch(FlinchTime);
@@ -470,8 +470,8 @@ namespace MergeDrop
         }
 
         // 등 뒤에서 숨소리가 났는데 돌아보면 아무도 없다. 차가 내려앉는 소리와 함께 차가 흔들려 돌아오면,
-        // 조용해진 트렁크의 열린 해치 윗턱에서 거꾸로 매달린 얼굴이 머리카락부터 천천히 내려와 눈까지만 보이고 멈춘다.
-        // 잠깐 조용하다가 휙 올라가 사라진다.
+        // 조용해진 트렁크의 열린 해치 윗턱에서 거꾸로 매달린 얼굴이 머리카락부터 천천히 내려와 눈까지만 보이고
+        // 목이 꺾이는 소리와 함께 멈춘다. 잠깐 조용하다가 철판을 치는 소리와 함께 휙 올라가 사라진다.
         IEnumerator TrunkFace()
         {
             yield return new WaitUntil(IsFree);
@@ -497,9 +497,12 @@ namespace MergeDrop
             Vector2 shown = new Vector2(0f, lip + faceHeight * (0.5f - HangShownPart));
             trunkFace.enabled = true;
             yield return Slide(trunkFace, hidden, shown, HangDownTime, true);
+            // 눈까지 내려와 멈추는 순간 목이 꺾인다.
+            if (config.TrunkFaceCrackSound.Clip != null)
+                sound.Scare(config.TrunkFaceCrackSound);
             yield return new WaitForSeconds(config.TrunkFaceTime);
 
-            sound.Scare(config.ImpactSound);
+            sound.Scare(config.TrunkFaceSlamSound.Clip != null ? config.TrunkFaceSlamSound : config.ImpactSound);
             yield return Slide(trunkFace, shown, hidden, HangUpTime, false);
             trunkFace.enabled = false;
             yield return new WaitForSeconds(AfterDarkTime);

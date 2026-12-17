@@ -460,7 +460,7 @@ namespace MergeDrop
         [Tooltip("가로등이 꺼질 때. 가장 가까운 가로등의 크기이고, 멀수록 작아진다")]
         [SerializeField] Sound lampOutSound = new Sound(1f);
 
-        [Tooltip("들켰을 때와 바로 뒤에서 얼굴이 나타날 때")]
+        [Tooltip("들켰을 때와 바로 뒤에서 얼굴이 나타날 때. 트렁크 얼굴과 돌아보자마자 코앞은 제 칸이 비었을 때만")]
         [SerializeField] Sound impactSound = new Sound(1f);
 
         [Tooltip("들켰을 때의 비명")]
@@ -504,6 +504,15 @@ namespace MergeDrop
 
         [Tooltip("룸미러에 귀신의 눈가가 비치는 순간")]
         [SerializeField] Sound mirrorStingSound = new Sound(1f);
+
+        [Tooltip("트렁크 안의 얼굴이 거꾸로 내려올 때 목이 꺾이는 소리. 비워 두면 소리 없이 내려온다")]
+        [SerializeField] Sound trunkFaceCrackSound = new Sound(1f);
+
+        [Tooltip("트렁크 안의 얼굴이 홱 올라갈 때 철판을 치는 소리. 비워 두면 Impact Sound")]
+        [SerializeField] Sound trunkFaceSlamSound = new Sound(1f);
+
+        [Tooltip("돌아보자마자 코앞에 얼굴이 붙는 소리. 비워 두면 Impact Sound")]
+        [SerializeField] Sound turnFaceSound = new Sound(1f);
 
         [Header("글자")]
         [Tooltip("게임의 모든 글자에 쓰는 폰트. 비워 두면 유니티 기본 폰트")]
@@ -668,6 +677,9 @@ namespace MergeDrop
         public Sound ShoulderTapSound => shoulderTapSound;
         public Sound CarSettleSound => carSettleSound;
         public Sound MirrorStingSound => mirrorStingSound;
+        public Sound TrunkFaceCrackSound => trunkFaceCrackSound;
+        public Sound TrunkFaceSlamSound => trunkFaceSlamSound;
+        public Sound TurnFaceSound => turnFaceSound;
         public Font Font => font;
         public float Friction => friction;
         public float Bounciness => bounciness;
