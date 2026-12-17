@@ -41,6 +41,9 @@ namespace MergeDrop
         /// <summary>지금 밝기(0~1). 흔들림까지 들어 있다.</summary>
         public float Brightness { get; private set; }
 
+        /// <summary>나와 있고 눌러서 켜고 있는지.</summary>
+        public bool IsBurning => IsShown && isPressed;
+
         /// <summary>켠 채로 초에 대고 있는지.</summary>
         public bool IsTouchingCandle =>
             IsShown && isPressed && Vector2.Distance(transform.position, candle.WickPoint) <= Reach * viewHeight;

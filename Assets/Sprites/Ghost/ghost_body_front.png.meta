@@ -1,0 +1,949 @@
+fileFormatVersion: 2
+guid: 07c79dd5318769648989743b7930480f
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3947961373527738381
+    second: ghost_body_front_0
+  - first:
+      213: -5120665773923300613
+    second: ghost_body_front_1
+  - first:
+      213: 1023907453556186184
+    second: ghost_body_front_2
+  - first:
+      213: 1327796103672280199
+    second: ghost_body_front_3
+  - first:
+      213: -7882648772007101485
+    second: ghost_body_front_4
+  - first:
+      213: 5884197785746771516
+    second: ghost_body_front_5
+  - first:
+      213: -2044032310423523284
+    second: ghost_body_front_6
+  - first:
+      213: 1038281733297211399
+    second: ghost_body_front_7
+  - first:
+      213: 5369780184265782519
+    second: ghost_body_front_8
+  - first:
+      213: -35708116870654289
+    second: ghost_body_front_9
+  - first:
+      213: -2727453972367631962
+    second: ghost_body_front_10
+  - first:
+      213: -4067864650311073207
+    second: ghost_body_front_11
+  - first:
+      213: -9185585130474051111
+    second: ghost_body_front_12
+  - first:
+      213: -2009019404757351483
+    second: ghost_body_front_13
+  - first:
+      213: -7935410629738359277
+    second: ghost_body_front_14
+  - first:
+      213: 2524181726667095375
+    second: ghost_body_front_15
+  - first:
+      213: -5784214738707750192
+    second: ghost_body_front_16
+  - first:
+      213: 7478619116067459848
+    second: ghost_body_front_17
+  - first:
+      213: -7045613673483362179
+    second: ghost_body_front_18
+  - first:
+      213: 8649783863915326570
+    second: ghost_body_front_19
+  - first:
+      213: 8618652863942665533
+    second: ghost_body_front_20
+  - first:
+      213: -6767246648022845086
+    second: ghost_body_front_21
+  - first:
+      213: 9117119847710035451
+    second: ghost_body_front_22
+  - first:
+      213: -8704609833738396032
+    second: ghost_body_front_23
+  - first:
+      213: -7672779161406796562
+    second: ghost_body_front_24
+  - first:
+      213: -4160810564783436911
+    second: ghost_body_front_25
+  - first:
+      213: 3438817892587989710
+    second: ghost_body_front_26
+  - first:
+      213: -2227195720963547985
+    second: ghost_body_front_27
+  - first:
+      213: 2079728930530040784
+    second: ghost_body_front_28
+  - first:
+      213: -1578540807094152129
+    second: ghost_body_front_29
+  - first:
+      213: -2391447318224369958
+    second: ghost_body_front_30
+  - first:
+      213: -198049739966136834
+    second: ghost_body_front_31
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 9
+  spritePivot: {x: 0.5, y: 0.015625}
+  spritePixelsToUnits: 1536
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: ghost_body_front_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 15
+        width: 1019
+        height: 1502
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d088518b3f9f9c630800000000000000
+      internalID: 3947961373527738381
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_body_front_1
+      rect:
+        serializedVersion: 2
+        x: 222
+        y: 1359
+        width: 35
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bfa0dcbeb9dbfe8b0800000000000000
+      internalID: -5120665773923300613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_body_front_2
+      rect:
+        serializedVersion: 2
+        x: 736
+        y: 1381
+        width: 17
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 84c57147766a53e00800000000000000
+      internalID: 1023907453556186184
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_body_front_3
+      rect:
+        serializedVersion: 2
+        x: 744
+        y: 1357
+        width: 25
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 784b88575874d6210800000000000000
+      internalID: 1327796103672280199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_body_front_4
+      rect:
+        serializedVersion: 2
+        x: 766
+        y: 1365
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3dbf857b4b43b9290800000000000000
+      internalID: -7882648772007101485
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_body_front_5
+      rect:
+        serializedVersion: 2
+        x: 694
+        y: 1314
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c3e8397d5bed8a150800000000000000
+      internalID: 5884197785746771516
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_body_front_6
+      rect:
+        serializedVersion: 2
+        x: 766
+        y: 1313
+        width: 41
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c20f8c3817322a3e0800000000000000
+      internalID: -2044032310423523284
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_body_front_7
+      rect:
+        serializedVersion: 2
+        x: 798
+        y: 1271
+        width: 25
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 70805f14cb7b86e00800000000000000
+      internalID: 1038281733297211399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_body_front_8
+      rect:
+        serializedVersion: 2
+        x: 206
+        y: 1247
+        width: 40
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f4f71590aa458a40800000000000000
+      internalID: 5369780184265782519
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_body_front_9
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 1239
+        width: 15
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa6935a28a3218ff0800000000000000
+      internalID: -35708116870654289
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_body_front_10
+      rect:
+        serializedVersion: 2
+        x: 894
+        y: 1234
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a99cc31013262ad0800000000000000
+      internalID: -2727453972367631962
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_body_front_11
+      rect:
+        serializedVersion: 2
+        x: 62
+        y: 1225
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 94207db27aa0c87c0800000000000000
+      internalID: -4067864650311073207
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_body_front_12
+      rect:
+        serializedVersion: 2
+        x: 169
+        y: 1098
+        width: 14
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d9ebfbbdfe368080800000000000000
+      internalID: -9185585130474051111
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_body_front_13
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 973
+        width: 25
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c34290ee778e14e0800000000000000
+      internalID: -2009019404757351483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_body_front_14
+      rect:
+        serializedVersion: 2
+        x: 190
+        y: 945
+        width: 20
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 316169b6312cfd190800000000000000
+      internalID: -7935410629738359277
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_body_front_15
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 933
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f4d368e18e1b70320800000000000000
+      internalID: 2524181726667095375
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_body_front_16
+      rect:
+        serializedVersion: 2
+        x: 806
+        y: 903
+        width: 25
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0d2eeba57575abfa0800000000000000
+      internalID: -5784214738707750192
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_body_front_17
+      rect:
+        serializedVersion: 2
+        x: 186
+        y: 883
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 80395af667469c760800000000000000
+      internalID: 7478619116067459848
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_body_front_18
+      rect:
+        serializedVersion: 2
+        x: 814
+        y: 832
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d70a36771b3f83e90800000000000000
+      internalID: -7045613673483362179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_body_front_19
+      rect:
+        serializedVersion: 2
+        x: 958
+        y: 839
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a6c249088943a0870800000000000000
+      internalID: 8649783863915326570
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_body_front_20
+      rect:
+        serializedVersion: 2
+        x: 800
+        y: 798
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d35a4bdbd1b9b9770800000000000000
+      internalID: 8618652863942665533
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_body_front_21
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 775
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 269352d2709e512a0800000000000000
+      internalID: -6767246648022845086
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_body_front_22
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 703
+        width: 5
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bfd8b696234868e70800000000000000
+      internalID: 9117119847710035451
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_body_front_23
+      rect:
+        serializedVersion: 2
+        x: 232
+        y: 517
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 08e96a7a973033780800000000000000
+      internalID: -8704609833738396032
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_body_front_24
+      rect:
+        serializedVersion: 2
+        x: 190
+        y: 495
+        width: 11
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eec045c3100d48590800000000000000
+      internalID: -7672779161406796562
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_body_front_25
+      rect:
+        serializedVersion: 2
+        x: 226
+        y: 505
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19b046416d4d146c0800000000000000
+      internalID: -4160810564783436911
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_body_front_26
+      rect:
+        serializedVersion: 2
+        x: 230
+        y: 500
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ecae6f657a229bf20800000000000000
+      internalID: 3438817892587989710
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_body_front_27
+      rect:
+        serializedVersion: 2
+        x: 230
+        y: 471
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fac92beba496711e0800000000000000
+      internalID: -2227195720963547985
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_body_front_28
+      rect:
+        serializedVersion: 2
+        x: 778
+        y: 379
+        width: 37
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0db9855817eacdc10800000000000000
+      internalID: 2079728930530040784
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_body_front_29
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 227
+        width: 15
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f34d1b9df75e71ae0800000000000000
+      internalID: -1578540807094152129
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_body_front_30
+      rect:
+        serializedVersion: 2
+        x: 214
+        y: 229
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad60d22a55fdfced0800000000000000
+      internalID: -2391447318224369958
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_body_front_31
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 145
+        width: 7
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: efdb5719fc2604df0800000000000000
+      internalID: -198049739966136834
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      ghost_body_front_0: 3947961373527738381
+      ghost_body_front_1: -5120665773923300613
+      ghost_body_front_10: -2727453972367631962
+      ghost_body_front_11: -4067864650311073207
+      ghost_body_front_12: -9185585130474051111
+      ghost_body_front_13: -2009019404757351483
+      ghost_body_front_14: -7935410629738359277
+      ghost_body_front_15: 2524181726667095375
+      ghost_body_front_16: -5784214738707750192
+      ghost_body_front_17: 7478619116067459848
+      ghost_body_front_18: -7045613673483362179
+      ghost_body_front_19: 8649783863915326570
+      ghost_body_front_2: 1023907453556186184
+      ghost_body_front_20: 8618652863942665533
+      ghost_body_front_21: -6767246648022845086
+      ghost_body_front_22: 9117119847710035451
+      ghost_body_front_23: -8704609833738396032
+      ghost_body_front_24: -7672779161406796562
+      ghost_body_front_25: -4160810564783436911
+      ghost_body_front_26: 3438817892587989710
+      ghost_body_front_27: -2227195720963547985
+      ghost_body_front_28: 2079728930530040784
+      ghost_body_front_29: -1578540807094152129
+      ghost_body_front_3: 1327796103672280199
+      ghost_body_front_30: -2391447318224369958
+      ghost_body_front_31: -198049739966136834
+      ghost_body_front_4: -7882648772007101485
+      ghost_body_front_5: 5884197785746771516
+      ghost_body_front_6: -2044032310423523284
+      ghost_body_front_7: 1038281733297211399
+      ghost_body_front_8: 5369780184265782519
+      ghost_body_front_9: -35708116870654289
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

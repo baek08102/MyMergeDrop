@@ -163,6 +163,27 @@ namespace MergeDrop
         [Tooltip("걷는 그림. 앞 절반이 한 걸음, 뒤 절반이 반대 발 한 걸음. 높이 1 크기에 기준점은 발끝")]
         [SerializeField] Sprite[] ghostWalkFrames = Array.Empty<Sprite>();
 
+        [Tooltip("멀리 서 있는 뒷모습 전신. 높이 1 크기에 기준점은 발끝")]
+        [SerializeField] Sprite ghostBodyBack;
+
+        [Tooltip("중간 거리에서 이쪽을 보는 정면 전신. 높이 1 크기에 기준점은 발끝")]
+        [SerializeField] Sprite ghostBodyFront;
+
+        [Tooltip("얼굴 A. 깊게 처진 다문 입. 코앞, 촛불, 트렁크, 게임오버 시작에 쓴다")]
+        [SerializeField] Sprite ghostFaceFrown;
+
+        [Tooltip("얼굴 B. 비뚤어진 웃는 얼굴. 돌아보자마자 코앞과 룸미러에 쓴다")]
+        [SerializeField] Sprite ghostFaceGrin;
+
+        [Tooltip("얼굴 C. 입과 턱이 길게 늘어진 얼굴. 게임오버에 달려들 때 쓴다")]
+        [SerializeField] Sprite ghostFaceJaw;
+
+        [Tooltip("남은 거리가 이보다 가까우면 뒷모습 대신 정면 전신으로 서 있다")]
+        [SerializeField, Range(0f, 1f)] float ghostFrontDistance = 0.55f;
+
+        [Tooltip("남은 거리가 이보다 가까우면 전신 대신 코앞의 얼굴이 보인다")]
+        [SerializeField, Range(0f, 1f)] float ghostFaceDistance = 0.2f;
+
         [Tooltip("촛불이 꺼졌을 때 귀신이 가장 먼 곳에서 도착할 때까지 걸리는 시간(초). 도착하면 게임오버")]
         [SerializeField, Min(1f)] float ghostArriveTime = 25f;
 
@@ -179,11 +200,26 @@ namespace MergeDrop
         [Tooltip("숨소리나 어깨를 치는 소리가 나는 가장 긴 간격(초)")]
         [SerializeField, Min(1f)] float signalMaxWait = 45f;
 
-        [Tooltip("트렁크 안의 얼굴이 시작될 때까지의 가장 짧은 시간(초). 한 판에 한 번 나온다")]
-        [SerializeField, Min(0f)] float trunkFaceMinWait = 90f;
+        [Tooltip("이 시간(초)까지는 먼 형체만 보이고 귀신 장면이 나오지 않는다. 그 뒤 룸미러가 나온다")]
+        [SerializeField, Min(0f)] float quietTime = 60f;
 
-        [Tooltip("트렁크 안의 얼굴이 시작될 때까지의 가장 긴 시간(초)")]
-        [SerializeField, Min(0f)] float trunkFaceMaxWait = 180f;
+        [Tooltip("이 시간(초)부터 촛불, 트렁크, 돌아보자마자 코앞 가운데 한 판에 고른 장면이 나온다")]
+        [SerializeField, Min(0f)] float scareStartTime = 90f;
+
+        [Tooltip("촛불, 트렁크, 돌아보자마자 코앞 가운데 한 판에 나오는 수")]
+        [SerializeField, Range(0, 3)] int scareCount = 2;
+
+        [Tooltip("귀신 장면 사이의 가장 짧은 간격(초)")]
+        [SerializeField, Min(0f)] float scareGap = 60f;
+
+        [Tooltip("장면이 나올 차례가 된 뒤 더 기다리는 가장 긴 시간(초). 0부터 이 사이에서 무작위로 고른다")]
+        [SerializeField, Min(0f)] float scareRandomDelay = 20f;
+
+        [Tooltip("룸미러에 눈가가 비친 채 있는 가장 짧은 시간(초)")]
+        [SerializeField, Min(0.1f)] float mirrorMinTime = 2f;
+
+        [Tooltip("룸미러에 눈가가 비친 채 있는 가장 긴 시간(초)")]
+        [SerializeField, Min(0.1f)] float mirrorMaxTime = 3f;
 
         [Tooltip("텅 빈 길을 보고 나서 차가 내려앉는 소리가 날 때까지의 시간(초)")]
         [SerializeField, Min(0f)] float emptyRoadTime = 0.8f;
@@ -363,6 +399,10 @@ namespace MergeDrop
         [Tooltip("계속 깔리는 빗소리와 바람. 앞뒤가 이어져야 한다")]
         [SerializeField] Sound rainSound = new Sound(1f);
 
+        [SerializeField] Sound darkDroneSound = new Sound(0.28f);
+
+        [SerializeField] Sound ghostWhisperSound = new Sound(0.65f);
+
         [Tooltip("조각을 떨어뜨릴 때")]
         [SerializeField] Sound dropSound = new Sound(1f);
 
@@ -402,8 +442,38 @@ namespace MergeDrop
         [Tooltip("여의주를 만들었을 때")]
         [SerializeField] Sound clearSound = new Sound(1f);
 
-        [Tooltip("게임오버 장면")]
+        [Tooltip("게임오버 장면. 입을 벌린 얼굴이 달려드는 순간에 난다")]
         [SerializeField] Sound gameOverSound = new Sound(1f);
+
+        [Tooltip("트렁크를 보는 동안 깔리는 빗소리. 돌아보면 길의 빗소리로 바뀐다. 앞뒤가 이어져야 한다")]
+        [SerializeField] Sound trunkRainSound = new Sound(1f);
+
+        [Tooltip("돌아보기 시작할 때와 트렁크로 돌아오기 시작할 때")]
+        [SerializeField] Sound headTurnSound = new Sound(0.7f);
+
+        [Tooltip("라이터가 켜지는 순간")]
+        [SerializeField] Sound lighterIgniteSound = new Sound(1f);
+
+        [Tooltip("라이터를 켜고 있는 동안 되풀이된다. 앞뒤가 이어져야 한다")]
+        [SerializeField] Sound lighterLoopSound = new Sound(0.6f);
+
+        [Tooltip("꺼져 있던 심지에 불이 붙는 순간")]
+        [SerializeField] Sound candleLightSound = new Sound(1f);
+
+        [Tooltip("촛불이 완전히 꺼지는 순간")]
+        [SerializeField] Sound candleOutSound = new Sound(1f);
+
+        [Tooltip("촛불이 약할 때 가끔 심지가 튀는 소리")]
+        [SerializeField] Sound candleSputterSound = new Sound(0.7f);
+
+        [Tooltip("등 뒤에서 어깨를 툭툭 치는 소리")]
+        [SerializeField] Sound shoulderTapSound = new Sound(1f);
+
+        [Tooltip("트렁크 안의 얼굴 직전, 차가 무게에 눌려 내려앉는 소리")]
+        [SerializeField] Sound carSettleSound = new Sound(1f);
+
+        [Tooltip("룸미러에 귀신의 눈가가 비치는 순간")]
+        [SerializeField] Sound mirrorStingSound = new Sound(1f);
 
         [Header("글자")]
         [Tooltip("게임의 모든 글자에 쓰는 폰트. 비워 두면 유니티 기본 폰트")]
@@ -456,13 +526,25 @@ namespace MergeDrop
         public Sprite IncenseThread => incenseThread;
         public Sprite IncenseGlow => incenseGlow;
         public Sprite[] GhostWalkFrames => ghostWalkFrames;
+        public Sprite GhostBodyBack => ghostBodyBack;
+        public Sprite GhostBodyFront => ghostBodyFront;
+        public Sprite GhostFaceFrown => ghostFaceFrown;
+        public Sprite GhostFaceGrin => ghostFaceGrin;
+        public Sprite GhostFaceJaw => ghostFaceJaw;
+        public float GhostFrontDistance => ghostFrontDistance;
+        public float GhostFaceDistance => ghostFaceDistance;
         public float GhostArriveTime => ghostArriveTime;
         public float GhostWeakLight => ghostWeakLight;
         public float GhostRetreatTime => ghostRetreatTime;
         public float SignalMinWait => signalMinWait;
         public float SignalMaxWait => signalMaxWait;
-        public float TrunkFaceMinWait => trunkFaceMinWait;
-        public float TrunkFaceMaxWait => trunkFaceMaxWait;
+        public float QuietTime => quietTime;
+        public float ScareStartTime => scareStartTime;
+        public int ScareCount => scareCount;
+        public float ScareGap => scareGap;
+        public float ScareRandomDelay => scareRandomDelay;
+        public float MirrorMinTime => mirrorMinTime;
+        public float MirrorMaxTime => mirrorMaxTime;
         public float EmptyRoadTime => emptyRoadTime;
         public float TrunkDarkTime => trunkDarkTime;
         public float TrunkFaceTime => trunkFaceTime;
@@ -520,6 +602,8 @@ namespace MergeDrop
         public Sprite BehindLeftHand => behindLeftHand;
         public Sprite BehindRightHand => behindRightHand;
         public Sound RainSound => rainSound;
+        public Sound DarkDroneSound => darkDroneSound;
+        public Sound GhostWhisperSound => ghostWhisperSound;
         public Sound DropSound => dropSound;
         public Sound MergeSound => mergeSound;
         public Sound BurnSound => burnSound;
@@ -534,6 +618,16 @@ namespace MergeDrop
         public Sound ScratchSound => scratchSound;
         public Sound ClearSound => clearSound;
         public Sound GameOverSound => gameOverSound;
+        public Sound TrunkRainSound => trunkRainSound;
+        public Sound HeadTurnSound => headTurnSound;
+        public Sound LighterIgniteSound => lighterIgniteSound;
+        public Sound LighterLoopSound => lighterLoopSound;
+        public Sound CandleLightSound => candleLightSound;
+        public Sound CandleOutSound => candleOutSound;
+        public Sound CandleSputterSound => candleSputterSound;
+        public Sound ShoulderTapSound => shoulderTapSound;
+        public Sound CarSettleSound => carSettleSound;
+        public Sound MirrorStingSound => mirrorStingSound;
         public Font Font => font;
         public float Friction => friction;
         public float Bounciness => bounciness;

@@ -64,8 +64,17 @@ namespace MergeDrop.Editor
                 {
                     if (GUILayout.Button("촛불 끄기"))
                         candle.PutOut();
+                    if (GUILayout.Button("룸미러"))
+                        hauntings.StartMirror();
+                }
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    if (GUILayout.Button("촛불 얼굴 (누르고 초에 불 붙이기)"))
+                        hauntings.StartCandleFace();
                     if (GUILayout.Button("트렁크 얼굴 (누르고 뒤돌아보기)"))
                         hauntings.StartTrunkFace();
+                    if (GUILayout.Button("코앞 얼굴 (누르고 뒤돌아보기)"))
+                        hauntings.StartTurnFace();
                 }
             }
 

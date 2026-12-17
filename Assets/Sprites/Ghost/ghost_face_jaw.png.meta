@@ -1,0 +1,1547 @@
+fileFormatVersion: 2
+guid: 1ced50177d320d040a160f36c502b87f
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -6242066632469520745
+    second: ghost_face_jaw_0
+  - first:
+      213: -4906533793231060414
+    second: ghost_face_jaw_1
+  - first:
+      213: -3439012419905538736
+    second: ghost_face_jaw_2
+  - first:
+      213: 7145096634210730306
+    second: ghost_face_jaw_3
+  - first:
+      213: 8933270589518947210
+    second: ghost_face_jaw_4
+  - first:
+      213: -3799123131822618045
+    second: ghost_face_jaw_5
+  - first:
+      213: -8556611838140040986
+    second: ghost_face_jaw_6
+  - first:
+      213: 5067193867764907609
+    second: ghost_face_jaw_7
+  - first:
+      213: -2279389013040431641
+    second: ghost_face_jaw_8
+  - first:
+      213: 6966219710554604412
+    second: ghost_face_jaw_9
+  - first:
+      213: -8298908309754593115
+    second: ghost_face_jaw_10
+  - first:
+      213: 7009847196852206072
+    second: ghost_face_jaw_11
+  - first:
+      213: 99413477975172912
+    second: ghost_face_jaw_12
+  - first:
+      213: -6400801333035360625
+    second: ghost_face_jaw_13
+  - first:
+      213: -4743182854194108756
+    second: ghost_face_jaw_14
+  - first:
+      213: 1688725370588587325
+    second: ghost_face_jaw_15
+  - first:
+      213: -6402724537741347881
+    second: ghost_face_jaw_16
+  - first:
+      213: -2059732726816013980
+    second: ghost_face_jaw_17
+  - first:
+      213: -3084123856966010262
+    second: ghost_face_jaw_18
+  - first:
+      213: -5033495458106745191
+    second: ghost_face_jaw_19
+  - first:
+      213: -1926699809003941214
+    second: ghost_face_jaw_20
+  - first:
+      213: 4958605513563823594
+    second: ghost_face_jaw_21
+  - first:
+      213: -7342093432804155961
+    second: ghost_face_jaw_22
+  - first:
+      213: 2568610383998646954
+    second: ghost_face_jaw_23
+  - first:
+      213: -4122352624145418613
+    second: ghost_face_jaw_24
+  - first:
+      213: -5914279563842810543
+    second: ghost_face_jaw_25
+  - first:
+      213: -4631785900724645419
+    second: ghost_face_jaw_26
+  - first:
+      213: -8840684012185353216
+    second: ghost_face_jaw_27
+  - first:
+      213: -6705066967352451989
+    second: ghost_face_jaw_28
+  - first:
+      213: -3771211058566824802
+    second: ghost_face_jaw_29
+  - first:
+      213: 1992652001729073360
+    second: ghost_face_jaw_30
+  - first:
+      213: -8814111538436926475
+    second: ghost_face_jaw_31
+  - first:
+      213: 586755266213868236
+    second: ghost_face_jaw_32
+  - first:
+      213: -6185520123274449559
+    second: ghost_face_jaw_33
+  - first:
+      213: -2069869157198950147
+    second: ghost_face_jaw_34
+  - first:
+      213: -5256323118554449707
+    second: ghost_face_jaw_35
+  - first:
+      213: 1178754818338832613
+    second: ghost_face_jaw_36
+  - first:
+      213: 6062183250650603280
+    second: ghost_face_jaw_37
+  - first:
+      213: 3039409931713174660
+    second: ghost_face_jaw_38
+  - first:
+      213: 1051153752576566340
+    second: ghost_face_jaw_39
+  - first:
+      213: -5979440331155555661
+    second: ghost_face_jaw_40
+  - first:
+      213: 2381841063414730321
+    second: ghost_face_jaw_41
+  - first:
+      213: 3174618633313762687
+    second: ghost_face_jaw_42
+  - first:
+      213: 8422977230764981408
+    second: ghost_face_jaw_43
+  - first:
+      213: -5035598884411904949
+    second: ghost_face_jaw_44
+  - first:
+      213: 934918309726737394
+    second: ghost_face_jaw_45
+  - first:
+      213: -3676285470695200742
+    second: ghost_face_jaw_46
+  - first:
+      213: -5037903160299251686
+    second: ghost_face_jaw_47
+  - first:
+      213: -5508335525072747625
+    second: ghost_face_jaw_48
+  - first:
+      213: 3499505314859910539
+    second: ghost_face_jaw_49
+  - first:
+      213: -4641627611259666992
+    second: ghost_face_jaw_50
+  - first:
+      213: -5846006672521830546
+    second: ghost_face_jaw_51
+  - first:
+      213: -6233117846319886757
+    second: ghost_face_jaw_52
+  - first:
+      213: 7054556115938491479
+    second: ghost_face_jaw_53
+  - first:
+      213: 4053135527977167173
+    second: ghost_face_jaw_54
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: ghost_face_jaw_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 13
+        width: 1067
+        height: 1413
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 79ed55b3879bf59a0800000000000000
+      internalID: -6242066632469520745
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_1
+      rect:
+        serializedVersion: 2
+        x: 412
+        y: 1394
+        width: 19
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2424300d28d78ebb0800000000000000
+      internalID: -4906533793231060414
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_2
+      rect:
+        serializedVersion: 2
+        x: 460
+        y: 1391
+        width: 37
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 055bf5dbc6c2640d0800000000000000
+      internalID: -3439012419905538736
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_3
+      rect:
+        serializedVersion: 2
+        x: 500
+        y: 1415
+        width: 62
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 24148ff488b782360800000000000000
+      internalID: 7145096634210730306
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_4
+      rect:
+        serializedVersion: 2
+        x: 478
+        y: 1383
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a83a8ba454a59fb70800000000000000
+      internalID: 8933270589518947210
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_5
+      rect:
+        serializedVersion: 2
+        x: 652
+        y: 1366
+        width: 22
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 34a4eb5e3adc64bc0800000000000000
+      internalID: -3799123131822618045
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_6
+      rect:
+        serializedVersion: 2
+        x: 671
+        y: 1368
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6e8b2ca3edec04980800000000000000
+      internalID: -8556611838140040986
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_7
+      rect:
+        serializedVersion: 2
+        x: 136
+        y: 1244
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 95e3a20c9f9425640800000000000000
+      internalID: 5067193867764907609
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_8
+      rect:
+        serializedVersion: 2
+        x: 152
+        y: 1147
+        width: 17
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7edfbc4f4cbfd50e0800000000000000
+      internalID: -2279389013040431641
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_9
+      rect:
+        serializedVersion: 2
+        x: 146
+        y: 1066
+        width: 13
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c738eea0bebfca060800000000000000
+      internalID: 6966219710554604412
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_10
+      rect:
+        serializedVersion: 2
+        x: 147
+        y: 1083
+        width: 14
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a04a8d9cda54dc80800000000000000
+      internalID: -8298908309754593115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_11
+      rect:
+        serializedVersion: 2
+        x: 129
+        y: 1027
+        width: 19
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f9b422c2eaf74160800000000000000
+      internalID: 7009847196852206072
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_12
+      rect:
+        serializedVersion: 2
+        x: 895
+        y: 981
+        width: 40
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 037a8901800316100800000000000000
+      internalID: 99413477975172912
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_13
+      rect:
+        serializedVersion: 2
+        x: 129
+        y: 962
+        width: 30
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f8e949ab919cb27a0800000000000000
+      internalID: -6400801333035360625
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_14
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 874
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca669071354dc2eb0800000000000000
+      internalID: -4743182854194108756
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_15
+      rect:
+        serializedVersion: 2
+        x: 119
+        y: 854
+        width: 8
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d356f1df6ce8f6710800000000000000
+      internalID: 1688725370588587325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_16
+      rect:
+        serializedVersion: 2
+        x: 124
+        y: 856
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d3ff3db4f3f427a0800000000000000
+      internalID: -6402724537741347881
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_17
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 850
+        width: 15
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 46182e57ffb5a63e0800000000000000
+      internalID: -2059732726816013980
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_18
+      rect:
+        serializedVersion: 2
+        x: 136
+        y: 843
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a6abb3641bdf235d0800000000000000
+      internalID: -3084123856966010262
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_19
+      rect:
+        serializedVersion: 2
+        x: 915
+        y: 815
+        width: 12
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 99e5109ac8e652ab0800000000000000
+      internalID: -5033495458106745191
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_20
+      rect:
+        serializedVersion: 2
+        x: 117
+        y: 801
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a2d1875bbcf245e0800000000000000
+      internalID: -1926699809003941214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_21
+      rect:
+        serializedVersion: 2
+        x: 107
+        y: 785
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aedd349517180d440800000000000000
+      internalID: 4958605513563823594
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_22
+      rect:
+        serializedVersion: 2
+        x: 1043
+        y: 779
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7cddaf54ce4ab1a90800000000000000
+      internalID: -7342093432804155961
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_23
+      rect:
+        serializedVersion: 2
+        x: 130
+        y: 747
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aaa7e90098985a320800000000000000
+      internalID: 2568610383998646954
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_24
+      rect:
+        serializedVersion: 2
+        x: 111
+        y: 731
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b86b9e621267ac6c0800000000000000
+      internalID: -4122352624145418613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_25
+      rect:
+        serializedVersion: 2
+        x: 97
+        y: 691
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 15d0cc662124ceda0800000000000000
+      internalID: -5914279563842810543
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_26
+      rect:
+        serializedVersion: 2
+        x: 103
+        y: 659
+        width: 26
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d115a7734798bfb0800000000000000
+      internalID: -4631785900724645419
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_27
+      rect:
+        serializedVersion: 2
+        x: 934
+        y: 663
+        width: 25
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 004873a1bb49f4580800000000000000
+      internalID: -8840684012185353216
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_28
+      rect:
+        serializedVersion: 2
+        x: 89
+        y: 634
+        width: 28
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6c50cf3e11d2f2a0800000000000000
+      internalID: -6705066967352451989
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_29
+      rect:
+        serializedVersion: 2
+        x: 954
+        y: 642
+        width: 18
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e9c7911e587f9abc0800000000000000
+      internalID: -3771211058566824802
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_30
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 584
+        width: 12
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0d05804207257ab10800000000000000
+      internalID: 1992652001729073360
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_31
+      rect:
+        serializedVersion: 2
+        x: 93
+        y: 554
+        width: 40
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f39bc4414cfda580800000000000000
+      internalID: -8814111538436926475
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_32
+      rect:
+        serializedVersion: 2
+        x: 962
+        y: 580
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc274cc4ec2942800800000000000000
+      internalID: 586755266213868236
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_33
+      rect:
+        serializedVersion: 2
+        x: 107
+        y: 516
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 96d223d583e982aa0800000000000000
+      internalID: -6185520123274449559
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_34
+      rect:
+        serializedVersion: 2
+        x: 111
+        y: 510
+        width: 10
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df09e99d7f85643e0800000000000000
+      internalID: -2069869157198950147
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_35
+      rect:
+        serializedVersion: 2
+        x: 119
+        y: 514
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d873ed09f9cd07b0800000000000000
+      internalID: -5256323118554449707
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_36
+      rect:
+        serializedVersion: 2
+        x: 946
+        y: 514
+        width: 28
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e0cd501347cb5010800000000000000
+      internalID: 1178754818338832613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_37
+      rect:
+        serializedVersion: 2
+        x: 79
+        y: 456
+        width: 38
+        height: 54
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 01f1a523c83312450800000000000000
+      internalID: 6062183250650603280
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_38
+      rect:
+        serializedVersion: 2
+        x: 91
+        y: 453
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 48cde8aba372e2a20800000000000000
+      internalID: 3039409931713174660
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_39
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 413
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 44425aac4c2769e00800000000000000
+      internalID: 1051153752576566340
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_40
+      rect:
+        serializedVersion: 2
+        x: 116
+        y: 423
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3ba34d103b2c40da0800000000000000
+      internalID: -5979440331155555661
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_41
+      rect:
+        serializedVersion: 2
+        x: 71
+        y: 386
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 15e0640e3dffd0120800000000000000
+      internalID: 2381841063414730321
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_42
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 389
+        width: 19
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f7db000c3d28e0c20800000000000000
+      internalID: 3174618633313762687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_43
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 367
+        width: 13
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ac33fe1a2d64e470800000000000000
+      internalID: 8422977230764981408
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_44
+      rect:
+        serializedVersion: 2
+        x: 63
+        y: 321
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4c664f8e75fd1ab0800000000000000
+      internalID: -5035598884411904949
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_45
+      rect:
+        serializedVersion: 2
+        x: 95
+        y: 323
+        width: 30
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f35541df3f79fc00800000000000000
+      internalID: 934918309726737394
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_46
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 296
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a18684a97d53bfcc0800000000000000
+      internalID: -3676285470695200742
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_47
+      rect:
+        serializedVersion: 2
+        x: 932
+        y: 297
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a189b8584c5c51ab0800000000000000
+      internalID: -5037903160299251686
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_48
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 247
+        width: 23
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 793cf5c36067e83b0800000000000000
+      internalID: -5508335525072747625
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_49
+      rect:
+        serializedVersion: 2
+        x: 86
+        y: 246
+        width: 6
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b8501ddea8db09030800000000000000
+      internalID: 3499505314859910539
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_50
+      rect:
+        serializedVersion: 2
+        x: 111
+        y: 222
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ddf83ba740a59fb0800000000000000
+      internalID: -4641627611259666992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_51
+      rect:
+        serializedVersion: 2
+        x: 115
+        y: 228
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6fd5c1a7efcedea0800000000000000
+      internalID: -5846006672521830546
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_52
+      rect:
+        serializedVersion: 2
+        x: 67
+        y: 164
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b5e84fed7548f79a0800000000000000
+      internalID: -6233117846319886757
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_53
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 162
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 75cb29a2961d6e160800000000000000
+      internalID: 7054556115938491479
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_jaw_54
+      rect:
+        serializedVersion: 2
+        x: 91
+        y: 83
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 549289bc941af3830800000000000000
+      internalID: 4053135527977167173
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      ghost_face_jaw_0: -6242066632469520745
+      ghost_face_jaw_1: -4906533793231060414
+      ghost_face_jaw_10: -8298908309754593115
+      ghost_face_jaw_11: 7009847196852206072
+      ghost_face_jaw_12: 99413477975172912
+      ghost_face_jaw_13: -6400801333035360625
+      ghost_face_jaw_14: -4743182854194108756
+      ghost_face_jaw_15: 1688725370588587325
+      ghost_face_jaw_16: -6402724537741347881
+      ghost_face_jaw_17: -2059732726816013980
+      ghost_face_jaw_18: -3084123856966010262
+      ghost_face_jaw_19: -5033495458106745191
+      ghost_face_jaw_2: -3439012419905538736
+      ghost_face_jaw_20: -1926699809003941214
+      ghost_face_jaw_21: 4958605513563823594
+      ghost_face_jaw_22: -7342093432804155961
+      ghost_face_jaw_23: 2568610383998646954
+      ghost_face_jaw_24: -4122352624145418613
+      ghost_face_jaw_25: -5914279563842810543
+      ghost_face_jaw_26: -4631785900724645419
+      ghost_face_jaw_27: -8840684012185353216
+      ghost_face_jaw_28: -6705066967352451989
+      ghost_face_jaw_29: -3771211058566824802
+      ghost_face_jaw_3: 7145096634210730306
+      ghost_face_jaw_30: 1992652001729073360
+      ghost_face_jaw_31: -8814111538436926475
+      ghost_face_jaw_32: 586755266213868236
+      ghost_face_jaw_33: -6185520123274449559
+      ghost_face_jaw_34: -2069869157198950147
+      ghost_face_jaw_35: -5256323118554449707
+      ghost_face_jaw_36: 1178754818338832613
+      ghost_face_jaw_37: 6062183250650603280
+      ghost_face_jaw_38: 3039409931713174660
+      ghost_face_jaw_39: 1051153752576566340
+      ghost_face_jaw_4: 8933270589518947210
+      ghost_face_jaw_40: -5979440331155555661
+      ghost_face_jaw_41: 2381841063414730321
+      ghost_face_jaw_42: 3174618633313762687
+      ghost_face_jaw_43: 8422977230764981408
+      ghost_face_jaw_44: -5035598884411904949
+      ghost_face_jaw_45: 934918309726737394
+      ghost_face_jaw_46: -3676285470695200742
+      ghost_face_jaw_47: -5037903160299251686
+      ghost_face_jaw_48: -5508335525072747625
+      ghost_face_jaw_49: 3499505314859910539
+      ghost_face_jaw_5: -3799123131822618045
+      ghost_face_jaw_50: -4641627611259666992
+      ghost_face_jaw_51: -5846006672521830546
+      ghost_face_jaw_52: -6233117846319886757
+      ghost_face_jaw_53: 7054556115938491479
+      ghost_face_jaw_54: 4053135527977167173
+      ghost_face_jaw_6: -8556611838140040986
+      ghost_face_jaw_7: 5067193867764907609
+      ghost_face_jaw_8: -2279389013040431641
+      ghost_face_jaw_9: 6966219710554604412
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

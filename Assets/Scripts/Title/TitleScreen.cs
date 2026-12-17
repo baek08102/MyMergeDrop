@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 namespace MergeDrop
 {
     /// <summary>
-    /// 타이틀 화면. 밤의 자유로에 제목을 띄우고, 이따금 가로등이 껌뻑이는 동안 그 아래에 귀신을 세운다.
+    /// 타이틀 화면. 밤의 자유로에 제목을 띄우고, 이따금 먼 가로등 아래에 귀신을 0.15초 깜빡 세웠다가 불을 껌뻑이며 지운다.
     /// 그림, 소리, 폰트만 게임과 함께 쓰고, 게임을 움직이는 코드는 쓰지 않는다. 클릭하면 게임을 시작한다.
     /// </summary>
     public class TitleScreen : MonoBehaviour
@@ -21,7 +21,7 @@ namespace MergeDrop
         const float RoadDrop = 0.741f;
         const float GhostHeight = 0.6f;
 
-        // 귀신이 서는 가로등. 더 먼 곳은 너무 작아 보이지 않는다.
+        // 귀신이 서는 가로등. 더 먼 곳은 너무 작아 보이지 않는다. 한 번 정하면 늘 같은 자리에 선다.
         const int FirstLamp = 2;
         const int LastLamp = 3;
 
@@ -30,12 +30,12 @@ namespace MergeDrop
         const float MinWait = 4f;
         const float MaxWait = 8f;
 
-        // 껌뻑이는 시간과, 귀신이 적어도 서 있는 시간(초). 사라진 뒤에도 빈자리를 잠깐 더 껌뻑인다.
-        const float FlickerTime = 2.4f;
-        const float StayTime = 1.2f;
+        // 귀신이 보이는 시간과, 사라진 뒤 빈자리의 불이 껌뻑이는 시간(초).
+        const float ShowTime = 0.15f;
+        const float FlickerTime = 0.4f;
 
-        // 불빛이 이보다 어두울 때만 귀신이 나타나고 사라진다.
-        const float DarkBrightness = 0.2f;
+        // 뒷모습 대신 이쪽을 보는 정면 전신으로 서 있을 확률.
+        const float FrontChance = 0.25f;
 
         [SerializeField] GameConfig config;
 
@@ -47,7 +47,6 @@ namespace MergeDrop
         GUIStyle hintStyle;
         float wait = FirstWait;
         float elapsed;
-        float shownAt;
         int lampNumber;
         bool isFlickering;
 
@@ -58,8 +57,7 @@ namespace MergeDrop
             ghost = CreateChild<SpriteRenderer>("Ghost");
             ghost.sortingOrder = GhostOrder;
             ghost.enabled = false;
-            if (config.GhostWalkFrames.Length > 0)
-                ghost.sprite = config.GhostWalkFrames[0];
+            lampNumber = Random.Range(FirstLamp, LastLamp + 1);
 
             CreateChild<GameSound>("GameSound").Init(config);
 
@@ -96,35 +94,28 @@ namespace MergeDrop
                 SceneFlow.GoToGame();
         }
 
+        // 아무도 없던 가로등 아래에 귀신이 깜빡 선다. 가끔은 이쪽을 보고 있다.
         void BeginFlicker()
         {
             isFlickering = true;
             elapsed = 0f;
-            shownAt = -1f;
-            lampNumber = Random.Range(FirstLamp, LastLamp + 1);
-            lamps.Flicker(lampNumber, FlickerTime);
+            ghost.sprite = Random.value < FrontChance ? config.GhostBodyFront : config.GhostBodyBack;
+            StandGhost(lamps.DepthOf(lampNumber));
         }
 
-        // 어두워진 순간에만 나타나고 사라져, 불이 켜질 때마다 있거나 없는 것처럼 보이게 한다.
+        // 잠깐 보인 뒤 사라지고, 빈자리의 불이 껌뻑인다.
         void Haunt()
         {
             elapsed += Time.deltaTime;
-            bool isDark = lamps.BrightnessOf(lampNumber) < DarkBrightness;
-
-            if (shownAt < 0f && isDark)
-            {
-                shownAt = elapsed;
-                StandGhost(lamps.DepthOf(lampNumber));
-            }
-            else if (ghost.enabled && isDark && elapsed - shownAt >= StayTime)
+            if (ghost.enabled && elapsed >= ShowTime)
             {
                 ghost.enabled = false;
+                lamps.Flicker(lampNumber, FlickerTime);
             }
 
-            if (elapsed < FlickerTime)
+            if (elapsed < ShowTime + FlickerTime)
                 return;
 
-            ghost.enabled = false;
             isFlickering = false;
             wait = Random.Range(MinWait, MaxWait);
         }

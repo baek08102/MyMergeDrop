@@ -25,6 +25,8 @@ namespace MergeDrop
         float burstElapsed;
         float restLeft;
         float joltLeft;
+        float joltTime = JoltTime;
+        float joltScale = 1f;
 
         /// <summary>떨림 때문에 카메라가 제자리에서 벗어난 정도.</summary>
         public Vector2 Offset { get; private set; }
@@ -44,7 +46,15 @@ namespace MergeDrop
         }
 
         /// <summary>거리와 상관없이 한 번 크게 흔든다.</summary>
-        public void Jolt() => joltLeft = JoltTime;
+        public void Jolt() => Jolt(1f, JoltTime);
+
+        /// <summary>거리와 상관없이 seconds 동안 크게 흔든다. scale이 1이면 들켰을 때의 세기다.</summary>
+        public void Jolt(float scale, float seconds)
+        {
+            joltScale = scale;
+            joltTime = Mathf.Max(0.01f, seconds);
+            joltLeft = joltTime;
+        }
 
         /// <summary>바로 멈춘다.</summary>
         public void Stop()
@@ -59,7 +69,7 @@ namespace MergeDrop
             if (joltLeft > 0f)
             {
                 joltLeft -= Time.deltaTime;
-                Shake(config.CaughtShake * Mathf.Clamp01(joltLeft / JoltTime));
+                Shake(config.CaughtShake * joltScale * Mathf.Clamp01(joltLeft / joltTime));
                 return;
             }
 

@@ -1,0 +1,1755 @@
+fileFormatVersion: 2
+guid: 209baf0520944854f92b3f80f1ccfce1
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -7930482074175982477
+    second: ghost_face_grin_0
+  - first:
+      213: 1611274232963743695
+    second: ghost_face_grin_1
+  - first:
+      213: -5959283900132403713
+    second: ghost_face_grin_2
+  - first:
+      213: 7070282955870860116
+    second: ghost_face_grin_3
+  - first:
+      213: -5874095503310695383
+    second: ghost_face_grin_4
+  - first:
+      213: -4622143325695082586
+    second: ghost_face_grin_5
+  - first:
+      213: -7358818730008188807
+    second: ghost_face_grin_6
+  - first:
+      213: -5578327755521910246
+    second: ghost_face_grin_7
+  - first:
+      213: -596073192392342360
+    second: ghost_face_grin_8
+  - first:
+      213: 1905946778662206951
+    second: ghost_face_grin_9
+  - first:
+      213: 6625947784322660555
+    second: ghost_face_grin_10
+  - first:
+      213: -7077641479967927899
+    second: ghost_face_grin_11
+  - first:
+      213: 1574636755544069785
+    second: ghost_face_grin_12
+  - first:
+      213: 4804704721984254437
+    second: ghost_face_grin_13
+  - first:
+      213: -5860167864687983553
+    second: ghost_face_grin_14
+  - first:
+      213: 6061574738989087882
+    second: ghost_face_grin_15
+  - first:
+      213: -8803408190899291229
+    second: ghost_face_grin_16
+  - first:
+      213: -4453448385474661044
+    second: ghost_face_grin_17
+  - first:
+      213: -8985025683332960782
+    second: ghost_face_grin_18
+  - first:
+      213: -1679772928608786411
+    second: ghost_face_grin_19
+  - first:
+      213: 977808674663752510
+    second: ghost_face_grin_20
+  - first:
+      213: 7983665734278876325
+    second: ghost_face_grin_21
+  - first:
+      213: 7975656530392491781
+    second: ghost_face_grin_22
+  - first:
+      213: 8582873405009918124
+    second: ghost_face_grin_23
+  - first:
+      213: 8659134218321283906
+    second: ghost_face_grin_24
+  - first:
+      213: 845087563803197631
+    second: ghost_face_grin_25
+  - first:
+      213: -920988266734403234
+    second: ghost_face_grin_26
+  - first:
+      213: 2291327296289227265
+    second: ghost_face_grin_27
+  - first:
+      213: -2741889744829468177
+    second: ghost_face_grin_28
+  - first:
+      213: 2928302993040448034
+    second: ghost_face_grin_29
+  - first:
+      213: -583310418032106357
+    second: ghost_face_grin_30
+  - first:
+      213: -3333359636792011436
+    second: ghost_face_grin_31
+  - first:
+      213: -817335159190113546
+    second: ghost_face_grin_32
+  - first:
+      213: 2891585586386745830
+    second: ghost_face_grin_33
+  - first:
+      213: 564892592048568198
+    second: ghost_face_grin_34
+  - first:
+      213: -4251990328509826233
+    second: ghost_face_grin_35
+  - first:
+      213: -1582886218832067198
+    second: ghost_face_grin_36
+  - first:
+      213: 7144774431996760559
+    second: ghost_face_grin_37
+  - first:
+      213: 1959447765359105278
+    second: ghost_face_grin_38
+  - first:
+      213: -6195991913743836926
+    second: ghost_face_grin_39
+  - first:
+      213: -4588533326818542357
+    second: ghost_face_grin_40
+  - first:
+      213: 9125194372749249852
+    second: ghost_face_grin_41
+  - first:
+      213: -7666795184035910177
+    second: ghost_face_grin_42
+  - first:
+      213: 2952464059471468954
+    second: ghost_face_grin_43
+  - first:
+      213: 8158765176448580668
+    second: ghost_face_grin_44
+  - first:
+      213: -5992545587012696523
+    second: ghost_face_grin_45
+  - first:
+      213: -1174689775295548650
+    second: ghost_face_grin_46
+  - first:
+      213: -799585302982032932
+    second: ghost_face_grin_47
+  - first:
+      213: 3758730149871599294
+    second: ghost_face_grin_48
+  - first:
+      213: 4001583948466333770
+    second: ghost_face_grin_49
+  - first:
+      213: 8466476193324723246
+    second: ghost_face_grin_50
+  - first:
+      213: 3421439658911644675
+    second: ghost_face_grin_51
+  - first:
+      213: 6246292356213291194
+    second: ghost_face_grin_52
+  - first:
+      213: 6856038219899112909
+    second: ghost_face_grin_53
+  - first:
+      213: 8154478083648473371
+    second: ghost_face_grin_54
+  - first:
+      213: -7588995979071450268
+    second: ghost_face_grin_55
+  - first:
+      213: -3774643220211325350
+    second: ghost_face_grin_56
+  - first:
+      213: -1408301401605271121
+    second: ghost_face_grin_57
+  - first:
+      213: 8706753942938710482
+    second: ghost_face_grin_58
+  - first:
+      213: -1469371000668552458
+    second: ghost_face_grin_59
+  - first:
+      213: -8246867617129827849
+    second: ghost_face_grin_60
+  - first:
+      213: 6669037395176589844
+    second: ghost_face_grin_61
+  - first:
+      213: 2976343279646294515
+    second: ghost_face_grin_62
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: ghost_face_grin_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1073
+        height: 1434
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 374332f229441f190800000000000000
+      internalID: -7930482074175982477
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_1
+      rect:
+        serializedVersion: 2
+        x: 346
+        y: 1415
+        width: 22
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fcf3b83c0656c5610800000000000000
+      internalID: 1611274232963743695
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_2
+      rect:
+        serializedVersion: 2
+        x: 373
+        y: 1423
+        width: 19
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff557e0ddde5c4da0800000000000000
+      internalID: -5959283900132403713
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_3
+      rect:
+        serializedVersion: 2
+        x: 413
+        y: 1385
+        width: 34
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4537e2e63e0be1260800000000000000
+      internalID: 7070282955870860116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_4
+      rect:
+        serializedVersion: 2
+        x: 426
+        y: 1399
+        width: 69
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 924527413450b7ea0800000000000000
+      internalID: -5874095503310695383
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_5
+      rect:
+        serializedVersion: 2
+        x: 470
+        y: 1429
+        width: 15
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6af700b6229dadfb0800000000000000
+      internalID: -4622143325695082586
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_6
+      rect:
+        serializedVersion: 2
+        x: 545
+        y: 1434
+        width: 29
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 978ee5f8a5930e990800000000000000
+      internalID: -7358818730008188807
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_7
+      rect:
+        serializedVersion: 2
+        x: 565
+        y: 1381
+        width: 84
+        height: 56
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a1a1a6b267cc592b0800000000000000
+      internalID: -5578327755521910246
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_8
+      rect:
+        serializedVersion: 2
+        x: 344
+        y: 1413
+        width: 6
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8a44253f6925ab7f0800000000000000
+      internalID: -596073192392342360
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_9
+      rect:
+        serializedVersion: 2
+        x: 379
+        y: 1401
+        width: 13
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7edf5fe3f78437a10800000000000000
+      internalID: 1905946778662206951
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_10
+      rect:
+        serializedVersion: 2
+        x: 395
+        y: 1415
+        width: 13
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc8b6d0776814fb50800000000000000
+      internalID: 6625947784322660555
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_11
+      rect:
+        serializedVersion: 2
+        x: 402
+        y: 1381
+        width: 16
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a111faa29a27cd90800000000000000
+      internalID: -7077641479967927899
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_12
+      rect:
+        serializedVersion: 2
+        x: 827
+        y: 1391
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9965a7059cb3ad510800000000000000
+      internalID: 1574636755544069785
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_13
+      rect:
+        serializedVersion: 2
+        x: 596
+        y: 1379
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e1738cfc7dbda240800000000000000
+      internalID: 4804704721984254437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_14
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 1219
+        width: 9
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f340d1520608caea0800000000000000
+      internalID: -5860167864687983553
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_15
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 1175
+        width: 9
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a8cfce80c1a0f1450800000000000000
+      internalID: 6061574738989087882
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_16
+      rect:
+        serializedVersion: 2
+        x: 89
+        y: 1134
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3abfea094e204d580800000000000000
+      internalID: -8803408190899291229
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_17
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 1131
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c45fe3ee94c2232c0800000000000000
+      internalID: -4453448385474661044
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_18
+      rect:
+        serializedVersion: 2
+        x: 79
+        y: 1091
+        width: 17
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2fd6d27eeb6ce4380800000000000000
+      internalID: -8985025683332960782
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_19
+      rect:
+        serializedVersion: 2
+        x: 103
+        y: 1096
+        width: 10
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 518a4f6db6f30b8e0800000000000000
+      internalID: -1679772928608786411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_20
+      rect:
+        serializedVersion: 2
+        x: 111
+        y: 1055
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e33e0a71fcfd19d00800000000000000
+      internalID: 977808674663752510
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_21
+      rect:
+        serializedVersion: 2
+        x: 63
+        y: 1021
+        width: 25
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ac8621afadabce60800000000000000
+      internalID: 7983665734278876325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_22
+      rect:
+        serializedVersion: 2
+        x: 71
+        y: 984
+        width: 44
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 507a1988b593fae60800000000000000
+      internalID: 7975656530392491781
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_23
+      rect:
+        serializedVersion: 2
+        x: 63
+        y: 952
+        width: 17
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca873c943ed7c1770800000000000000
+      internalID: 8582873405009918124
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_24
+      rect:
+        serializedVersion: 2
+        x: 107
+        y: 886
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 24b487981bc6b2870800000000000000
+      internalID: 8659134218321283906
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_25
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 741
+        width: 50
+        height: 67
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fb0079c69aa5abb00800000000000000
+      internalID: 845087563803197631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_26
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 807
+        width: 38
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e514efe0d0ef733f0800000000000000
+      internalID: -920988266734403234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_27
+      rect:
+        serializedVersion: 2
+        x: 37
+        y: 739
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 102c977390e6ccf10800000000000000
+      internalID: 2291327296289227265
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_28
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 711
+        width: 10
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe13722edc9d2f9d0800000000000000
+      internalID: -2741889744829468177
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_29
+      rect:
+        serializedVersion: 2
+        x: 33
+        y: 676
+        width: 21
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 22a93eeae0c63a820800000000000000
+      internalID: 2928302993040448034
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_30
+      rect:
+        serializedVersion: 2
+        x: 1037
+        y: 673
+        width: 26
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b84696be34aa7e7f0800000000000000
+      internalID: -583310418032106357
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_31
+      rect:
+        serializedVersion: 2
+        x: 53
+        y: 653
+        width: 11
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 455136c32178db1d0800000000000000
+      internalID: -3333359636792011436
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_32
+      rect:
+        serializedVersion: 2
+        x: 1061
+        y: 651
+        width: 8
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f2390ec00e38a4f0800000000000000
+      internalID: -817335159190113546
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_33
+      rect:
+        serializedVersion: 2
+        x: 53
+        y: 632
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6e9b83245c9f02820800000000000000
+      internalID: 2891585586386745830
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_34
+      rect:
+        serializedVersion: 2
+        x: 1055
+        y: 638
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 687fd4dc1d6e6d700800000000000000
+      internalID: 564892592048568198
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_35
+      rect:
+        serializedVersion: 2
+        x: 47
+        y: 596
+        width: 19
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74b76c00355edf4c0800000000000000
+      internalID: -4251990328509826233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_36
+      rect:
+        serializedVersion: 2
+        x: 1043
+        y: 566
+        width: 10
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28547a6de55780ae0800000000000000
+      internalID: -1582886218832067198
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_37
+      rect:
+        serializedVersion: 2
+        x: 47
+        y: 546
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe1d573cd76572360800000000000000
+      internalID: 7144774431996760559
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_38
+      rect:
+        serializedVersion: 2
+        x: 1009
+        y: 544
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef4992a6c5b513b10800000000000000
+      internalID: 1959447765359105278
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_39
+      rect:
+        serializedVersion: 2
+        x: 1013
+        y: 540
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2091b16ae2a630aa0800000000000000
+      internalID: -6195991913743836926
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_40
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 504
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bec70f610414250c0800000000000000
+      internalID: -4588533326818542357
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_41
+      rect:
+        serializedVersion: 2
+        x: 1011
+        y: 474
+        width: 17
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c3dcc164fe333ae70800000000000000
+      internalID: 9125194372749249852
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_42
+      rect:
+        serializedVersion: 2
+        x: 111
+        y: 447
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fdd2dd986621a9590800000000000000
+      internalID: -7666795184035910177
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_43
+      rect:
+        serializedVersion: 2
+        x: 1061
+        y: 441
+        width: 8
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9997e45b6249f820800000000000000
+      internalID: 2952464059471468954
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_44
+      rect:
+        serializedVersion: 2
+        x: 1037
+        y: 411
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c3c7b0473b1c93170800000000000000
+      internalID: 8158765176448580668
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_45
+      rect:
+        serializedVersion: 2
+        x: 1043
+        y: 409
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 53606c9d98336dca0800000000000000
+      internalID: -5992545587012696523
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_46
+      rect:
+        serializedVersion: 2
+        x: 53
+        y: 371
+        width: 15
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 613b9368fd9a2bfe0800000000000000
+      internalID: -1174689775295548650
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_47
+      rect:
+        serializedVersion: 2
+        x: 87
+        y: 377
+        width: 14
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd10220476d47e4f0800000000000000
+      internalID: -799585302982032932
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_48
+      rect:
+        serializedVersion: 2
+        x: 1019
+        y: 376
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ebeb5ad1821b92430800000000000000
+      internalID: 3758730149871599294
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_49
+      rect:
+        serializedVersion: 2
+        x: 1035
+        y: 371
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a48ad3b566b788730800000000000000
+      internalID: 4001583948466333770
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_50
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 353
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e2ceb629d37fe7570800000000000000
+      internalID: 8466476193324723246
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_51
+      rect:
+        serializedVersion: 2
+        x: 1013
+        y: 344
+        width: 17
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30cbcd10e356b7f20800000000000000
+      internalID: 3421439658911644675
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_52
+      rect:
+        serializedVersion: 2
+        x: 1037
+        y: 357
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab8b45fbdc94fa650800000000000000
+      internalID: 6246292356213291194
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_53
+      rect:
+        serializedVersion: 2
+        x: 79
+        y: 323
+        width: 13
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dcd8697af6a852f50800000000000000
+      internalID: 6856038219899112909
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_54
+      rect:
+        serializedVersion: 2
+        x: 1021
+        y: 267
+        width: 40
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b194390ec968a2170800000000000000
+      internalID: 8154478083648473371
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_55
+      rect:
+        serializedVersion: 2
+        x: 1041
+        y: 266
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 46314918d587ea690800000000000000
+      internalID: -7588995979071450268
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_56
+      rect:
+        serializedVersion: 2
+        x: 1041
+        y: 260
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a56a7797df5cd9bc0800000000000000
+      internalID: -3774643220211325350
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_57
+      rect:
+        serializedVersion: 2
+        x: 1037
+        y: 207
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa112a43655b47ce0800000000000000
+      internalID: -1408301401605271121
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_58
+      rect:
+        serializedVersion: 2
+        x: 1048
+        y: 208
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d1f79ba49a94d870800000000000000
+      internalID: 8706753942938710482
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_59
+      rect:
+        serializedVersion: 2
+        x: 55
+        y: 168
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f204e52cdebb9be0800000000000000
+      internalID: -1469371000668552458
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_60
+      rect:
+        serializedVersion: 2
+        x: 97
+        y: 150
+        width: 28
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f1fd43989d3d8d80800000000000000
+      internalID: -8246867617129827849
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_61
+      rect:
+        serializedVersion: 2
+        x: 55
+        y: 79
+        width: 9
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 41a0c454d2e2d8c50800000000000000
+      internalID: 6669037395176589844
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ghost_face_grin_62
+      rect:
+        serializedVersion: 2
+        x: 105
+        y: 57
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f140f881781e4920800000000000000
+      internalID: 2976343279646294515
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      ghost_face_grin_0: -7930482074175982477
+      ghost_face_grin_1: 1611274232963743695
+      ghost_face_grin_10: 6625947784322660555
+      ghost_face_grin_11: -7077641479967927899
+      ghost_face_grin_12: 1574636755544069785
+      ghost_face_grin_13: 4804704721984254437
+      ghost_face_grin_14: -5860167864687983553
+      ghost_face_grin_15: 6061574738989087882
+      ghost_face_grin_16: -8803408190899291229
+      ghost_face_grin_17: -4453448385474661044
+      ghost_face_grin_18: -8985025683332960782
+      ghost_face_grin_19: -1679772928608786411
+      ghost_face_grin_2: -5959283900132403713
+      ghost_face_grin_20: 977808674663752510
+      ghost_face_grin_21: 7983665734278876325
+      ghost_face_grin_22: 7975656530392491781
+      ghost_face_grin_23: 8582873405009918124
+      ghost_face_grin_24: 8659134218321283906
+      ghost_face_grin_25: 845087563803197631
+      ghost_face_grin_26: -920988266734403234
+      ghost_face_grin_27: 2291327296289227265
+      ghost_face_grin_28: -2741889744829468177
+      ghost_face_grin_29: 2928302993040448034
+      ghost_face_grin_3: 7070282955870860116
+      ghost_face_grin_30: -583310418032106357
+      ghost_face_grin_31: -3333359636792011436
+      ghost_face_grin_32: -817335159190113546
+      ghost_face_grin_33: 2891585586386745830
+      ghost_face_grin_34: 564892592048568198
+      ghost_face_grin_35: -4251990328509826233
+      ghost_face_grin_36: -1582886218832067198
+      ghost_face_grin_37: 7144774431996760559
+      ghost_face_grin_38: 1959447765359105278
+      ghost_face_grin_39: -6195991913743836926
+      ghost_face_grin_4: -5874095503310695383
+      ghost_face_grin_40: -4588533326818542357
+      ghost_face_grin_41: 9125194372749249852
+      ghost_face_grin_42: -7666795184035910177
+      ghost_face_grin_43: 2952464059471468954
+      ghost_face_grin_44: 8158765176448580668
+      ghost_face_grin_45: -5992545587012696523
+      ghost_face_grin_46: -1174689775295548650
+      ghost_face_grin_47: -799585302982032932
+      ghost_face_grin_48: 3758730149871599294
+      ghost_face_grin_49: 4001583948466333770
+      ghost_face_grin_5: -4622143325695082586
+      ghost_face_grin_50: 8466476193324723246
+      ghost_face_grin_51: 3421439658911644675
+      ghost_face_grin_52: 6246292356213291194
+      ghost_face_grin_53: 6856038219899112909
+      ghost_face_grin_54: 8154478083648473371
+      ghost_face_grin_55: -7588995979071450268
+      ghost_face_grin_56: -3774643220211325350
+      ghost_face_grin_57: -1408301401605271121
+      ghost_face_grin_58: 8706753942938710482
+      ghost_face_grin_59: -1469371000668552458
+      ghost_face_grin_6: -7358818730008188807
+      ghost_face_grin_60: -8246867617129827849
+      ghost_face_grin_61: 6669037395176589844
+      ghost_face_grin_62: 2976343279646294515
+      ghost_face_grin_7: -5578327755521910246
+      ghost_face_grin_8: -596073192392342360
+      ghost_face_grin_9: 1905946778662206951
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

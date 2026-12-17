@@ -3,7 +3,7 @@ using UnityEngine;
 namespace MergeDrop
 {
     /// <summary>
-    /// 게임의 소리를 튼다. 빗소리, 발소리, 숨소리, 어깨 두드리는 소리는 평소에 깔리고,
+    /// 게임의 소리를 튼다. 빗소리(트렁크 앞과 길), 발소리, 숨소리, 어깨 두드리는 소리는 평소에 깔리고,
     /// IsQuiet를 켜면 모두 뚝 끊겼다가 끄면 빗소리부터 천천히 돌아온다. 나머지 소리는 조용한 동안에도 난다.
     /// </summary>
     public class GameSound : MonoBehaviour
@@ -22,6 +22,11 @@ namespace MergeDrop
         const float SignalVolume = 0.8f;
         const float TapPitch = 0.6f;
 
+        // 촛불 밝기가 이보다 낮으면 가끔 심지가 튄다. 튀는 간격(초).
+        const float SputterStrength = 0.3f;
+        const float SputterMinWait = 2f;
+        const float SputterMaxWait = 5f;
+
         // 합체가 잇달아도 뭉개지지 않게 동시에 낼 수 있는 수.
         const int MergeVoices = 4;
 
@@ -35,6 +40,10 @@ namespace MergeDrop
 
         GameConfig config;
         AudioSource rain;
+        AudioSource trunkRain;
+        AudioSource lighterLoop;
+        AudioSource darkDrone;
+        AudioSource ghostWhisper;
         AudioSource footstep;
         AudioSource breath;
         AudioSource knock;
@@ -47,6 +56,9 @@ namespace MergeDrop
         float breathWait;
         float knockWait;
         float warnWait;
+        float backness;
+        float sputterWait = SputterMaxWait;
+        bool isLighterOn;
 
         /// <summary>깔리는 소리를 모두 끊는다.</summary>
         public bool IsQuiet { get; set; }
@@ -64,6 +76,10 @@ namespace MergeDrop
         {
             config = gameConfig;
             rain = CreateSource();
+            trunkRain = CreateSource();
+            lighterLoop = CreateSource();
+            darkDrone = CreateSource();
+            ghostWhisper = CreateSource();
             footstep = CreateSource();
             breath = CreateSource();
             knock = CreateSource();
@@ -77,6 +93,21 @@ namespace MergeDrop
             rain.volume = 0f;
             if (rain.clip != null)
                 rain.Play();
+
+            trunkRain.clip = config.TrunkRainSound.Clip;
+            trunkRain.loop = true;
+            trunkRain.volume = 0f;
+            if (trunkRain.clip != null)
+                trunkRain.Play();
+
+            lighterLoop.clip = config.LighterLoopSound.Clip;
+            lighterLoop.loop = true;
+
+            darkDrone.clip = config.DarkDroneSound.Clip;
+            darkDrone.loop = true;
+            darkDrone.volume = 0f;
+            if (darkDrone.clip != null)
+                darkDrone.Play();
         }
 
         public void Drop() => Play(effect, config.DropSound);
@@ -119,11 +150,78 @@ namespace MergeDrop
             Play(breath, config.BreathSound, SignalVolume);
         }
 
-        /// <summary>어깨를 툭툭 치는 소리.</summary>
+        /// <summary>등 뒤에서 들리는 짧은 속삭임.</summary>
+        public bool TryWhisperBehind()
+        {
+            if (config.GhostWhisperSound.Clip == null)
+                return false;
+
+            Play(ghostWhisper, config.GhostWhisperSound);
+            return true;
+        }
+
+        /// <summary>어깨를 툭툭 치는 소리. 따로 만든 소리가 없으면 유리 두드리는 소리를 낮춰 낸다.</summary>
         public void TapShoulder()
         {
+            if (config.ShoulderTapSound.Clip != null)
+            {
+                knock.pitch = 1f;
+                Play(knock, config.ShoulderTapSound, SignalVolume);
+                return;
+            }
             knock.pitch = TapPitch;
             Play(knock, config.GlassKnockSound, SignalVolume);
+        }
+
+        /// <summary>뒤를 본 정도(0~1). 트렁크 앞의 빗소리와 길의 빗소리를 섞는다.</summary>
+        public void SetBackness(float amount) => backness = Mathf.Clamp01(amount);
+
+        /// <summary>고개를 돌리기 시작할 때.</summary>
+        public void HeadTurn() => Play(effect, config.HeadTurnSound);
+
+        /// <summary>라이터를 켜고 있는지. 켜는 순간 부싯돌 소리가 나고, 켜고 있는 동안 불꽃 소리가 되풀이된다.</summary>
+        public void SetLighter(bool isOn)
+        {
+            if (isOn == isLighterOn)
+                return;
+
+            isLighterOn = isOn;
+            if (isOn)
+            {
+                Play(effect, config.LighterIgniteSound);
+                if (lighterLoop.clip != null)
+                {
+                    lighterLoop.volume = config.LighterLoopSound.Volume;
+                    lighterLoop.Play();
+                }
+            }
+            else
+            {
+                lighterLoop.Stop();
+            }
+        }
+
+        /// <summary>꺼져 있던 심지에 불이 붙은 순간.</summary>
+        public void CandleLit() => Play(effect, config.CandleLightSound);
+
+        /// <summary>촛불이 완전히 꺼진 순간.</summary>
+        public void CandleOut() => Play(effect, config.CandleOutSound);
+
+        /// <summary>촛불의 세기(0~1). 약하면 가끔 심지가 튄다.</summary>
+        public void SetCandle(bool isLit, float strength)
+        {
+            if (!isLit || strength >= SputterStrength || IsQuiet)
+            {
+                sputterWait = Random.Range(SputterMinWait, SputterMaxWait);
+                return;
+            }
+
+            sputterWait -= Time.deltaTime;
+            if (sputterWait > 0f)
+                return;
+
+            sputterWait = Random.Range(SputterMinWait, SputterMaxWait);
+            Play(effect, config.CandleSputterSound, Random.Range(0.6f, 1f));
         }
 
         /// <summary>장면의 소리를 낸다. 앞의 소리와 겹쳐 난다.</summary>
@@ -136,6 +234,7 @@ namespace MergeDrop
         public void Stop()
         {
             CutAmbience();
+            SetLighter(false);
             effect.Stop();
             scare.Stop();
             foreach (var source in merges)
@@ -151,7 +250,14 @@ namespace MergeDrop
                 CutAmbience();
             else
                 PlayAmbience();
-            rain.volume = rainLevel * config.RainSound.Volume;
+            rain.volume = rainLevel * backness * config.RainSound.Volume;
+            trunkRain.volume = trunkRain.clip != null
+                ? rainLevel * (1f - backness) * config.TrunkRainSound.Volume
+                : 0f;
+            // 트렁크 앞의 빗소리가 없으면 길의 빗소리를 그대로 깐다.
+            if (trunkRain.clip == null)
+                rain.volume = rainLevel * config.RainSound.Volume;
+            darkDrone.volume = rainLevel * config.DarkDroneSound.Volume;
 
             warnWait = IsOverLine ? warnWait - Time.deltaTime : WarnDelay;
             if (warnWait <= 0f)
@@ -164,7 +270,12 @@ namespace MergeDrop
         void CutAmbience()
         {
             rainLevel = 0f;
+            darkDrone.volume = 0f;
+            ghostWhisper.Stop();
             rain.volume = 0f;
+            trunkRain.volume = 0f;
+            lighterLoop.Stop();
+            isLighterOn = false;
             footstep.Stop();
             breath.Stop();
             knock.Stop();
