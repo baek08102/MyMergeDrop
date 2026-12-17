@@ -42,14 +42,14 @@
 | 등 뒤의 신호 | 숨소리, 또는 젖은 옷 위로 어깨를 치는 둔한 "툭툭" |
 | 차가 내려앉음 | 쇠와 스프링이 눌리는 "끼이익, 쿵". 경계선 경고와 헷갈리지 않게 낮고 무겁게 |
 | 촛불에 드러난 귀신 | 바로 앞에서 짧게 들이켜는 숨 |
-| 트렁크 안의 얼굴 | 비명 0.7초 |
-| 돌아보자마자 코앞 | 낮은 "쿵" |
+| 트렁크 안의 얼굴 | 거꾸로 내려와 멈출 때 목이 "뚝" 꺾이고, 홱 올라갈 때 트렁크 철판을 치는 "쾅" |
+| 돌아보자마자 코앞 | 젖은 얼굴이 붙는 낮은 "철퍽" |
 | 룸미러 | 아주 높은 현악기가 "끼이잉" 긁힘. 이상한 것을 알아챈 순간의 소름 |
 | 트렁크 앞의 빗소리 | 차 지붕과 트렁크 문을 때리는 먹먹한 비. 돌아보면 길의 빗소리로 바뀐다 |
 
 ### 공통
 
-- 쇠, 나무, 가죽, 천, 물, 불, 숨소리 일곱 가지 재료만 쓰고, 맑은 전자음은 쓰지 않는다. 현악기는 룸미러 장면에서만 쓴다
+- 쇠, 나무, 가죽, 천, 물, 불, 숨소리 일곱 가지 재료만 쓰고, 맑은 전자음은 쓰지 않는다. 현악기는 룸미러 장면에서만, 뼈가 꺾이는 소리는 트렁크 안의 얼굴에서만 쓴다
 - 높은 음을 깎아 먹먹하게 만든다. 비명, 클리어, 룸미러만 예외로 또렷하게 둔다
 - 크기는 네 단계로 나눈다. 놀라는 소리 > 룸미러 > 머지와 무구 사용 > 나머지
 - 같은 소리가 이어지면 높이와 크기를 조금씩 바꾼다
@@ -115,3 +115,13 @@ Freesound의 녹음을 자르고 다듬어 썼다. 직접 합성한 소리도 �
 | `car_settle.wav` | [Car_Suspension_Creak.aif](https://freesound.org/people/nmscher/sounds/86234/), nmscher · [MTLimpt_Metal Impact Medium Bang Resonate x17](https://freesound.org/people/harrisonlace/sounds/798843/), harrisonlace | 삐걱임을 낮추고, 차체를 친 소리를 둔하게 깎아 0.7초에 놓음 | CC0 1.0 |
 | `trunk_rain_loop.wav` | `rain_loop.wav` | 낮은 바람을 줄이고 차체 철판에 떨어지는 작은 빗방울을 합성 | CC0 1.0 |
 | `mirror_sting.wav` | — | 주파수가 가까운 다섯 현, 활 마찰, 느린 반음 상승을 합성 | — |
+
+### 트렁크 얼굴과 돌아보자마자 코앞
+
+Freesound의 CC0 녹음을 잘라 높은 음을 깎고 낮은 음을 키웠다. 합성은 넣지 않았다.
+
+| 파일 | 출처 | 편집 | 라이선스 |
+| --- | --- | --- | --- |
+| `trunk_face_crack.wav` | [BreakingNeck.wav](https://freesound.org/people/cinevid/sounds/144159/), cinevid | 꺾이는 부분 0.5초만 남김 | CC0 1.0 |
+| `trunk_face_slam.wav` | [horror hit.wav](https://freesound.org/people/Maximum993/sounds/376204/), Maximum993 | 울림을 1.2초로 줄이고 먹먹하게 깎음 | CC0 1.0 |
+| `turn_face_hit.wav` | [Pound of Flesh 1](https://freesound.org/people/magnuswaker/sounds/522091/), magnuswaker | 반음 3개 낮추고 먹먹하게 깎음 | CC0 1.0 |
