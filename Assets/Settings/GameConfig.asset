@@ -141,13 +141,25 @@ MonoBehaviour:
   - {fileID: -1737897697, guid: 54629a61598f84b4ca33904837ee3aed, type: 3}
   - {fileID: -1677232910, guid: 54629a61598f84b4ca33904837ee3aed, type: 3}
   - {fileID: 195659026, guid: 54629a61598f84b4ca33904837ee3aed, type: 3}
+  ghostBodyBack: {fileID: 21300000, guid: 779110e5bd8818944b1dd6078d2e33a1, type: 3}
+  ghostBodyFront: {fileID: 21300000, guid: 07c79dd5318769648989743b7930480f, type: 3}
+  ghostFaceFrown: {fileID: 21300000, guid: b41dd3c6bdf94e3428de915931c5ce7b, type: 3}
+  ghostFaceGrin: {fileID: 21300000, guid: 209baf0520944854f92b3f80f1ccfce1, type: 3}
+  ghostFaceJaw: {fileID: 21300000, guid: 1ced50177d320d040a160f36c502b87f, type: 3}
+  ghostFrontDistance: 0.55
+  ghostFaceDistance: 0.2
   ghostArriveTime: 25
   ghostWeakLight: 0.3
   ghostRetreatTime: 100
   signalMinWait: 25
   signalMaxWait: 45
-  trunkFaceMinWait: 90
-  trunkFaceMaxWait: 180
+  quietTime: 60
+  scareStartTime: 90
+  scareCount: 2
+  scareGap: 60
+  scareRandomDelay: 20
+  mirrorMinTime: 2
+  mirrorMaxTime: 3
   emptyRoadTime: 0.8
   trunkDarkTime: 0.4
   trunkFaceTime: 0.7
@@ -288,6 +300,12 @@ MonoBehaviour:
   rainSound:
     clip: {fileID: 8300000, guid: 3e951c5635b30e64b9c66cab3637af8f, type: 3}
     volume: 1
+  darkDroneSound:
+    clip: {fileID: 8300000, guid: 48e3da8c8b83341468568b228e01e1a4, type: 3}
+    volume: 0.28
+  ghostWhisperSound:
+    clip: {fileID: 8300000, guid: 6c7422bc6c5c2ce46bc908cd48552df8, type: 3}
+    volume: 0.65
   dropSound:
     clip: {fileID: 8300000, guid: 5459b023d63d3a04c8e6793802c59e05, type: 3}
     volume: 1
@@ -328,7 +346,37 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 8365b06f793c94e48a9a315f8426547d, type: 3}
     volume: 1
   gameOverSound:
-    clip: {fileID: 8300000, guid: 0c13235d3c2a37c4785df32d463bc9f0, type: 3}
+    clip: {fileID: 8300000, guid: e30fe86254761814da1cffb555bc797d, type: 3}
+    volume: 1
+  trunkRainSound:
+    clip: {fileID: 8300000, guid: ec73f1a5f677cec4ca26960715699fa7, type: 3}
+    volume: 1
+  headTurnSound:
+    clip: {fileID: 8300000, guid: a9efd13eca0527249b6945552a476d6f, type: 3}
+    volume: 1
+  lighterIgniteSound:
+    clip: {fileID: 8300000, guid: c47f131571ebabf4eb9b61240d2d1aa2, type: 3}
+    volume: 1
+  lighterLoopSound:
+    clip: {fileID: 8300000, guid: 5556d17314ff1ae428a137d7cbd76655, type: 3}
+    volume: 1
+  candleLightSound:
+    clip: {fileID: 8300000, guid: b84894fab40daaf4eb8eb13a10c1d3c4, type: 3}
+    volume: 1
+  candleOutSound:
+    clip: {fileID: 8300000, guid: 0aa4a7d118e086e4292cfa3cd33c8a95, type: 3}
+    volume: 1
+  candleSputterSound:
+    clip: {fileID: 8300000, guid: f820267064f1e524e84d65b3f79cb91f, type: 3}
+    volume: 1
+  shoulderTapSound:
+    clip: {fileID: 8300000, guid: 88d4f422b4c9e3142a8622d1ec8884ca, type: 3}
+    volume: 1
+  carSettleSound:
+    clip: {fileID: 8300000, guid: 2088541db6984d846983d186e67df9f0, type: 3}
+    volume: 1
+  mirrorStingSound:
+    clip: {fileID: 8300000, guid: c097f9011bf06094d8b8314bea6efcef, type: 3}
     volume: 1
   font: {fileID: 12800000, guid: 433f52ea23650384eada9c33bdf7600e, type: 3}
   friction: 0.3

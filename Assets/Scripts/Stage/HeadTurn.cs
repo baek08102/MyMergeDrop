@@ -129,6 +129,9 @@ namespace MergeDrop
         /// <summary>완전히 뒤를 보고 있는지.</summary>
         public bool IsBack => progress >= 1f;
 
+        /// <summary>뒤를 본 정도. 앞이 0, 뒤가 1이다.</summary>
+        public float Progress => progress;
+
         /// <summary>돌아보는 방식을 바꾼다.</summary>
         public void Use(Style next)
         {
@@ -139,6 +142,9 @@ namespace MergeDrop
 
         /// <summary>끝까지 돌아 멈춘 순간. 뒤를 보게 됐으면 true.</summary>
         public event Action<bool> Turned;
+
+        /// <summary>고개를 돌리기 시작한 순간. 뒤로 돌기 시작했으면 true. 도는 중에 방향을 바꿔도 불린다.</summary>
+        public event Action<bool> TurnStarted;
 
         /// <param name="camera">앞을 보고 있는 카메라</param>
         /// <param name="distanceToBack">앞에서 뒤까지 오른쪽으로 떨어진 거리</param>
@@ -203,7 +209,10 @@ namespace MergeDrop
             float target = WantsBack ? 1f : 0f;
             if (progress != target)
             {
-                direction = Mathf.Sign(target - progress);
+                float next = Mathf.Sign(target - progress);
+                if (next != direction || progress == 1f - target)
+                    TurnStarted?.Invoke(WantsBack);
+                direction = next;
                 progress = Mathf.MoveTowards(progress, target, Time.deltaTime / style.turnTime);
                 if (progress == target)
                 {

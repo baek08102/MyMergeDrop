@@ -32,6 +32,9 @@ namespace MergeDrop
         // 꺼진 초의 밝기. 깜깜한 길에서도 초가 있다는 것은 보인다.
         const float UnlitBrightness = 0.38f;
 
+        // 움찔할 때 남는 밝기.
+        const float FlinchBrightness = 0.2f;
+
         static readonly Color GlowColor = new Color(1f, 0.55f, 0.2f);
 
         GameConfig config;
@@ -43,6 +46,7 @@ namespace MergeDrop
         float held;
         float burnedTime;
         float steady;
+        float flinchLeft;
 
         /// <summary>지금 밝기(0~1). 흔들림까지 들어 있다.</summary>
         public float Brightness { get; private set; }
@@ -92,6 +96,9 @@ namespace MergeDrop
                 Burn(deltaTime);
         }
 
+        /// <summary>seconds 동안 불꽃이 움찔하며 어두워졌다가 다시 밝아진다. 꺼지지는 않는다.</summary>
+        public void Flinch(float seconds) => flinchLeft = seconds;
+
         /// <summary>바로 끈다.</summary>
         public void PutOut()
         {
@@ -136,6 +143,11 @@ namespace MergeDrop
             float shiver = Mathf.Lerp(0.35f, 0.07f, steady);
             float noise = Mathf.PerlinNoise(Time.time * 7f, 0.5f);
             Brightness = Mathf.Clamp01(steady * (1f - shiver * noise));
+            if (flinchLeft > 0f)
+            {
+                flinchLeft -= Time.deltaTime;
+                Brightness *= FlinchBrightness;
+            }
             Draw();
         }
 

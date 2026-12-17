@@ -85,11 +85,14 @@ namespace MergeDrop
             turn = CreateChild<HeadTurn>("HeadTurn");
             turn.Init(cam, stage.RoadX, config.HeadTurnShader, shake);
             turn.Use(config.HeadTurnStyle);
+            turn.TurnStarted += _ => sound.HeadTurn();
 
             candle = CreateChild<Candle>("Candle");
             candle.Init(config, stage.CandleFoot, stage.ViewHeight);
             candle.Lit += stage.Lamps.Release;
+            candle.Lit += sound.CandleLit;
             candle.WentOut += PutOutLamps;
+            candle.WentOut += sound.CandleOut;
 
             CreateChild<CandleLight>("CandleLight").Init(config, candle, stage.Trunk, stage.BoxCenter);
 
@@ -104,10 +107,10 @@ namespace MergeDrop
             danger.Init(config, cam, turn);
 
             jumpScare = CreateChild<JumpScare>("JumpScare");
-            jumpScare.Init(config, cam);
+            jumpScare.Init(config, cam, sound, shake);
 
             hauntings = CreateChild<Hauntings>("Hauntings");
-            hauntings.Init(config, turn, ghost, stage, shake, sound);
+            hauntings.Init(config, turn, ghost, candle, stage, sound);
 
             spawner = CreateChild<CellSpawner>("Cells");
             spawner.Init(config, cellPrefab);
@@ -135,6 +138,11 @@ namespace MergeDrop
             sound.IsQuiet = State > GameState.Playing;
             if (lighter.IsShown != IsAtRoad)
                 lighter.Show(IsAtRoad);
+            sound.SetBackness(turn.Progress);
+            sound.SetLighter(lighter.IsBurning && State <= GameState.Playing);
+            sound.SetCandle(candle.IsLit && State == GameState.Playing, candle.Strength);
+            // 길이 보이는 동안은 귀신이 그 자리에 멈춰 있고, 다시 돌아볼 때마다 더 가까이 서 있다.
+            ghost.IsWatched = !turn.IsFront;
 
             if (State == GameState.Intro)
                 LightFirstCandle();
@@ -157,7 +165,8 @@ namespace MergeDrop
         void Play()
         {
             // 트렁크 안에서 일이 벌어지면, 이미 돌아선 뒤에는 다시 뒤를 볼 수 없다.
-            turn.WantsBack = IsLookingBack && (!hauntings.IsInTrunk || turn.IsBack);
+            // 길에서 얼굴이 나오는 동안은 Space를 떼도 뒤를 본 채로 둔다.
+            turn.WantsBack = (IsLookingBack || hauntings.HoldsBack) && (!hauntings.IsInTrunk || turn.IsBack);
             dropper.IsActive = IsAtTrunk;
 
             candle.Tick(Time.deltaTime, lighter.IsTouchingCandle);
@@ -230,9 +239,11 @@ namespace MergeDrop
             // 도는 중에 끝나도 결과가 화면에 꼭 맞게 나오도록 바로 멈춘다.
             turn.Snap();
             SetState(result);
-            sound.Scare(result == GameState.GameOver ? config.GameOverSound : config.ClearSound);
+            // 게임오버 소리는 얼굴이 달려드는 순간에 장면이 낸다.
             if (result == GameState.GameOver)
-                jumpScare.Play();
+                jumpScare.Play(candle);
+            else
+                sound.Scare(config.ClearSound);
         }
 
         // 드롭과 합체는 플레이 중에만 된다.
