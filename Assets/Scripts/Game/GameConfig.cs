@@ -207,7 +207,7 @@ namespace MergeDrop
         [SerializeField, Min(0f)] float scareStartTime = 90f;
 
         [Tooltip("촛불, 트렁크, 돌아보자마자 코앞 가운데 한 판에 나오는 수")]
-        [SerializeField, Range(0, 3)] int scareCount = 2;
+        [SerializeField, Range(0, 3)] int scareCount = 3;
 
         [Tooltip("귀신 장면 사이의 가장 짧은 간격(초)")]
         [SerializeField, Min(0f)] float scareGap = 60f;

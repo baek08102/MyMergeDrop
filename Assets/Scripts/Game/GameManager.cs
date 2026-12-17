@@ -98,6 +98,8 @@ namespace MergeDrop
 
             lighter = CreateChild<Lighter>("Lighter");
             lighter.Init(config, candle, stage.ViewHeight);
+            candle.Fizzled += lighter.Recoil;
+            candle.Fizzled += sound.CandleFizzle;
 
             ghost = CreateChild<Ghost>("Ghost");
             ghost.Init(config, stage, candle, lighter);

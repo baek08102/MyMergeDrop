@@ -37,6 +37,11 @@ namespace MergeDrop
 
         static readonly Color GlowColor = new Color(1f, 0.55f, 0.2f);
 
+        // 붙지 않고 튀는 불씨의 색, 크기(화면 높이 비율), 사라지는 시간(초).
+        static readonly Color SparkColor = new Color(1f, 0.6f, 0.25f);
+        const float SparkSize = 0.004f;
+        const float SparkTime = 0.45f;
+
         GameConfig config;
         SpriteRenderer body;
         SpriteRenderer flame;
@@ -47,6 +52,9 @@ namespace MergeDrop
         float burnedTime;
         float steady;
         float flinchLeft;
+        int fizzleOn;
+        float sparkAt = float.NegativeInfinity;
+        readonly SpriteRenderer[] sparks = new SpriteRenderer[2];
 
         /// <summary>지금 밝기(0~1). 흔들림까지 들어 있다.</summary>
         public float Brightness { get; private set; }
@@ -67,6 +75,9 @@ namespace MergeDrop
 
         public event Action WentOut;
 
+        /// <summary>라이터를 충분히 댔는데 불씨만 튀고 붙지 않은 순간. 한 판에 한 번, 첫 점화 뒤에 일어난다.</summary>
+        public event Action Fizzled;
+
         /// <param name="foot">초가 서는 자리</param>
         /// <param name="roadViewHeight">길을 볼 때 화면의 높이</param>
         public void Init(GameConfig gameConfig, Vector2 foot, float roadViewHeight)
@@ -79,6 +90,11 @@ namespace MergeDrop
             glow = Create("Glow", config.IncenseGlow, BodyOrder - 1);
             glow.sharedMaterial = config.LampGlowMaterial;
             flame = Create("Flame", config.CandleFlameSprite, BodyOrder + 1);
+            for (int i = 0; i < sparks.Length; i++)
+                sparks[i] = Create($"Spark{i}", ShapeFactory.Circle, BodyOrder + 2);
+
+            // 두 번째나 세 번째로 붙일 때 한 번은 불씨만 튄다.
+            fizzleOn = UnityEngine.Random.Range(2, 4);
 
             Place(body, new Vector2(0f, PictureHeight * 0.5f) * viewHeight, SizeOf(body.sprite, PictureHeight * viewHeight));
             Draw();
@@ -90,7 +106,9 @@ namespace MergeDrop
         {
             held = isTouched ? held + deltaTime : 0f;
 
-            if (held >= config.CandleRelightTime)
+            if (held >= config.CandleRelightTime && !IsLit && LitCount + 1 == fizzleOn)
+                Fizzle();
+            else if (held >= config.CandleRelightTime)
                 Light();
             else if (IsLit)
                 Burn(deltaTime);
@@ -123,6 +141,36 @@ namespace MergeDrop
         float BurnTime => LitCount <= 1
             ? config.CandleFirstTime
             : Mathf.Lerp(config.CandleStartTime, config.CandleEndTime, burnedTime / config.CandleHasteTime);
+
+        /// <summary>다음에 붙일 때 불씨만 튀고 붙지 않게 한다.</summary>
+        public void FizzleNextTime() => fizzleOn = LitCount + 1;
+
+        // 불씨 두 점만 튀고 붙지 않는다. 처음부터 다시 대야 붙는다.
+        void Fizzle()
+        {
+            fizzleOn = 0;
+            held = 0f;
+            sparkAt = Time.time;
+            Fizzled?.Invoke();
+        }
+
+        // 튄 불씨 두 점이 하나는 오른쪽 위로, 하나는 위로 날아가며 사그라진다.
+        void DrawSparks()
+        {
+            float t = (Time.time - sparkAt) / SparkTime;
+            for (int i = 0; i < sparks.Length; i++)
+            {
+                sparks[i].enabled = t >= 0f && t < 1f;
+                if (!sparks[i].enabled)
+                    continue;
+
+                Vector2 heading = i == 0 ? new Vector2(0.014f, 0.028f) : new Vector2(0.003f, 0.04f);
+                Vector2 from = FlameFoot * viewHeight;
+                sparks[i].transform.localPosition = from + heading * (viewHeight * Mathf.Sqrt(t));
+                sparks[i].transform.localScale = Vector3.one * (SparkSize * viewHeight * (1f - 0.5f * t));
+                sparks[i].color = new Color(SparkColor.r, SparkColor.g, SparkColor.b, 1f - t);
+            }
+        }
 
         // 붙인 뒤에도 계속 대고 있으면 환한 채로 둔다.
         void Light()
@@ -168,6 +216,7 @@ namespace MergeDrop
             Place(flame, tip, SizeOf(flame.sprite, FlameHeight * size * viewHeight));
             if (glow.sprite != null)
                 Place(glow, tip, Vector2.one * (GlowSize * Mathf.Lerp(0.4f, 1f, light) * viewHeight));
+            DrawSparks();
         }
 
         static Color Dim(Color color, float amount) => new Color(color.r * amount, color.g * amount, color.b * amount);

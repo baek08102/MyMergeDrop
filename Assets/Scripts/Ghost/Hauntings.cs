@@ -18,7 +18,6 @@ namespace MergeDrop
 
         // 촛불에 드러나는 얼굴은 길의 귀신(-10)보다 앞, 초(-4)보다 뒤.
         const int CandleFaceOrder = -6;
-
         // 트렁크와 길 앞에 나오는 얼굴은 통, 무구, 라이터, 붉은 빛(51)보다 앞이고, 어둠(55)보다 뒤.
         const int FrontFaceOrder = 52;
 
@@ -58,7 +57,12 @@ namespace MergeDrop
         // 룸미러에 비치는 눈가. 얼굴 그림에서 두 눈을 아우르는 폭과 눈 높이의 자리(위가 0, 아래가 1).
         const float EyeSpan = 0.66f;
         const float EyeLine = 0.37f;
-        const float MirrorFadeTime = 0.5f;
+
+        // 룸미러의 귀신이 올라오고, 한쪽 눈으로 멈추고, 옆으로 빼고, 가라앉는 시간(초).
+        const float MirrorRiseTime = 1.1f;
+        const float MirrorOneEyeTime = 0.35f;
+        const float MirrorSlideTime = 0.45f;
+        const float MirrorSinkTime = 0.7f;
 
         GameConfig config;
         HeadTurn turn;
@@ -73,6 +77,8 @@ namespace MergeDrop
         SpriteRenderer mirrorFrame;
         SpriteRenderer mirrorGlass;
         SpriteRenderer mirrorEyes;
+        Vector2 mirrorEyesHome;
+        Vector2 mirrorSize;
         bool isBusy;
         bool turnedBack;
         int seenLitCount;
@@ -118,7 +124,6 @@ namespace MergeDrop
             roadFace.enabled = false;
 
             BuildMirror(viewHeight);
-
             turn.TurnStarted += OnTurnStarted;
         }
 
@@ -251,26 +256,43 @@ namespace MergeDrop
             }
         }
 
-        // 트렁크 왼쪽 위의 빈 거울에 웃는 얼굴의 눈가가 서서히 떠오르고, 얼마 뒤나 돌아보면 사라진다.
+        // 트렁크 왼쪽 위의 빈 거울에 뒷좌석에서 몸을 세운 귀신이 비친다.
+        // 이마가 아래에서 올라와 한쪽 눈이 보이고, 고개를 옆으로 빼 두 눈이 들어온 뒤 아래로 가라앉는다. 돌아보면 바로 사라진다.
         IEnumerator Mirror()
         {
             yield return new WaitUntil(IsFree);
             isBusy = true;
             mirrorEyes.enabled = true;
+            SetEyes(1f);
             sound.Scare(config.MirrorStingSound);
 
+            // 눈이 거울 아래 밖에 있고, 한쪽 눈만 거울 폭 안에 들어오는 자리에서 시작한다.
+            Vector2 below = new Vector2(0f, -mirrorSize.y * 1.6f);
+            Vector2 aside = new Vector2(mirrorSize.x * 0.32f, 0f);
             float stay = Random.Range(config.MirrorMinTime, config.MirrorMaxTime);
-            float shown = 0f;
-            while (shown < MirrorFadeTime + stay && turn.IsFront)
-            {
-                shown += Time.deltaTime;
-                SetEyes(Mathf.Clamp01(shown / MirrorFadeTime));
-                yield return null;
-            }
+
+            yield return MoveEyes(below + aside, aside, MirrorRiseTime);
+            yield return MoveEyes(aside, aside, MirrorOneEyeTime);
+            yield return MoveEyes(aside, Vector2.zero, MirrorSlideTime);
+            yield return MoveEyes(Vector2.zero, Vector2.zero, stay);
+            yield return MoveEyes(Vector2.zero, below, MirrorSinkTime);
 
             mirrorEyes.enabled = false;
             SetEyes(0f);
+            mirrorEyes.transform.position = mirrorEyesHome;
             isBusy = false;
+        }
+
+        // 눈가를 from에서 to로 seconds 동안 옮긴다. 거울 가운데에서 떨어진 정도로 준다. 돌아보면 그만둔다.
+        IEnumerator MoveEyes(Vector2 from, Vector2 to, float seconds)
+        {
+            for (float t = 0f; t < seconds && turn.IsFront; t += Time.deltaTime)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, t / seconds);
+                mirrorEyes.transform.position = mirrorEyesHome + Vector2.Lerp(from, to, k);
+                yield return null;
+            }
+            mirrorEyes.transform.position = mirrorEyesHome + to;
         }
 
         void SetEyes(float alpha)
@@ -389,7 +411,6 @@ namespace MergeDrop
             yield return new WaitForSeconds(AfterDarkTime);
             Clear();
         }
-
         // 빈 길을 충분히 볼 때까지 기다린다. 그 전에 돌아서면 다음에 돌아볼 때 다시 시작한다.
         IEnumerator WatchEmptyRoad()
         {
@@ -407,6 +428,7 @@ namespace MergeDrop
         {
             Vector2 center = MirrorPlace * viewHeight;
             Vector2 size = MirrorSize * viewHeight;
+            mirrorSize = size;
 
             mirrorFrame = CreatePart("MirrorFrame", ShapeFactory.Square, MirrorOrder);
             mirrorFrame.transform.position = center;
@@ -438,6 +460,7 @@ namespace MergeDrop
             float faceHeight = bounds.y * scale;
             mirrorEyes.transform.localScale = new Vector3(scale, scale, 1f);
             mirrorEyes.transform.position = center - new Vector2(0f, (0.5f - EyeLine) * faceHeight);
+            mirrorEyesHome = mirrorEyes.transform.position;
         }
 
         SpriteRenderer CreatePart(string partName, Sprite sprite, int sortingOrder)

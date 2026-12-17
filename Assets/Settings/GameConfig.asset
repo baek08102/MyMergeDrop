@@ -155,7 +155,7 @@ MonoBehaviour:
   signalMaxWait: 45
   quietTime: 60
   scareStartTime: 90
-  scareCount: 2
+  scareCount: 3
   scareGap: 60
   scareRandomDelay: 20
   mirrorMinTime: 2

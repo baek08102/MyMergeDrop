@@ -41,7 +41,7 @@ namespace MergeDrop
             else if (game.IsAtRoad)
                 lighter.Hold(PointerWorldPosition(), clickAction.IsPressed());
 
-            if (clickAction.WasPressedThisFrame())
+            if (clickAction.WasPressedThisFrame() && !EventTestMenu.IsPointerOver)
                 HandleClick();
         }
 

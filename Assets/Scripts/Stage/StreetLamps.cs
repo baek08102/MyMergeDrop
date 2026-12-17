@@ -40,7 +40,16 @@ namespace MergeDrop
             public float Brightness = 1f;
             public float? Forced;
             public bool WasOn = true;
+            public float FadeOutAt = float.NegativeInfinity;
+            public float FadeInAt = float.NegativeInfinity;
         }
+
+        // 불이 꺼질 때 잦아드는 시간(초). 처음에 한 번 움찔했다가 다시 뛰고 사그라진다.
+        const float FadeOutSeconds = 0.45f;
+
+        // 다시 켜질 때 가까운 등부터 다음 등까지의 간격과 서서히 밝아지는 시간(초).
+        const float FadeInStep = 0.15f;
+        const float FadeInSeconds = 0.5f;
 
         Lamp[] lamps = System.Array.Empty<Lamp>();
         float blackoutUntil;
@@ -166,15 +175,24 @@ namespace MergeDrop
         /// <summary>한 쌍을 정한 밝기(0~1)로 붙잡아 둔다. 켜짐과 꺼짐, 깜빡임은 그대로 두므로 Release로 풀면 원래대로 보인다.</summary>
         public void Force(int number, float brightness)
         {
-            if (TryGet(number, out var lamp))
-                lamp.Forced = brightness;
+            if (!TryGet(number, out var lamp))
+                return;
+
+            // 환하던 불을 끄면 바로 꺼지지 않고 한 번 움찔한 뒤 잦아든다.
+            bool wasShining = lamp.Brightness > 0.5f && lamp.Forced != 0f;
+            if (brightness <= 0f && wasShining)
+                lamp.FadeOutAt = Time.time;
+            lamp.Forced = brightness;
         }
 
-        /// <summary>붙잡아 둔 밝기를 모두 푼다.</summary>
+        /// <summary>붙잡아 둔 밝기를 모두 푼다. 가까운 가로등부터 차례로 서서히 켜진다.</summary>
         public void Release()
         {
-            foreach (var lamp in lamps)
-                lamp.Forced = null;
+            for (int i = 0; i < lamps.Length; i++)
+            {
+                lamps[i].Forced = null;
+                lamps[i].FadeInAt = Time.time + (lamps.Length - 1 - i) * FadeInStep;
+            }
         }
 
         /// <summary>모두 켜고 깜빡임과 정전을 멈춘다.</summary>
@@ -182,6 +200,8 @@ namespace MergeDrop
         {
             blackoutUntil = 0f;
             Release();
+            foreach (var lamp in lamps)
+                lamp.FadeInAt = float.NegativeInfinity;
             for (int number = 1; number <= Count; number++)
                 TurnOn(number);
         }
@@ -208,7 +228,7 @@ namespace MergeDrop
             for (int number = 1; number <= Count; number++)
             {
                 var lamp = lamps[number - 1];
-                lamp.Brightness = CurrentBrightness(lamp);
+                lamp.Brightness = CurrentBrightness(lamp) * Fade(lamp);
                 lamp.Glow.color = new Color(1f, 1f, 1f, lamp.Brightness);
 
                 bool isOn = IsOn(lamp);
@@ -245,10 +265,33 @@ namespace MergeDrop
             return Mathf.Clamp01(light);
         }
 
+        // 꺼질 때와 다시 켜질 때의 밝기 비율.
+        static float Fade(Lamp lamp)
+        {
+            if (lamp.Forced.HasValue)
+                return 1f;
+
+            float t = (Time.time - lamp.FadeInAt) / FadeInSeconds;
+            if (t < 0f)
+                return 0f;
+            return t < 1f ? Mathf.SmoothStep(0f, 1f, t) : 1f;
+        }
+
         float CurrentBrightness(Lamp lamp)
         {
             if (Time.time < blackoutUntil)
                 return 0f;
+            if (lamp.Forced == 0f)
+            {
+                float t = (Time.time - lamp.FadeOutAt) / FadeOutSeconds;
+                if (t < 0.25f)
+                    return Mathf.Lerp(1f, 0.15f, t / 0.25f);
+                if (t < 0.35f)
+                    return 0.9f;
+                if (t < 1f)
+                    return 0.9f * (1f - (t - 0.35f) / 0.65f) * (1f - (t - 0.35f) / 0.65f);
+                return 0f;
+            }
             if (lamp.Forced.HasValue)
                 return lamp.Forced.Value;
             if (Time.time >= lamp.FlickerUntil)

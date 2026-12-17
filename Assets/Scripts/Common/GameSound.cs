@@ -44,6 +44,8 @@ namespace MergeDrop
         AudioSource lighterLoop;
         AudioSource darkDrone;
         AudioSource ghostWhisper;
+        float whisperTime;
+        float whisperLength;
         AudioSource footstep;
         AudioSource breath;
         AudioSource knock;
@@ -150,14 +152,29 @@ namespace MergeDrop
             Play(breath, config.BreathSound, SignalVolume);
         }
 
-        /// <summary>등 뒤에서 들리는 짧은 속삭임.</summary>
+        /// <summary>심지에 불씨만 튀고 붙지 않는 치익 소리.</summary>
+        public void CandleFizzle() => Play(effect, config.CandleSputterSound);
+
+        /// <summary>등 뒤에서 들리는 짧은 속삭임. 오른쪽 뒤에서 시작해 차 뒤로 돌아 왼쪽 귀 옆에서 끝난다.</summary>
         public bool TryWhisperBehind()
         {
             if (config.GhostWhisperSound.Clip == null)
                 return false;
 
+            whisperLength = config.GhostWhisperSound.Clip.length;
+            whisperTime = 0f;
+            MoveWhisper(0f);
             Play(ghostWhisper, config.GhostWhisperSound);
             return true;
+        }
+
+        // 속삭임의 자리. 오른쪽 뒤에서 멀게, 차에 가려 작게, 왼쪽 귀 옆에서 크게.
+        void MoveWhisper(float progress)
+        {
+            ghostWhisper.panStereo = Mathf.Lerp(0.8f, -0.85f, progress);
+            ghostWhisper.volume = progress < 0.5f
+                ? Mathf.Lerp(0.6f, 0.3f, progress * 2f)
+                : Mathf.Lerp(0.3f, 1f, (progress - 0.5f) * 2f);
         }
 
         /// <summary>어깨를 툭툭 치는 소리. 따로 만든 소리가 없으면 유리 두드리는 소리를 낮춰 낸다.</summary>
@@ -246,6 +263,12 @@ namespace MergeDrop
 
         void Update()
         {
+            if (whisperTime < whisperLength)
+            {
+                whisperTime += Time.deltaTime;
+                MoveWhisper(Mathf.Clamp01(whisperTime / whisperLength));
+            }
+
             if (IsQuiet || IsHushed)
                 CutAmbience();
             else

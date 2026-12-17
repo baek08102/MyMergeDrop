@@ -90,8 +90,15 @@ namespace MergeDrop
             else if ((wait -= Time.deltaTime) <= 0f)
                 BeginFlicker();
 
-            if (clickAction.WasPressedThisFrame())
+            if (clickAction.WasPressedThisFrame() && !EventTestMenu.IsPointerOver)
                 SceneFlow.GoToGame();
+        }
+
+        /// <summary>기다리지 않고 가로등 아래 귀신을 보여 준다.</summary>
+        public void ShowGhostNow()
+        {
+            if (!isFlickering)
+                BeginFlicker();
         }
 
         // 아무도 없던 가로등 아래에 귀신이 깜빡 선다. 가끔은 이쪽을 보고 있다.
