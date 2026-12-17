@@ -112,7 +112,7 @@ namespace MergeDrop
             jumpScare.Init(config, cam, sound, shake);
 
             hauntings = CreateChild<Hauntings>("Hauntings");
-            hauntings.Init(config, turn, ghost, candle, stage, sound);
+            hauntings.Init(config, turn, ghost, candle, stage, sound, shake);
 
             spawner = CreateChild<CellSpawner>("Cells");
             spawner.Init(config, cellPrefab);

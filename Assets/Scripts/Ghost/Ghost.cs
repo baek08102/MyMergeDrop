@@ -38,8 +38,15 @@ namespace MergeDrop
         const float LighterNearDepth = 0.95f;
         const float LighterStrength = 0.5f;
 
-        // 가드레일 쪽으로 비켜 선 정도. 깊이 1에서 화면 높이에 대한 비율이고, 멀수록 가운데로 모인다.
-        const float RailSide = 0.3f;
+        // 돌아볼 때마다 바뀌는 서 있는 자리와 몸의 기울기. 자리는 도로 가운데에서 오른쪽(가드레일 쪽)으로 비켜 선 정도로,
+        // 깊이 1에서 화면 높이에 대한 비율이고 멀수록 가운데로 모인다. 기울기는 발끝을 축으로 한 각도(도)다.
+        static readonly (float side, float tilt)[] Stances =
+        {
+            (0.3f, -4f),
+            (0.16f, 3f),
+            (0.34f, -7f),
+            (0.08f, 5f),
+        };
 
         // 발소리를 내는 걸음. 한 걸음 중 이 비율이 지나면 발을 디딘다.
         const float MovePart = 0.65f;
@@ -193,14 +200,15 @@ namespace MergeDrop
         void DrawBody()
         {
             bool isFront = DrawnDistance <= config.GhostFrontDistance;
-            var poses = config.GhostRoadPoses;
-            figure.sprite = isFront ? config.GhostBodyFront
-                : poses.Length > 0 ? poses[poseIndex % poses.Length] : config.GhostBodyBack;
+            figure.sprite = isFront ? config.GhostBodyFront : config.GhostBodyBack;
             float height = DrawnDepth * Mathf.Lerp(NearHeight, FarHeight, DrawnDistance) * stage.ViewHeight;
             transform.localScale = new Vector3(height, height, 1f);
-            // 등을 보이는 동안은 오른쪽 가드레일을 타고 온다. 정면을 볼 때는 도로 가운데로 나와 있다.
-            float side = isFront ? 0f : RailSide * DrawnDepth * stage.ViewHeight;
-            transform.SetPositionAndRotation(new Vector3(stage.RoadX + side, stage.RoadY(DrawnDepth), 0f), Quaternion.identity);
+            // 등을 보이는 동안은 오른쪽 가드레일을 타고 오며, 돌아볼 때마다 다른 자리에 다르게 기울어 서 있다.
+            // 정면을 볼 때는 도로 가운데로 나와 똑바로 선다.
+            var stance = Stances[poseIndex % Stances.Length];
+            float side = isFront ? 0f : stance.side * DrawnDepth * stage.ViewHeight;
+            float tilt = isFront ? 0f : stance.tilt;
+            transform.SetPositionAndRotation(new Vector3(stage.RoadX + side, stage.RoadY(DrawnDepth), 0f), Quaternion.Euler(0f, 0f, tilt));
         }
 
         // 코앞에서는 흔들림 없이 초 옆에 멈춰 선 얼굴이다.
