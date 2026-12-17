@@ -227,8 +227,11 @@ namespace MergeDrop
         [Tooltip("여의주가 완성된 뒤 퇴마 주문을 다 채워야 하는 제한 시간(초). 넘기면 귀신이 덮친다")]
         [SerializeField, Min(1f)] float riteTime = 5f;
 
-        [Tooltip("퇴마 주문. 여의주를 한 번 클릭할 때마다 한 글자씩 뜨고, 글자 수가 곧 클릭 횟수다")]
+        [Tooltip("퇴마 주문. 여의주를 한 번 클릭할 때마다 한 글자씩 뜬다. 클릭 횟수가 더 많으면 처음부터 되풀이한다")]
         [SerializeField] string riteSpell = "急急如律令";
+
+        [Tooltip("주문을 다 채우는 데 필요한 클릭 횟수")]
+        [SerializeField, Min(1)] int riteClicks = 10;
 
         [Header("촛불을 방해하는 일")]
         [Tooltip("두 번째부터 촛불을 붙일 때, 라이터 불씨만 튀고 붙지 않을 확률. 두 번 연달아 안 붙지는 않는다")]
@@ -597,6 +600,7 @@ namespace MergeDrop
         public float GhostPushTime => ghostPushTime;
         public float RiteTime => riteTime;
         public string RiteSpell => riteSpell;
+        public int RiteClicks => riteClicks;
         public float CandleFizzleChance => candleFizzleChance;
         public float GustMinWait => gustMinWait;
         public float GustMaxWait => gustMaxWait;

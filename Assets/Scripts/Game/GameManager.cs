@@ -152,7 +152,7 @@ namespace MergeDrop
             jumpScare.Init(config, cam, sound, shake);
 
             rite = CreateChild<FinalRite>("FinalRite");
-            rite.Init(config, cam, sound, shake, danger);
+            rite.Init(config, cam, sound, shake, turn, danger);
             rite.Succeeded += () => EndGame(GameState.Cleared);
             rite.Failed += () => EndGame(GameState.GameOver);
 
