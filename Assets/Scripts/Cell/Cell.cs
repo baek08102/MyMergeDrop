@@ -111,9 +111,12 @@ namespace MergeDrop
         void FitOutline(Sprite sprite, float diameter)
         {
             sprite.GetPhysicsShape(0, outlinePoints);
+            ConvexOutline.Simplify(outlinePoints);
             for (int i = 0; i < outlinePoints.Count; i++)
                 outlinePoints[i] *= diameter;
 
+            // 켜져 있으면 윤곽을 삼각형으로 잘게 나눈다.
+            outline.useDelaunayMesh = false;
             outline.pathCount = 1;
             outline.SetPath(0, outlinePoints);
         }
