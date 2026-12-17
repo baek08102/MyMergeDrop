@@ -20,6 +20,9 @@ namespace MergeDrop
         const float ArrowWidth = 2f;
         const float NameHeight = 1.4f;
         const float RowGap = 1.6f;
+
+        // 긴 이름을 줄일 때 이름 칸 너비 중 글자가 쓰는 비율.
+        const float FitMargin = 0.92f;
         const float ButtonWidth = 9f;
         const float ButtonHeight = 2.4f;
 
@@ -30,7 +33,9 @@ namespace MergeDrop
         GameManager game;
         float savedTimeScale = 1f;
         bool isLeaving;
-        GUIStyle nameStyle;
+        // 무구마다 이름 칸에 맞춘 글자 모양. 칸에 들어가는 이름은 기본 크기, 긴 이름만 작아진다.
+        GUIStyle[] nameStyles;
+        int styledSize;
         GUIStyle arrowStyle;
         GUIStyle buttonStyle;
 
@@ -131,7 +136,7 @@ namespace MergeDrop
                 GUI.color = prevColor;
 
                 ScreenText.Draw(new Rect(x - arrowWidth * 0.5f, y + itemSize, itemSize + arrowWidth, unit * NameHeight),
-                    config.Name(level), nameStyle, Color.white);
+                    config.Name(level), nameStyles[level - 1], Color.white);
 
                 if (level < count)
                     ScreenText.Draw(new Rect(x + itemSize, y, arrowWidth, itemSize), "→", arrowStyle, Color.white);
@@ -156,16 +161,32 @@ namespace MergeDrop
         void EnsureStyles(float unit)
         {
             int nameSize = Mathf.RoundToInt(unit * 0.9f);
-            if (nameStyle != null && nameStyle.fontSize == nameSize)
+            if (nameStyles != null && nameStyles.Length == config.MaxLevel && styledSize == nameSize)
                 return;
 
-            nameStyle = ScreenText.CreateStyle(config.Font, nameSize, TextAnchor.UpperCenter);
+            styledSize = nameSize;
+            float slotWidth = unit * (ItemSize + ArrowWidth);
+            nameStyles = new GUIStyle[config.MaxLevel];
+            for (int level = 1; level <= config.MaxLevel; level++)
+                nameStyles[level - 1] = CreateFittedStyle(config.Name(level), nameSize, slotWidth);
+
             arrowStyle = ScreenText.CreateStyle(config.Font, unit * 1.4f, TextAnchor.MiddleCenter);
             buttonStyle = new GUIStyle(GUI.skin.button)
             {
                 font = config.Font,
                 fontSize = Mathf.RoundToInt(unit * 1.2f),
             };
+        }
+
+        // 이름이 칸 너비를 넘으면 넘는 만큼 글자를 줄인다. 그림자가 옆으로 비켜 그려지는 몫도 남긴다.
+        GUIStyle CreateFittedStyle(string text, int size, float width)
+        {
+            var style = ScreenText.CreateStyle(config.Font, size, TextAnchor.UpperCenter);
+            float usable = width * FitMargin;
+            float textWidth = style.CalcSize(new GUIContent(text)).x;
+            if (textWidth > usable)
+                style.fontSize = Mathf.Max(1, Mathf.FloorToInt(size * usable / textWidth));
+            return style;
         }
     }
 }

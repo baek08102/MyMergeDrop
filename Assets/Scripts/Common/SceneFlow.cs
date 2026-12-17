@@ -133,10 +133,11 @@ namespace MergeDrop
 
         void OnGUI()
         {
+            // 그리는 순서는 Repaint보다 앞선 이벤트에서 정해지므로, 그리지 않는 이벤트에서도 늘 먼저 정한다.
+            GUI.depth = GuiDepth;
             if (darkness <= 0f || Event.current.type != EventType.Repaint)
                 return;
 
-            GUI.depth = GuiDepth;
             var prevColor = GUI.color;
             GUI.color = new Color(0f, 0f, 0f, darkness);
             GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
