@@ -6,6 +6,7 @@ namespace MergeDrop
     /// <summary>
     /// 등 뒤의 길 끝에서 다가오는 귀신. 남은 거리를 계산하고, 거리에 맞는 정지 그림을 거리에 맞는 자리와 크기로 그린다.
     /// 걷는 모습은 보여 주지 않는다. 보고 있는 동안은 그 자리에 가만히 서 있고, 다시 돌아볼 때마다 더 가까이 서 있다.
+    /// 밝은 촛불 아래에서 쳐다보면 움찔하며 한 걸음씩 뒷걸음질한다.
     /// 멀리서는 뒷모습, 중간에서는 정면 전신, 코앞에서는 초 옆으로 비켜선 얼굴이다.
     /// 가로등과 촛불, 라이터의 빛을 받고, 불이 모두 꺼지면 보이지 않는다.
     /// </summary>
@@ -58,6 +59,11 @@ namespace MergeDrop
         // 가장 밝은 가로등이 이보다 어두우면 흐려지고, 모두 꺼지면 사라진다.
         const float VisibleBrightness = 0.3f;
 
+        // 뒷걸음질할 때 움찔하는 시간, 어두워지는 정도, 옆으로 떨리는 폭(화면 높이 비율).
+        const float FlinchTime = 0.18f;
+        const float FlinchDim = 0.45f;
+        const float FlinchShake = 0.006f;
+
         GameConfig config;
         StageManager stage;
         Candle candle;
@@ -68,6 +74,9 @@ namespace MergeDrop
         int poseIndex;
         bool isHidden;
         bool isWatched;
+        float pushTimer;
+        float flinchLeft;
+        Vector3 drawnPosition;
 
         /// <summary>남은 거리. 1이면 가장 멀고 0이면 도착.</summary>
         public float Distance { get; private set; }
@@ -105,6 +114,9 @@ namespace MergeDrop
 
         /// <summary>다가오다 발을 디딘 순간. 모습은 안 보여도 발소리는 난다.</summary>
         public event Action Stepped;
+
+        /// <summary>쳐다보는 눈길에 밀려 한 걸음 뒷걸음질한 순간.</summary>
+        public event Action SteppedBack;
 
         /// <summary>지금 서 있는 것으로 보이는 도로 위 깊이. 1이 화면 바로 앞이고, 작을수록 멀다.</summary>
         public float Depth => Mathf.Lerp(NearDepth, FarDepth, shownDistance);
@@ -146,8 +158,29 @@ namespace MergeDrop
         /// <summary>단번에 amount만큼 다가온다.</summary>
         public void Leap(float amount) => SetDistance(Distance - amount);
 
-        /// <summary>amount만큼 뒤로 물러난다. 처음 자리보다 멀리 가지는 않는다.</summary>
-        public void Retreat(float amount) => SetDistance(Distance + amount);
+        /// <summary>
+        /// 쳐다보는 눈길에 amount만큼 밀려난다. 처음 자리보다 멀리 가지는 않는다.
+        /// 보고 있어도 그림이 걸음 간격마다 새 자리로 물러나며 움찔한다.
+        /// </summary>
+        public void Push(float amount)
+        {
+            SetDistance(Distance + amount);
+            pushTimer += Time.deltaTime;
+            if (pushTimer < config.GhostPushStep)
+                return;
+
+            pushTimer = 0f;
+            if (Distance <= shownDistance)
+                return;
+
+            shownDistance = Distance;
+            flinchLeft = FlinchTime;
+            Draw();
+            SteppedBack?.Invoke();
+        }
+
+        /// <summary>보고 있어도 그림을 지금 실제 자리로 옮긴다.</summary>
+        public void ShowAtPlace() => MoveToPlace();
 
         public void SetDistance(float distance)
         {
@@ -208,7 +241,8 @@ namespace MergeDrop
             var stance = Stances[poseIndex % Stances.Length];
             float side = isFront ? 0f : stance.side * DrawnDepth * stage.ViewHeight;
             float tilt = isFront ? 0f : stance.tilt;
-            transform.SetPositionAndRotation(new Vector3(stage.RoadX + side, stage.RoadY(DrawnDepth), 0f), Quaternion.Euler(0f, 0f, tilt));
+            drawnPosition = new Vector3(stage.RoadX + side, stage.RoadY(DrawnDepth), 0f);
+            transform.SetPositionAndRotation(drawnPosition, Quaternion.Euler(0f, 0f, tilt));
         }
 
         // 코앞에서는 흔들림 없이 초 옆에 멈춰 선 얼굴이다.
@@ -220,9 +254,8 @@ namespace MergeDrop
 
             float scale = FaceHeight * stage.ViewHeight / figure.sprite.bounds.size.y;
             transform.localScale = new Vector3(scale, scale, 1f);
-            transform.SetPositionAndRotation(
-                new Vector3(stage.RoadX + FacePlace.x * stage.ViewHeight, FacePlace.y * stage.ViewHeight, 0f),
-                Quaternion.identity);
+            drawnPosition = new Vector3(stage.RoadX + FacePlace.x * stage.ViewHeight, FacePlace.y * stage.ViewHeight, 0f);
+            transform.SetPositionAndRotation(drawnPosition, Quaternion.identity);
         }
 
         // 가로등과 촛불, 라이터가 Update에서 밝기를 정한 뒤에 받아 쓴다.
@@ -237,6 +270,17 @@ namespace MergeDrop
             float visible = Mathf.Max(lampsOn, fireLight);
             if (IsFaceShown)
                 light = Mathf.Max(light, FaceAmbient * visible);
+
+            // 뒷걸음질하는 순간 짧게 어두워지며 옆으로 떨린다.
+            float flinch = 0f;
+            if (flinchLeft > 0f)
+            {
+                flinchLeft -= Time.deltaTime;
+                flinch = Mathf.Clamp01(flinchLeft / FlinchTime);
+                light *= 1f - FlinchDim * flinch;
+            }
+            transform.position = drawnPosition
+                + Vector3.right * (Mathf.Sin(Time.time * 70f) * FlinchShake * flinch * stage.ViewHeight);
 
             var color = StreetLamps.LightColor.linear * light;
             color = color.gamma;

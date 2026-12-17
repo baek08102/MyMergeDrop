@@ -14,6 +14,9 @@ namespace MergeDrop
         // 가장 멀 때의 발소리 크기. 코앞이면 1.
         const float FarFootstep = 0.12f;
 
+        // 뒷걸음질하는 발소리의 크기.
+        const float BackFootstep = 0.35f;
+
         // 남은 거리가 이 값 이하일 때부터 난다.
         const float BreathDistance = 0.5f;
         const float KnockDistance = 0.2f;
@@ -143,6 +146,16 @@ namespace MergeDrop
             float closeness = 1f - distance;
             footstep.pitch = Mathf.Lerp(1.1f, 0.8f, closeness) * Random.Range(0.95f, 1.05f);
             Play(footstep, config.FootstepSound, Mathf.Lerp(FarFootstep, 1f, closeness * closeness));
+        }
+
+        /// <summary>쳐다보는 눈길에 밀려 한 걸음 뒷걸음질할 때 나는 낮고 작은 발소리.</summary>
+        public void FootstepBack()
+        {
+            if (IsQuiet || IsHushed)
+                return;
+
+            footstep.pitch = 0.7f * Random.Range(0.95f, 1.05f);
+            Play(footstep, config.FootstepSound, BackFootstep);
         }
 
         /// <summary>바로 등 뒤에서 나는 숨소리.</summary>

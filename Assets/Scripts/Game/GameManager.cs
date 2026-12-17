@@ -37,6 +37,11 @@ namespace MergeDrop
         float endedAt;
         float blackoutDistance;
         int configVersion;
+        // 처음 꺼진 촛불을 다시 붙인 뒤, 밀려나는 귀신을 보게 붙잡아 두는 남은 시간.
+        float firstPushLeft;
+        // 플레이어가 직접 밀어낸 거리의 합. 처음 붙잡아 둔 동안은 세지 않는다.
+        float playerPushed;
+        float mutterStartedAt = -1f;
 
         public int Score { get; private set; }
         public GameState State { get; private set; } = GameState.Intro;
@@ -52,6 +57,21 @@ namespace MergeDrop
 
         /// <summary>시작하기 전에 트렁크를 보고 있어, 돌아보는 키를 알려 줘야 하는지.</summary>
         public bool NeedsLookBackHint => State == GameState.Intro && turn.IsFront;
+
+        /// <summary>
+        /// 무당의 혼잣말 "눈 떼면 안 돼…"를 얼마나 또렷하게 보일지. 0이면 안 보인다.
+        /// 밀어내기를 거의 안 쓰는데 귀신이 가까이 오면 한 판에 한 번 나온다.
+        /// </summary>
+        public float MutterAlpha
+        {
+            get
+            {
+                if (mutterStartedAt < 0f || State > GameState.Playing)
+                    return 0f;
+                float left = config.MutterShowTime - (Time.time - mutterStartedAt);
+                return Mathf.Clamp01(left);
+            }
+        }
 
         /// <summary>눈을 깜빡여 가리면 안 되는 동안인지.</summary>
         public bool IsBlinkHeld => !CanHaunt;
@@ -93,6 +113,7 @@ namespace MergeDrop
             candle.Lit += sound.CandleLit;
             candle.WentOut += PutOutLamps;
             candle.WentOut += sound.CandleOut;
+            candle.Lit += OnCandleLit;
 
             CreateChild<CandleLight>("CandleLight").Init(config, candle, stage.Trunk, stage.BoxCenter);
 
@@ -104,6 +125,7 @@ namespace MergeDrop
             ghost = CreateChild<Ghost>("Ghost");
             ghost.Init(config, stage, candle, lighter);
             ghost.Stepped += sound.Footstep;
+            ghost.SteppedBack += sound.FootstepBack;
 
             danger = CreateChild<DangerOverlay>("DangerOverlay");
             danger.Init(config, cam, turn);
@@ -167,8 +189,11 @@ namespace MergeDrop
         void Play()
         {
             // 트렁크 안에서 일이 벌어지면, 이미 돌아선 뒤에는 다시 뒤를 볼 수 없다.
-            // 길에서 얼굴이 나오는 동안은 Space를 떼도 뒤를 본 채로 둔다.
-            turn.WantsBack = (IsLookingBack || hauntings.HoldsBack) && (!hauntings.IsInTrunk || turn.IsBack);
+            // 길에서 얼굴이 나오는 동안과, 처음 귀신을 밀어내는 동안은 Space를 떼도 뒤를 본 채로 둔다.
+            if (firstPushLeft > 0f)
+                firstPushLeft -= Time.deltaTime;
+            bool holdsBack = hauntings.HoldsBack || firstPushLeft > 0f;
+            turn.WantsBack = (IsLookingBack || holdsBack) && (!hauntings.IsInTrunk || turn.IsBack);
             dropper.IsActive = IsAtTrunk;
 
             candle.Tick(Time.deltaTime, lighter.IsTouchingCandle);
@@ -179,6 +204,7 @@ namespace MergeDrop
             if (!hauntings.IsHolding && !hauntings.IsInTrunk)
                 MoveGhost();
             ShowGhostDistance(ghost.Distance);
+            CheckMutter();
 
             if (overTimer >= config.OverLimit || ghost.HasArrived)
                 EndGame(GameState.GameOver);
@@ -193,7 +219,8 @@ namespace MergeDrop
             stage.ShowDanger(anyOver, Mathf.Clamp01(overTimer / config.OverLimit));
         }
 
-        // 촛불이 꺼지면 다가오고, 약하면 천천히 다가오고, 밝으면 물러난다. 첫 촛불 동안은 움직이지 않는다.
+        // 촛불이 꺼지면 다가오고, 약하면 천천히 다가온다. 밝으면 그 자리에 서 있다가, 쳐다보고 있으면 밀려난다.
+        // 첫 촛불 동안은 움직이지 않는다.
         void MoveGhost()
         {
             if (!candle.IsLit)
@@ -202,10 +229,40 @@ namespace MergeDrop
                 return;
             else if (candle.Strength < config.GhostWeakLight)
                 ghost.Approach(Time.deltaTime * WeakLightPace);
-            // 뒷걸음질하는 모습은 보이지 않게 한다.
-            else if (turn.IsFront)
-                ghost.Retreat(Time.deltaTime / config.GhostRetreatTime);
+            else if (turn.IsBack)
+                PushGhost();
         }
+
+        void PushGhost()
+        {
+            bool isFirst = firstPushLeft > 0f;
+            float before = ghost.Distance;
+            ghost.Push(Time.deltaTime / config.GhostPushTime * (isFirst ? config.GhostFirstPushBoost : 1f));
+            if (!isFirst)
+                playerPushed += ghost.Distance - before;
+        }
+
+        // 퍼즐 중 처음 꺼진 촛불을 다시 붙이면, 귀신을 중간 거리에 세워 두고 밀려나는 모습을 꼭 보게 한다.
+        void OnCandleLit()
+        {
+            if (State != GameState.Playing || candle.LitCount != 2 || hauntings.IsHolding)
+                return;
+
+            if (ghost.Distance > config.GhostFirstPullDistance)
+                ghost.SetDistance(config.GhostFirstPullDistance);
+            ghost.ShowAtPlace();
+            firstPushLeft = config.GhostFirstHoldTime;
+        }
+
+        // 밀어내기를 거의 안 쓰는데 귀신이 가까이 오면, 한 판에 한 번 혼잣말을 띄운다.
+        void CheckMutter()
+        {
+            if (mutterStartedAt < 0f && playerPushed < config.MutterPushedLimit && ghost.Distance < config.MutterDistance)
+                ShowMutter();
+        }
+
+        /// <summary>혼잣말을 지금 띄운다. 이벤트 시험 메뉴에서도 부른다.</summary>
+        public void ShowMutter() => mutterStartedAt = Time.time;
 
         // 남은 거리에 맞춰 가로등, 소리, 떨림, 붉은 빛을 바꾼다. 조각과 조작은 건드리지 않는다.
         void ShowGhostDistance(float distance)
