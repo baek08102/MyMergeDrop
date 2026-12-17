@@ -104,6 +104,11 @@ namespace MergeDrop
         static void DrawGame(GameManager game)
         {
             GUILayout.Label($"상태 {game.State}");
+            if (game.State == GameState.Rite)
+            {
+                GUILayout.Label("여의주를 클릭해 주문을 채운다.");
+                return;
+            }
             if (game.State != GameState.Playing)
             {
                 GUILayout.Label("퍼즐이 시작되면 버튼이 나온다.");
@@ -221,6 +226,8 @@ namespace MergeDrop
                 }
             }
 
+            if (GUILayout.Button("여의주 장면 바로 보기"))
+                game.StartRiteNow();
             if (GUILayout.Button("게임오버 바로 보기"))
                 game.EndGame(GameState.GameOver);
         }

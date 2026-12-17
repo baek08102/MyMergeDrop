@@ -14,6 +14,9 @@ namespace MergeDrop
         // 가장 멀 때의 발소리 크기. 코앞이면 1.
         const float FarFootstep = 0.12f;
 
+        // 퇴마 주문 글자마다 징 소리가 높아지는 반음 수.
+        const float RiteToneStep = 2f;
+
         // 뒷걸음질하는 발소리의 크기.
         const float BackFootstep = 0.35f;
 
@@ -125,6 +128,16 @@ namespace MergeDrop
             source.Stop();
             source.pitch = Mathf.Pow(2f, (FirstMergeTone - MergeToneStep * (newLevel - 2)) / 12f);
             Play(source, config.MergeSound);
+        }
+
+        /// <summary>퇴마 주문 글자를 하나 채울 때의 징 소리. count번째 글자일수록 높아진다.</summary>
+        public void RiteStrike(int count)
+        {
+            var source = merges[nextMerge];
+            nextMerge = (nextMerge + 1) % merges.Length;
+            source.Stop();
+            source.pitch = Mathf.Pow(2f, (count - 1) * RiteToneStep / 12f);
+            Play(source, config.GongSound);
         }
 
         /// <summary>무구가 타는 소리.</summary>

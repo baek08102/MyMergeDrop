@@ -49,6 +49,8 @@ namespace MergeDrop
         {
             if (game.IsAtTrunk)
                 dropper.TryDrop();
+            else if (game.IsInRite)
+                game.StrikeRite(PointerWorldPosition());
             else if (game.CanRestart)
                 SceneFlow.GoToTitle();
         }

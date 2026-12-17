@@ -72,8 +72,7 @@ namespace MergeDrop
         // 길의 소리 신호는 트렁크 쪽보다 드물게 난다.
         const float RoadSignalSlowness = 1.5f;
 
-        // 길의 신호가 바람일 확률과, 발자국이 나오는 가장 가까운 귀신 거리.
-        const float GustChance = 0.35f;
+        // 발자국이 나오는 가장 가까운 귀신 거리.
         const float SplashMinDistance = 0.4f;
 
         // 룸미러의 귀신이 올라오고, 한쪽 눈으로 멈추고, 옆으로 빼고, 가라앉는 시간(초).
@@ -98,7 +97,6 @@ namespace MergeDrop
         SpriteRenderer mirrorGlass;
         SpriteRenderer mirrorEyes;
         RoadSplashes splashes;
-        bool gusted;
         Vector2 mirrorEyesHome;
         Vector2 mirrorSize;
         bool isBusy;
@@ -172,10 +170,10 @@ namespace MergeDrop
         public void Begin()
         {
             Stop();
-            gusted = false;
             StartCoroutine(Signals());
             StartCoroutine(Director());
             StartCoroutine(RoadSignals());
+            StartCoroutine(Gusts());
         }
 
         /// <summary>모두 멈추고 치운다.</summary>
@@ -300,17 +298,27 @@ namespace MergeDrop
             }
         }
 
-        // 길을 보는 동안 가끔 빈 길에 발자국 물 튐이 다가오고, 한 판에 한 번은 바람에 촛불이 찢겨 꺼진다.
+        // 길을 보는 동안 가끔 빈 길에 발자국 물 튐이 다가온다.
         IEnumerator RoadSignals()
         {
             while (true)
             {
                 yield return new WaitForSeconds(Random.Range(config.SignalMinWait, config.SignalMaxWait) * RoadSignalSlowness);
                 yield return new WaitUntil(() => !isBusy && turn.IsBack);
-                if (!gusted && candle.IsLit && Random.value < GustChance)
-                    yield return Gust();
-                else if (ghost.Distance > SplashMinDistance)
+                if (ghost.Distance > SplashMinDistance)
                     yield return Footsteps();
+            }
+        }
+
+        // 두 번째 촛불부터 틈틈이 바람이 불어 촛불을 꺼뜨린다. 트렁크를 보고 있어도 분다.
+        IEnumerator Gusts()
+        {
+            while (true)
+            {
+                yield return new WaitUntil(() => candle.IsLit && candle.LitCount >= 2);
+                yield return new WaitForSeconds(Random.Range(config.GustMinWait, config.GustMaxWait));
+                yield return new WaitUntil(() => !isBusy && candle.IsLit);
+                yield return Gust();
             }
         }
 
@@ -324,7 +332,6 @@ namespace MergeDrop
         // 왼쪽 귀 가까이 숨을 훅 부는 소리가 나고 촛불이 오른쪽으로 찢겨 꺼진다.
         IEnumerator Gust()
         {
-            gusted = true;
             sound.BreatheBehind();
             candle.Gust();
             yield return null;

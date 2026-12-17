@@ -104,8 +104,8 @@ namespace MergeDrop
             for (int i = 0; i < sparks.Length; i++)
                 sparks[i] = Create($"Spark{i}", ShapeFactory.Circle, BodyOrder + 2);
 
-            // 두 번째나 세 번째로 붙일 때 한 번은 불씨만 튄다.
-            fizzleOn = UnityEngine.Random.Range(2, 4);
+            // 첫 촛불은 늘 붙는다. 그 뒤로는 붙일 때마다 정한 확률로 불씨만 튄다.
+            fizzleOn = 0;
 
             Place(body, new Vector2(0f, PictureHeight * 0.5f) * viewHeight, SizeOf(body.sprite, PictureHeight * viewHeight));
             Draw();
@@ -216,8 +216,12 @@ namespace MergeDrop
             if (left < 1f)
                 LitCount++;
             left = 1f;
-            if (!wasLit)
-                Lit?.Invoke();
+            if (wasLit)
+                return;
+
+            // 다음에 붙일 때 불씨만 튈지 미리 정한다.
+            fizzleOn = UnityEngine.Random.value < config.CandleFizzleChance ? LitCount + 1 : 0;
+            Lit?.Invoke();
         }
 
         void Update()

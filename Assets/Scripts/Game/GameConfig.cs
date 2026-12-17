@@ -111,13 +111,13 @@ namespace MergeDrop
         [SerializeField, Min(1f)] float candleFirstTime = 15f;
 
         [Tooltip("그다음부터 불이 꺼질 때까지의 시간(초)")]
-        [SerializeField, Min(1f)] float candleStartTime = 35f;
+        [SerializeField, Min(1f)] float candleStartTime = 22f;
 
         [Tooltip("오래 버텼을 때 불이 꺼질 때까지의 시간(초)")]
-        [SerializeField, Min(1f)] float candleEndTime = 20f;
+        [SerializeField, Min(1f)] float candleEndTime = 12f;
 
         [Tooltip("불이 켜져 있던 시간이 모두 이만큼(초) 되면 가장 빨리 꺼진다")]
-        [SerializeField, Min(1f)] float candleHasteTime = 240f;
+        [SerializeField, Min(1f)] float candleHasteTime = 180f;
 
         [Tooltip("촛불이 환할 때 무구와 통이 받는 빛의 세기")]
         [SerializeField, Range(0f, 5f)] float candleLightStrength = 2.6f;
@@ -200,7 +200,7 @@ namespace MergeDrop
         [SerializeField, Range(0f, 1f)] float ghostWeakLight = 0.3f;
 
         [Tooltip("촛불이 밝을 때 귀신을 쳐다보고 있으면, 바로 앞에서 처음 자리까지 밀려나는 시간(초)")]
-        [SerializeField, Min(1f)] float ghostPushTime = 20f;
+        [SerializeField, Min(1f)] float ghostPushTime = 60f;
 
         [Tooltip("밀려나는 귀신이 한 걸음씩 뒷걸음질하는 간격(초)")]
         [SerializeField, Min(0.1f)] float ghostPushStep = 0.5f;
@@ -222,6 +222,23 @@ namespace MergeDrop
 
         [Tooltip("혼잣말 글씨가 보이는 시간(초). 마지막 1초 동안 흐려진다")]
         [SerializeField, Min(0.5f)] float mutterShowTime = 3f;
+
+        [Header("여의주 마지막 장면")]
+        [Tooltip("여의주가 완성된 뒤 퇴마 주문을 다 채워야 하는 제한 시간(초). 넘기면 귀신이 덮친다")]
+        [SerializeField, Min(1f)] float riteTime = 5f;
+
+        [Tooltip("퇴마 주문. 여의주를 한 번 클릭할 때마다 한 글자씩 뜨고, 글자 수가 곧 클릭 횟수다")]
+        [SerializeField] string riteSpell = "急急如律令";
+
+        [Header("촛불을 방해하는 일")]
+        [Tooltip("두 번째부터 촛불을 붙일 때, 라이터 불씨만 튀고 붙지 않을 확률. 두 번 연달아 안 붙지는 않는다")]
+        [SerializeField, Range(0f, 1f)] float candleFizzleChance = 0.4f;
+
+        [Tooltip("바람이 불어 촛불이 꺼지는 가장 짧은 간격(초). 퍼즐 중 두 번째 촛불부터, 어디를 보고 있든 분다")]
+        [SerializeField, Min(1f)] float gustMinWait = 30f;
+
+        [Tooltip("바람이 불어 촛불이 꺼지는 가장 긴 간격(초)")]
+        [SerializeField, Min(1f)] float gustMaxWait = 60f;
 
         [Header("등 뒤의 신호와 이상 현상")]
         [Tooltip("숨소리나 어깨를 치는 소리가 나는 가장 짧은 간격(초)")]
@@ -578,6 +595,11 @@ namespace MergeDrop
         public float GhostArriveTime => ghostArriveTime;
         public float GhostWeakLight => ghostWeakLight;
         public float GhostPushTime => ghostPushTime;
+        public float RiteTime => riteTime;
+        public string RiteSpell => riteSpell;
+        public float CandleFizzleChance => candleFizzleChance;
+        public float GustMinWait => gustMinWait;
+        public float GustMaxWait => gustMaxWait;
         public float GhostPushStep => ghostPushStep;
         public float GhostFirstPullDistance => ghostFirstPullDistance;
         public float GhostFirstHoldTime => ghostFirstHoldTime;
