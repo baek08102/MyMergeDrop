@@ -42,6 +42,12 @@ namespace MergeDrop
         const float SparkSize = 0.004f;
         const float SparkTime = 0.45f;
 
+        // 바람에 찢겨 꺼지는 시간(초), 연기가 남는 시간(초)과 높이·오르는 거리(화면 높이 비율).
+        const float TearTime = 0.4f;
+        const float SmokeTime = 1.6f;
+        const float SmokeHeight = 0.12f;
+        const float SmokeRise = 0.02f;
+
         GameConfig config;
         SpriteRenderer body;
         SpriteRenderer flame;
@@ -55,6 +61,9 @@ namespace MergeDrop
         int fizzleOn;
         float sparkAt = float.NegativeInfinity;
         readonly SpriteRenderer[] sparks = new SpriteRenderer[2];
+        SpriteRenderer smoke;
+        float tearAt = -1f;
+        float smokeAt = float.NegativeInfinity;
 
         /// <summary>지금 밝기(0~1). 흔들림까지 들어 있다.</summary>
         public float Brightness { get; private set; }
@@ -90,6 +99,8 @@ namespace MergeDrop
             glow = Create("Glow", config.IncenseGlow, BodyOrder - 1);
             glow.sharedMaterial = config.LampGlowMaterial;
             flame = Create("Flame", config.CandleFlameSprite, BodyOrder + 1);
+            smoke = Create("Smoke", config.CandleSmokeSprite, BodyOrder + 1);
+            smoke.enabled = false;
             for (int i = 0; i < sparks.Length; i++)
                 sparks[i] = Create($"Spark{i}", ShapeFactory.Circle, BodyOrder + 2);
 
@@ -117,6 +128,13 @@ namespace MergeDrop
         /// <summary>seconds 동안 불꽃이 움찔하며 어두워졌다가 다시 밝아진다. 꺼지지는 않는다.</summary>
         public void Flinch(float seconds) => flinchLeft = seconds;
 
+        /// <summary>바람에 불꽃 윗부분부터 찢겨 나가듯 꺼진다.</summary>
+        public void Gust()
+        {
+            if (IsLit && tearAt < 0f)
+                tearAt = Time.time;
+        }
+
         /// <summary>바로 끈다.</summary>
         public void PutOut()
         {
@@ -124,6 +142,8 @@ namespace MergeDrop
                 return;
 
             left = 0f;
+            tearAt = -1f;
+            smokeAt = Time.time;
             WentOut?.Invoke();
         }
 
@@ -152,6 +172,23 @@ namespace MergeDrop
             held = 0f;
             sparkAt = Time.time;
             Fizzled?.Invoke();
+        }
+
+        // 꺼진 심지에서 연기가 가늘게 올라가며 옅어진다.
+        void DrawSmoke()
+        {
+            if (smoke.sprite == null)
+                return;
+
+            float t = (Time.time - smokeAt) / SmokeTime;
+            smoke.enabled = t >= 0f && t < 1f;
+            if (!smoke.enabled)
+                return;
+
+            float height = SmokeHeight * viewHeight;
+            Vector2 bottom = (FlameFoot + Vector2.up * (SmokeRise * t)) * viewHeight;
+            Place(smoke, bottom + Vector2.up * (height * 0.5f), SizeOf(smoke.sprite, height));
+            smoke.color = new Color(1f, 1f, 1f, 0.7f * Mathf.Sin(Mathf.PI * Mathf.Sqrt(t)));
         }
 
         // 튄 불씨 두 점이 하나는 오른쪽 위로, 하나는 위로 날아가며 사그라진다.
@@ -196,6 +233,8 @@ namespace MergeDrop
                 flinchLeft -= Time.deltaTime;
                 Brightness *= FlinchBrightness;
             }
+            if (tearAt >= 0f && Time.time - tearAt >= TearTime)
+                PutOut();
             Draw();
         }
 
@@ -205,6 +244,10 @@ namespace MergeDrop
             float spark = IsLit ? 0f : Mathf.Clamp01(held / config.CandleRelightTime)
                 * Mathf.PerlinNoise(Time.time * 22f, 3.3f) * SparkBrightness * 2f;
             float light = Mathf.Max(Brightness, spark);
+            // 찢겨 꺼지는 동안은 밝기를 그대로 둔다.
+            float tear = tearAt >= 0f ? Mathf.Clamp01((Time.time - tearAt) / TearTime) : 0f;
+            if (tear > 0f)
+                light = Mathf.Max(light, 0.8f);
 
             body.color = Dim(Color.white, Mathf.Lerp(UnlitBrightness, 1f, light));
             flame.enabled = glow.enabled = light > 0.01f;
@@ -213,7 +256,18 @@ namespace MergeDrop
             float size = Mathf.Lerp(0.35f, 1f, light);
             float sway = (Mathf.PerlinNoise(Time.time * 4f, 9.1f) - 0.5f) * 0.006f;
             Vector2 tip = (FlameFoot + new Vector2(sway, FlameHeight * 0.5f * size)) * viewHeight;
-            Place(flame, tip, SizeOf(flame.sprite, FlameHeight * size * viewHeight));
+            Vector2 flameSize = SizeOf(flame.sprite, FlameHeight * size * viewHeight);
+            if (tear > 0f)
+            {
+                // 윗끝이 먼저 오른쪽으로 꺾이고 몸통이 길게 늘어나며 따라간다. 심지에 붙은 뿌리는 그대로다.
+                float bend = tear * tear;
+                Vector2 foot = FlameFoot * viewHeight;
+                flameSize = new Vector2(flameSize.x * (1f - 0.5f * tear), flameSize.y * (1f + 0.7f * tear));
+                tip = foot + (Vector2)(Quaternion.Euler(0f, 0f, -75f * bend) * (Vector2.up * flameSize.y * 0.5f));
+            }
+            Place(flame, tip, flameSize);
+            flame.transform.localRotation = Quaternion.Euler(0f, 0f, -75f * tear * tear);
+            DrawSmoke();
             if (glow.sprite != null)
                 Place(glow, tip, Vector2.one * (GlowSize * Mathf.Lerp(0.4f, 1f, light) * viewHeight));
             DrawSparks();

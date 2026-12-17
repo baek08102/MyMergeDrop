@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<!--
+  도로 연출용 작은 그림: 물 튐(water_splash), 물결(water_ripple), 촛불 연기(candle_smoke).
+  주소 뒤에 #이름 을 붙여 열고, 배경이 투명하게 헤드리스 Chrome으로 찍는다:
+  chrome --headless=new --default-background-color=00000000 --window-size=W,H --screenshot=out.png "file:///.../road-effects.html#water_splash"
+  크기: water_splash 256x256, water_ripple 512x160, candle_smoke 160x512
+-->
+<html><body style="margin:0;background:transparent;overflow:hidden">
+<canvas id="c"></canvas>
+<script>
+const sizes = { water_splash: [256, 256], water_ripple: [512, 160], candle_smoke: [160, 512] };
+const name = location.hash.slice(1);
+const [W, H] = sizes[name];
+const cv = document.getElementById('c'); cv.width = W; cv.height = H;
+const ctx = cv.getContext('2d');
+
+// 늘 같은 그림이 나오게 씨앗을 고정한 난수.
+let seed = 7;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+// 빗물 색. 가로등 빛을 받은 물(#C4CEC8 쪽)을 낮은 채도로.
+const water = a => `rgba(196,206,200,${a})`;
+
+// 같은 선을 3번, 조금씩 어긋나게 겹쳐 긋는다.
+function roughStroke(path, width, alpha) {
+  for (let k = 0; k < 3; k++) {
+    ctx.save();
+    ctx.translate((rnd() - 0.5) * 3, (rnd() - 0.5) * 3);
+    ctx.lineWidth = width * (0.6 + rnd() * 0.6);
+    ctx.strokeStyle = water(alpha * (0.5 + rnd() * 0.5));
+    ctx.setLineDash([20 + rnd() * 40, 3 + rnd() * 8]);
+    path(); ctx.stroke();
+    ctx.restore();
+  }
+}
+
+const draw = {
+  // 발이 눌렀을 법한 자리에서 물이 두 갈래로 튄다.
+  water_splash() {
+    const cx = W / 2, cy = H * 0.82;
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 14; i++) {
+        const t = rnd();
+        const ang = (side > 0 ? -50 : -130) + (rnd() - 0.5) * 40;
+        const r = 30 + t * 90;
+        const x = cx + Math.cos(ang * Math.PI / 180) * r;
+        const y = cy + Math.sin(ang * Math.PI / 180) * r * 0.9 + t * t * 40;
+        ctx.fillStyle = water(0.35 + rnd() * 0.45);
+        ctx.beginPath(); ctx.ellipse(x, y, 2 + rnd() * 4, 3 + rnd() * 6, ang * Math.PI / 180, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    // 바닥에 눌린 물의 작은 왕관.
+    roughStroke(() => { ctx.beginPath(); ctx.ellipse(cx, cy, 34, 9, 0, Math.PI, Math.PI * 2); }, 3, 0.7);
+  },
+  // 납작한 타원 물결. 게임이 키우며 옅게 만든다.
+  water_ripple() {
+    roughStroke(() => { ctx.beginPath(); ctx.ellipse(W / 2, H / 2, W * 0.46, H * 0.4, 0, 0, Math.PI * 2); }, 4, 0.8);
+    roughStroke(() => { ctx.beginPath(); ctx.ellipse(W / 2, H / 2, W * 0.3, H * 0.25, 0, 0, Math.PI * 2); }, 2, 0.45);
+  },
+  // 꺼진 심지에서 가늘게 오르다 늦게 굽는 연기. 아래가 심지 자리다.
+  candle_smoke() {
+    for (let strand = 0; strand < 4; strand++) {
+      ctx.beginPath();
+      for (let y = H; y > 0; y -= 4) {
+        const up = (H - y) / H;
+        const x = W / 2 + Math.sin(up * 7 + strand) * 30 * up * up + up * up * 40 + (strand - 1.5) * 3 * up;
+        y === H ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      const g = ctx.createLinearGradient(0, H, 0, 0);
+      g.addColorStop(0, 'rgba(170,170,160,0.6)'); g.addColorStop(0.6, 'rgba(150,150,140,0.25)'); g.addColorStop(1, 'rgba(140,140,130,0)');
+      ctx.strokeStyle = g; ctx.lineWidth = 2 + strand; ctx.filter = 'blur(1.5px)';
+      ctx.stroke();
+    }
+  },
+};
+
+draw[name]();
+</script>
+</body></html>

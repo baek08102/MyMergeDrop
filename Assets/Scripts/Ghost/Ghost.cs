@@ -38,6 +38,9 @@ namespace MergeDrop
         const float LighterNearDepth = 0.95f;
         const float LighterStrength = 0.5f;
 
+        // 가드레일 쪽으로 비켜 선 정도. 깊이 1에서 화면 높이에 대한 비율이고, 멀수록 가운데로 모인다.
+        const float RailSide = 0.3f;
+
         // 발소리를 내는 걸음. 한 걸음 중 이 비율이 지나면 발을 디딘다.
         const float MovePart = 0.65f;
 
@@ -55,6 +58,7 @@ namespace MergeDrop
         SpriteRenderer figure;
         float shownDistance;
         float? apparentDistance;
+        int poseIndex;
         bool isHidden;
         bool isWatched;
 
@@ -161,6 +165,9 @@ namespace MergeDrop
 
         void MoveToPlace()
         {
+            // 안 보는 사이에 다가오며 자세도 바꾼다.
+            if (Distance < shownDistance)
+                poseIndex++;
             shownDistance = Distance;
             Draw();
         }
@@ -185,10 +192,15 @@ namespace MergeDrop
         // 전신 그림은 높이 1, 기준점은 발끝이다. 발은 도로를 딛는다.
         void DrawBody()
         {
-            figure.sprite = DrawnDistance <= config.GhostFrontDistance ? config.GhostBodyFront : config.GhostBodyBack;
+            bool isFront = DrawnDistance <= config.GhostFrontDistance;
+            var poses = config.GhostRoadPoses;
+            figure.sprite = isFront ? config.GhostBodyFront
+                : poses.Length > 0 ? poses[poseIndex % poses.Length] : config.GhostBodyBack;
             float height = DrawnDepth * Mathf.Lerp(NearHeight, FarHeight, DrawnDistance) * stage.ViewHeight;
             transform.localScale = new Vector3(height, height, 1f);
-            transform.SetPositionAndRotation(new Vector3(stage.RoadX, stage.RoadY(DrawnDepth), 0f), Quaternion.identity);
+            // 등을 보이는 동안은 오른쪽 가드레일을 타고 온다. 정면을 볼 때는 도로 가운데로 나와 있다.
+            float side = isFront ? 0f : RailSide * DrawnDepth * stage.ViewHeight;
+            transform.SetPositionAndRotation(new Vector3(stage.RoadX + side, stage.RoadY(DrawnDepth), 0f), Quaternion.identity);
         }
 
         // 코앞에서는 흔들림 없이 초 옆에 멈춰 선 얼굴이다.
