@@ -57,6 +57,10 @@ namespace MergeDrop
 
         void Update()
         {
+            // 배속과 상관없이 실제 시간으로 움직이므로, 일시정지 동안은 직접 쉰다.
+            if (game.IsPaused)
+                return;
+
             if (game.State != GameState.Playing)
             {
                 nextWait = null;

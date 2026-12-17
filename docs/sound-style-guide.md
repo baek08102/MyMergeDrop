@@ -81,11 +81,11 @@ Freesound의 녹음을 자르고 다듬어 썼다. 직접 합성한 소리도 �
 | `gong.wav` | [End Or Beginning_Processed Gong](https://freesound.org/people/cabled_mess/sounds/372008/), cabled_mess | CC0 1.0 |
 | `creak.wav` | [Wood crack](https://freesound.org/people/Diramus/sounds/351422/), Diramus | CC0 1.0 |
 | `footstep.wav` | [Splashing Footsteps Shallow Water](https://freesound.org/people/ChristopherJngs/sounds/861369/), ChristopherJngs | CC0 1.0 |
-| `breath.wav` | [Man breathing regularly then faster](https://freesound.org/people/exe2be/sounds/512741/), exe2be | CC0 1.0 |
+| `breath.wav` | [Man breathing regularly then faster](https://freesound.org/people/exe2be/sounds/512741/), exe2be · 숨 한 번만 남기고 0.85배로 느리게 틀어 0.67초로 줄임 | CC0 1.0 |
 | `glass_knock.wav` | [Window_tapping.wav](https://freesound.org/people/ceich93/sounds/333788/), ceich93 | CC0 1.0 |
 | `lamp_out.wav` | [Wood crack](https://freesound.org/people/Diramus/sounds/351422/), Diramus | CC0 1.0 |
-| `impact.wav` | [Wood crack](https://freesound.org/people/Diramus/sounds/351422/), Diramus | CC0 1.0 |
-| `scream.wav` | [Woman Screaming](https://freesound.org/people/DanJFilms/sounds/845164/), DanJFilms | CC0 1.0 |
+| `impact.wav` | [Wood crack](https://freesound.org/people/Diramus/sounds/351422/), Diramus · 150Hz 아래를 키워 비명과 같은 크기로 올리고 꼬리를 1.2초로 줄임 | CC0 1.0 |
+| `scream.wav` | [Woman Screaming](https://freesound.org/people/DanJFilms/sounds/845164/), DanJFilms · 차오르는 앞 0.08초를 잘라 첫 프레임부터 크게 시작, 0.6초로 줄임 | CC0 1.0 |
 | `scratch.wav` | [Light Wood Surface Scratching 1_1](https://freesound.org/people/Joao_Janz/sounds/477717/), Joao_Janz | CC0 1.0 |
 | `clear.wav` | [Little bell](https://freesound.org/people/marcusgar/sounds/360948/), marcusgar | CC0 1.0 |
 | `game_over.wav` | [Woman Screaming](https://freesound.org/people/DanJFilms/sounds/845164/), DanJFilms | CC0 1.0 |
