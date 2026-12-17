@@ -1,0 +1,196 @@
+using UnityEngine;
+
+namespace MergeDrop
+{
+    /// <summary>
+    /// 게임의 소리를 튼다. 빗소리, 발소리, 숨소리, 유리 두드리는 소리는 평소에 깔리고,
+    /// IsQuiet를 켜면 모두 뚝 끊겼다가 끄면 빗소리부터 천천히 돌아온다. 나머지 소리는 조용한 동안에도 난다.
+    /// </summary>
+    public class GameSound : MonoBehaviour
+    {
+        // 끊긴 빗소리가 다시 다 차오르는 시간(초).
+        const float RainReturnTime = 2.5f;
+
+        // 가장 멀 때의 발소리 크기. 코앞이면 1.
+        const float FarFootstep = 0.12f;
+
+        // 남은 거리가 이 값 이하일 때부터 난다. 손자국과 금이 생기는 거리와 같다.
+        const float BreathDistance = 0.5f;
+        const float KnockDistance = 0.2f;
+
+        // 합체가 잇달아도 뭉개지지 않게 동시에 낼 수 있는 수.
+        const int MergeVoices = 4;
+
+        // 2단계를 만들 때의 높이와, 한 단계마다 낮아지는 정도(반음). 느리게 틀어 낮추므로 그만큼 길어진다.
+        const float FirstMergeTone = 7f;
+        const float MergeToneStep = 2f;
+
+        // 경계선 경고가 되풀이되는 간격과, 처음 나기까지의 시간(초).
+        const float WarnInterval = 0.8f;
+        const float WarnDelay = 0.15f;
+
+        GameConfig config;
+        AudioSource rain;
+        AudioSource footstep;
+        AudioSource breath;
+        AudioSource knock;
+        AudioSource effect;
+        AudioSource scare;
+        readonly AudioSource[] merges = new AudioSource[MergeVoices];
+        int nextMerge;
+        float rainLevel;
+        float distance = 1f;
+        float breathWait;
+        float knockWait;
+        float warnWait;
+
+        /// <summary>깔리는 소리를 모두 끊는다.</summary>
+        public bool IsQuiet { get; set; }
+
+        /// <summary>경계선을 넘은 공이 있는지. 켜져 있는 동안 경고가 되풀이된다.</summary>
+        public bool IsOverLine { get; set; }
+
+        /// <summary>귀신의 남은 거리. 가까우면 숨소리와 유리 두드리는 소리가 난다.</summary>
+        public void SetDistance(float ghostDistance) => distance = ghostDistance;
+
+        public void Init(GameConfig gameConfig)
+        {
+            config = gameConfig;
+            rain = CreateSource();
+            footstep = CreateSource();
+            breath = CreateSource();
+            knock = CreateSource();
+            effect = CreateSource();
+            scare = CreateSource();
+            for (int i = 0; i < merges.Length; i++)
+                merges[i] = CreateSource();
+
+            rain.clip = config.RainSound.Clip;
+            rain.loop = true;
+            rain.volume = 0f;
+            if (rain.clip != null)
+                rain.Play();
+        }
+
+        public void Drop() => Play(effect, config.DropSound);
+
+        /// <summary>합체 소리를 낸다. 단계가 높을수록 낮고 길다.</summary>
+        public void Merge(int newLevel)
+        {
+            var source = merges[nextMerge];
+            nextMerge = (nextMerge + 1) % merges.Length;
+            source.Stop();
+            source.pitch = Mathf.Pow(2f, (FirstMergeTone - MergeToneStep * (newLevel - 2)) / 12f);
+            Play(source, config.MergeSound);
+        }
+
+        /// <summary>무구가 타는 소리.</summary>
+        public void Burn() => Play(effect, config.BurnSound);
+
+        /// <summary>귀신이 물러나는 징 소리.</summary>
+        public void Gong() => Play(effect, config.GongSound);
+
+        /// <summary>가로등이 꺼지는 소리.</summary>
+        /// <param name="nearness">가로등이 가까운 정도(0~1)</param>
+        public void LampOut(float nearness) => Play(effect, config.LampOutSound, Mathf.Lerp(0.25f, 1f, nearness));
+
+        /// <summary>발소리를 한 번 낸다. 가까울수록 크고 묵직하다.</summary>
+        public void Footstep()
+        {
+            if (IsQuiet)
+                return;
+
+            float closeness = 1f - distance;
+            footstep.pitch = Mathf.Lerp(1.1f, 0.8f, closeness) * Random.Range(0.95f, 1.05f);
+            Play(footstep, config.FootstepSound, Mathf.Lerp(FarFootstep, 1f, closeness * closeness));
+        }
+
+        /// <summary>장면의 소리를 낸다. 앞의 소리와 겹쳐 난다.</summary>
+        public void Scare(GameConfig.Sound sound) => Play(scare, sound);
+
+        /// <summary>나고 있던 장면의 소리를 뚝 끊는다.</summary>
+        public void CutScare() => scare.Stop();
+
+        /// <summary>나고 있던 소리를 모두 끊고, 게임을 막 시작했을 때로 되돌린다.</summary>
+        public void Stop()
+        {
+            CutAmbience();
+            effect.Stop();
+            scare.Stop();
+            foreach (var source in merges)
+                source.Stop();
+            IsOverLine = false;
+            distance = 1f;
+        }
+
+        void Update()
+        {
+            if (IsQuiet)
+                CutAmbience();
+            else
+                PlayAmbience();
+            rain.volume = rainLevel * config.RainSound.Volume;
+
+            warnWait = IsOverLine ? warnWait - Time.deltaTime : WarnDelay;
+            if (warnWait <= 0f)
+            {
+                warnWait = WarnInterval;
+                Play(effect, config.CreakSound, Random.Range(0.85f, 1f));
+            }
+        }
+
+        void CutAmbience()
+        {
+            rainLevel = 0f;
+            rain.volume = 0f;
+            footstep.Stop();
+            breath.Stop();
+            knock.Stop();
+            breathWait = Random.Range(1f, 3f);
+            knockWait = Random.Range(0.5f, 1.5f);
+        }
+
+        void PlayAmbience()
+        {
+            rainLevel = Mathf.MoveTowards(rainLevel, 1f, Time.unscaledDeltaTime / RainReturnTime);
+
+            // 가까울수록 크고 잦다.
+            if (IsDue(BreathDistance, ref breathWait, out float closeness))
+            {
+                breathWait = Mathf.Lerp(9f, 4.5f, closeness) * Random.Range(0.85f, 1.15f);
+                breath.pitch = Random.Range(0.92f, 1.04f);
+                Play(breath, config.BreathSound, Mathf.Lerp(0.5f, 1f, closeness));
+            }
+            if (IsDue(KnockDistance, ref knockWait, out closeness))
+            {
+                knockWait = Mathf.Lerp(4.5f, 1.6f, closeness) * Random.Range(0.7f, 1.3f);
+                knock.pitch = Random.Range(0.9f, 1.08f);
+                Play(knock, config.GlassKnockSound, Mathf.Lerp(0.6f, 1f, closeness));
+            }
+        }
+
+        // from 안에 들어와 있고 기다리는 시간이 끝났는지. closeness는 from에서 0, 도착하면 1.
+        bool IsDue(float from, ref float wait, out float closeness)
+        {
+            closeness = 1f - distance / from;
+            if (distance > from)
+                return false;
+            wait -= Time.deltaTime;
+            return wait <= 0f;
+        }
+
+        static void Play(AudioSource source, GameConfig.Sound sound, float scale = 1f)
+        {
+            if (sound.Clip != null)
+                source.PlayOneShot(sound.Clip, sound.Volume * scale);
+        }
+
+        AudioSource CreateSource()
+        {
+            var source = gameObject.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.spatialBlend = 0f;
+            return source;
+        }
+    }
+}

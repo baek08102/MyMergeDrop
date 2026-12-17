@@ -55,6 +55,7 @@ namespace MergeDrop
         StreetLamps lamps;
         GlassMarks marks;
         GhostPeek peek;
+        GameSound sound;
         MirrorFace face;
         float waitLeft;
         float activeLeft;
@@ -66,7 +67,10 @@ namespace MergeDrop
 
         public bool IsActive => phase != DarkPhase.None || activeLeft > 0f;
 
-        public void Init(GameConfig gameConfig, GameManager owner, Ghost target, StreetLamps streetLamps, GlassMarks glassMarks, GhostPeek ghostPeek)
+        /// <summary>불이 모두 나가 깔리는 소리까지 끊겨야 하는 동안인지.</summary>
+        public bool IsSilent => phase > DarkPhase.Closing;
+
+        public void Init(GameConfig gameConfig, GameManager owner, Ghost target, StreetLamps streetLamps, GlassMarks glassMarks, GhostPeek ghostPeek, GameSound gameSound)
         {
             config = gameConfig;
             game = owner;
@@ -74,6 +78,7 @@ namespace MergeDrop
             lamps = streetLamps;
             marks = glassMarks;
             peek = ghostPeek;
+            sound = gameSound;
             Stop();
         }
 
@@ -108,6 +113,7 @@ namespace MergeDrop
                 return;
             peek.Hide();
             ghost.IsHidden = false;
+            sound.CutScare();
         }
 
         /// <param name="canBegin">지금 새로 시작해도 되는지. 때가 됐는데 안 되면 될 때까지 미룬다</param>
@@ -162,10 +168,23 @@ namespace MergeDrop
             if (phase == DarkPhase.Closing)
                 CloseIn();
             else if (phase == DarkPhase.Peek)
-                peek.Show(Mathf.Clamp01(phaseElapsed / config.BehindRiseTime));
+                Rise(deltaTime);
 
             if (phaseElapsed >= phaseTime)
                 EnterNext();
+        }
+
+        // 두 번째 손이 걸릴 때와 눈이 다 드러났을 때 소리를 낸다. 첫 번째 손의 소리는 시작할 때 낸다.
+        void Rise(float deltaTime)
+        {
+            float before = (phaseElapsed - deltaTime) / config.BehindRiseTime;
+            float rise = phaseElapsed / config.BehindRiseTime;
+            peek.Show(Mathf.Clamp01(rise));
+
+            if (before < GhostPeek.SecondHandAt && rise >= GhostPeek.SecondHandAt)
+                sound.Scare(config.ScratchSound);
+            if (before < 1f && rise >= 1f)
+                sound.Scare(config.ImpactSound);
         }
 
         void EnterNext()
@@ -181,6 +200,7 @@ namespace MergeDrop
                     ghost.IsHidden = true;
                     lamps.Force(lamps.Count, PeekBrightness);
                     peek.Show(0f);
+                    sound.Scare(config.ScratchSound);
                     Enter(DarkPhase.Peek, config.BehindRiseTime + config.BehindTime);
                     break;
                 case DarkPhase.Peek:

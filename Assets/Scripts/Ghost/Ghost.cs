@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace MergeDrop
@@ -43,7 +44,7 @@ namespace MergeDrop
 
         public bool HasArrived => Distance <= 0f;
 
-        /// <summary>길에서 사라진 것처럼 숨긴다. 남은 거리는 그대로다.</summary>
+        /// <summary>길에서 사라진 것처럼 숨긴다. 남은 거리와 발소리는 그대로다.</summary>
         public bool IsHidden
         {
             get => isHidden;
@@ -53,6 +54,9 @@ namespace MergeDrop
                 figure.enabled = !value;
             }
         }
+
+        /// <summary>걸어오다 발을 디딘 순간.</summary>
+        public event Action Stepped;
 
         /// <summary>지금 서 있는 도로 위 깊이. 1이 화면 바로 앞이고, 작을수록 멀다.</summary>
         public float Depth => Mathf.Lerp(NearDepth, FarDepth, shownDistance);
@@ -77,7 +81,13 @@ namespace MergeDrop
 
         public void ResetDistance() => SetDistance(1f);
 
-        public void Approach(float deltaTime) => SetDistance(Distance - deltaTime / config.GhostArriveTime);
+        public void Approach(float deltaTime)
+        {
+            int landed = LandedSteps();
+            SetDistance(Distance - deltaTime / config.GhostArriveTime);
+            if (LandedSteps() > landed)
+                Stepped?.Invoke();
+        }
 
         /// <summary>걷지 않고 amount만큼 한 번에 다가온다.</summary>
         public void Leap(float amount) => SetDistance(Distance - amount);
@@ -90,7 +100,7 @@ namespace MergeDrop
             Distance = Mathf.Clamp01(distance);
 
             // 남은 거리는 일정하게 줄지만, 보이는 자리는 한 걸음씩 끊어서 옮긴다.
-            float stepCount = Mathf.Max(1f, Mathf.Round(config.GhostArriveTime / config.GhostStepTime));
+            float stepCount = StepCount;
             float walked = (1f - Distance) * stepCount;
             int step = Mathf.FloorToInt(walked);
             float phase = walked - step;
@@ -123,6 +133,12 @@ namespace MergeDrop
             apparentDistance = null;
             Stand(standLift, standSway);
         }
+
+        // 도착할 때까지 걷는 걸음 수.
+        float StepCount => Mathf.Max(1f, Mathf.Round(config.GhostArriveTime / config.GhostStepTime));
+
+        // 지금까지 발을 디딘 횟수. 내딛는 움직임이 끝난 순간 하나 늘어난다.
+        int LandedSteps() => Mathf.FloorToInt((1f - Distance) * StepCount + 1f - MovePart);
 
         // 그림은 높이 1, 기준점은 발끝이다. 발은 도로를 딛고, 가까워지면 통 뒤로 가려진다.
         void Stand(float lift, float sway)

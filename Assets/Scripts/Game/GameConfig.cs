@@ -10,6 +10,19 @@ namespace MergeDrop
     [CreateAssetMenu(fileName = "GameConfig", menuName = "Merge Drop/Game Config")]
     public class GameConfig : ScriptableObject
     {
+        /// <summary>소리 파일 하나와 그 크기. 파일이 비어 있으면 소리가 나지 않는다.</summary>
+        [Serializable]
+        public class Sound
+        {
+            [SerializeField] AudioClip clip;
+            [SerializeField, Range(0f, 1f)] float volume;
+
+            public Sound(float volume) => this.volume = volume;
+
+            public AudioClip Clip => clip;
+            public float Volume => volume;
+        }
+
         [Serializable]
         public class Level
         {
@@ -270,6 +283,52 @@ namespace MergeDrop
         [SerializeField] Sprite behindLeftHand;
         [SerializeField] Sprite behindRightHand;
 
+        [Header("소리")]
+        [Tooltip("계속 깔리는 빗소리와 바람. 앞뒤가 이어져야 한다")]
+        [SerializeField] Sound rainSound = new Sound(1f);
+
+        [Tooltip("조각을 떨어뜨릴 때")]
+        [SerializeField] Sound dropSound = new Sound(1f);
+
+        [Tooltip("합쳐질 때. 단계가 오를수록 낮고 길게 튼다")]
+        [SerializeField] Sound mergeSound = new Sound(1f);
+
+        [Tooltip("쓴 무구가 탈 때")]
+        [SerializeField] Sound burnSound = new Sound(1f);
+
+        [Tooltip("화면이 번쩍이며 귀신이 물러날 때")]
+        [SerializeField] Sound gongSound = new Sound(1f);
+
+        [Tooltip("경계선을 넘은 동안 되풀이되는 경고")]
+        [SerializeField] Sound creakSound = new Sound(1f);
+
+        [Tooltip("귀신의 발소리. 코앞일 때의 크기이고, 멀수록 작아진다")]
+        [SerializeField] Sound footstepSound = new Sound(1f);
+
+        [Tooltip("중간 거리부터 나는 숨소리")]
+        [SerializeField] Sound breathSound = new Sound(1f);
+
+        [Tooltip("코앞에서 유리를 두드리는 소리")]
+        [SerializeField] Sound glassKnockSound = new Sound(1f);
+
+        [Tooltip("가로등이 꺼질 때. 가장 가까운 가로등의 크기이고, 멀수록 작아진다")]
+        [SerializeField] Sound lampOutSound = new Sound(1f);
+
+        [Tooltip("들켰을 때와 바로 뒤에서 얼굴이 나타날 때")]
+        [SerializeField] Sound impactSound = new Sound(1f);
+
+        [Tooltip("들켰을 때의 비명")]
+        [SerializeField] Sound screamSound = new Sound(1f);
+
+        [Tooltip("바로 뒤에서 손이 통에 걸릴 때")]
+        [SerializeField] Sound scratchSound = new Sound(1f);
+
+        [Tooltip("여의주를 만들었을 때")]
+        [SerializeField] Sound clearSound = new Sound(1f);
+
+        [Tooltip("게임오버 장면")]
+        [SerializeField] Sound gameOverSound = new Sound(1f);
+
         [Header("글자")]
         [Tooltip("게임의 모든 글자에 쓰는 폰트. 비워 두면 유니티 기본 폰트")]
         [SerializeField] Font font;
@@ -359,6 +418,21 @@ namespace MergeDrop
         public Sprite BehindHead => behindHead;
         public Sprite BehindLeftHand => behindLeftHand;
         public Sprite BehindRightHand => behindRightHand;
+        public Sound RainSound => rainSound;
+        public Sound DropSound => dropSound;
+        public Sound MergeSound => mergeSound;
+        public Sound BurnSound => burnSound;
+        public Sound GongSound => gongSound;
+        public Sound CreakSound => creakSound;
+        public Sound FootstepSound => footstepSound;
+        public Sound BreathSound => breathSound;
+        public Sound GlassKnockSound => glassKnockSound;
+        public Sound LampOutSound => lampOutSound;
+        public Sound ImpactSound => impactSound;
+        public Sound ScreamSound => screamSound;
+        public Sound ScratchSound => scratchSound;
+        public Sound ClearSound => clearSound;
+        public Sound GameOverSound => gameOverSound;
         public Font Font => font;
         public float Friction => friction;
         public float Bounciness => bounciness;

@@ -25,7 +25,7 @@ namespace MergeDrop
         const float RightHandAngle = 2f;
 
         // 올라오는 시간을 1로 본 때. 오른손, 왼손, 머리 순서로 나온다.
-        const float SecondHandAt = 0.3f;
+        public const float SecondHandAt = 0.3f;
         const float HeadAt = 0.45f;
         const float HandPart = 0.12f;
 

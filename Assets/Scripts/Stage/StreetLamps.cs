@@ -1,4 +1,6 @@
+using System;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace MergeDrop
 {
@@ -37,6 +39,7 @@ namespace MergeDrop
             public float FlickerBrightness;
             public float Brightness = 1f;
             public float? Forced;
+            public bool WasOn = true;
         }
 
         Lamp[] lamps = System.Array.Empty<Lamp>();
@@ -45,6 +48,9 @@ namespace MergeDrop
         bool isAllPassed;
 
         public int Count => lamps.Length;
+
+        /// <summary>켜져 있던 가로등이 꺼진 순간. 인자는 번호이고, 한꺼번에 꺼지면 가장 가까운 것만 알린다.</summary>
+        public event Action<int> WentOut;
 
         /// <summary>가장 밝은 가로등의 지금 밝기(0~1). 0이면 켜진 불이 하나도 없다.</summary>
         public float MaxBrightness
@@ -198,11 +204,28 @@ namespace MergeDrop
 
         void Update()
         {
-            foreach (var lamp in lamps)
+            int wentOut = 0;
+            for (int number = 1; number <= Count; number++)
             {
+                var lamp = lamps[number - 1];
                 lamp.Brightness = CurrentBrightness(lamp);
                 lamp.Glow.color = new Color(1f, 1f, 1f, lamp.Brightness);
+
+                bool isOn = IsOn(lamp);
+                if (lamp.WasOn && !isOn)
+                    wentOut = number;
+                lamp.WasOn = isOn;
             }
+            if (wentOut > 0)
+                WentOut?.Invoke(wentOut);
+        }
+
+        // 껌뻑이는 동안은 아직 꺼지지 않은 것으로 친다. 이미 꺼진 가로등이 잠깐 되살아난 것은 켜진 것으로 치지 않는다.
+        static bool IsOn(Lamp lamp)
+        {
+            if (lamp.Forced.HasValue)
+                return lamp.Forced.Value > 0f;
+            return lamp.IsLit || lamp.WasOn && Time.time < lamp.FlickerUntil;
         }
 
         /// <summary>

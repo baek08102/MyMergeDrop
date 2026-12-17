@@ -33,6 +33,7 @@ namespace MergeDrop
         BlinkTrick trick;
         StrangeEvents strange;
         CaughtScare caught;
+        GameSound sound;
         float overTimer;
         float endedAt;
         float pendingPush;
@@ -68,11 +69,16 @@ namespace MergeDrop
         {
             var cam = Camera.main;
 
+            sound = CreateChild<GameSound>("GameSound");
+            sound.Init(config);
+
             stage = CreateChild<StageManager>("Stage");
             stage.Init(config, cam);
+            stage.Lamps.WentOut += OnLampWentOut;
 
             ghost = CreateChild<Ghost>("Ghost");
             ghost.Init(config, stage);
+            ghost.Stepped += sound.Footstep;
 
             var peek = CreateChild<GhostPeek>("GhostPeek");
             peek.Init(config, stage.Lamps);
@@ -101,7 +107,7 @@ namespace MergeDrop
             jumpScare.Init(config, cam);
 
             caught = CreateChild<CaughtScare>("CaughtScare");
-            caught.Init(config, cam, shake);
+            caught.Init(config, cam, shake, sound);
             caught.Darkened += () => ghost.Leap(config.CaughtRush);
 
             spawner = CreateChild<CellSpawner>("Cells");
@@ -110,6 +116,7 @@ namespace MergeDrop
 
             dropper = CreateChild<Dropper>("Dropper");
             dropper.Init(config, stage, spawner);
+            dropper.Dropped += sound.Drop;
             dropper.Dropped += listening.HearDrop;
 
             CreateChild<PlayerController>("Player").Init(this, dropper, cam, shake);
@@ -121,7 +128,7 @@ namespace MergeDrop
             trick.Init(config, this, ghost, blink);
 
             strange = CreateChild<StrangeEvents>("StrangeEvents");
-            strange.Init(config, this, ghost, stage.Lamps, glassMarks, peek);
+            strange.Init(config, this, ghost, stage.Lamps, glassMarks, peek, sound);
 
             gameObject.AddComponent<GameHud>().Init(config, this, dropper, blink);
 
@@ -133,6 +140,8 @@ namespace MergeDrop
             if (configVersion != config.Version)
                 ApplyConfig();
 
+            sound.IsQuiet = State != GameState.Playing || listening.IsListening || caught.IsPlaying || strange.IsSilent;
+            sound.IsOverLine = false;
             if (State != GameState.Playing)
                 return;
 
@@ -146,6 +155,7 @@ namespace MergeDrop
             }
 
             bool anyOver = IsAnyCellOverLine();
+            sound.IsOverLine = anyOver;
             overTimer = anyOver ? overTimer + Time.deltaTime : 0f;
             stage.ShowDanger(anyOver, Mathf.Clamp01(overTimer / config.OverLimit));
 
@@ -185,6 +195,7 @@ namespace MergeDrop
                 return;
 
             flash.Play();
+            sound.Gong();
             trick.End();
             strange.EndDark();
             ghost.Retreat(pendingPush);
@@ -205,6 +216,7 @@ namespace MergeDrop
             stage.Lamps.FollowGhost(ghost.Depth, reviveInterval);
             incense.SetDistance(distance);
             glassMarks.SetDistance(distance);
+            sound.SetDistance(distance);
             shake.SetDistance(Mathf.InverseLerp(MiddleDistance, CloseDistance, distance), closeness);
             danger.SetCloseness(closeness);
         }
@@ -214,6 +226,7 @@ namespace MergeDrop
         {
             pendingPush = 0f;
             flash.Stop();
+            sound.Stop();
             listening.Stop();
             caught.Stop();
             trick.Stop();
@@ -249,6 +262,7 @@ namespace MergeDrop
             pendingPush += config.GhostPush(cell.Level);
             listening.Cancel();
             cell.Burn();
+            sound.Burn();
         }
 
         public void TryRestart()
@@ -281,6 +295,7 @@ namespace MergeDrop
             endedAt = Time.unscaledTime;
             StopEffects();
             SetState(result);
+            sound.Scare(result == GameState.GameOver ? config.GameOverSound : config.ClearSound);
             if (result == GameState.GameOver)
                 jumpScare.Play();
         }
@@ -315,12 +330,20 @@ namespace MergeDrop
             cells.Add(cell);
         }
 
+        // 들켰을 때와 게임이 끝날 때의 소리에 끼어들지 않게 한다.
+        void OnLampWentOut(int number)
+        {
+            if (State == GameState.Playing && !caught.IsPlaying)
+                sound.LampOut((float)number / stage.Lamps.Count);
+        }
+
         // 합쳐서 n단계가 생기면 n × (n + 1) / 2점. 마지막 단계가 생기면 클리어.
         void OnCellMerged(int newLevel)
         {
             Score += newLevel * (newLevel + 1) / 2;
             if (newLevel >= config.MaxLevel)
                 EndGame(GameState.Cleared);
+            sound.Merge(newLevel);
         }
 
         void OnCellRemoved(Cell cell) => cells.Remove(cell);
