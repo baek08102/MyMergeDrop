@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>퇴마 주문 글자</title>
+<!--
+  여의주 장면의 퇴마 주문 한자(急 如 律 令)를 낡고 닳은 글자 그림으로 만든다.
+  기본 폰트(을지로10년후)에는 한자 모양이 없어서, 굵은 고딕(Noto Sans KR 900, OFL)을 바탕으로
+  1) 테두리를 거칠게 뜯고 2) 획 속을 군데군데 벗겨 내고 3) 마른 붓처럼 긁힌 줄을 낸다.
+  글자는 흰색, 배경은 투명으로 저장한다. 색은 게임에서 입힌다.
+  ?preview 를 붙이면 게임 안 색으로 어두운 바탕 위에 늘어놓아 보여 준다.
+-->
+<style>
+  @font-face { font-family: Base; src: url("file:///C:/Windows/Fonts/NotoSansKR-VF.ttf"); font-weight: 100 900; }
+  @font-face { font-family: Euljiro; src: url("../Assets/Fonts/BMEuljiro10yearslater.otf"); }
+  body { margin: 0; background: #0b0706; color: #ffe09a; font-family: Euljiro; }
+  #sheet { display: flex; gap: 18px; padding: 24px; align-items: center; }
+  canvas { display: block; }
+  .label { font-size: 54px; padding: 0 24px 24px; }
+</style>
+</head>
+<body>
+<div id="sheet"></div>
+<div class="label" id="label"></div>
+<script>
+const SIZE = 512;          // 글자 한 장의 크기 (px)
+const CHARS = ["急", "如", "律", "令"];
+const SEEDS = { "急": 11, "如": 23, "律": 37, "令": 51 };
+const preview = location.search.includes("preview");
+
+function rng(seed) {
+  return () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+}
+
+// 부드러운 값 잡음. scale은 무늬 한 칸의 크기(px).
+function noiseField(w, h, scale, rand) {
+  const gw = Math.ceil(w / scale) + 2, gh = Math.ceil(h / scale) + 2;
+  const grid = Array.from({ length: gw * gh }, rand);
+  const out = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const fx = x / scale, fy = y / scale, ix = Math.floor(fx), iy = Math.floor(fy);
+      let tx = fx - ix, ty = fy - iy;
+      tx = tx * tx * (3 - 2 * tx); ty = ty * ty * (3 - 2 * ty);
+      const a = grid[iy * gw + ix], b = grid[iy * gw + ix + 1];
+      const c = grid[(iy + 1) * gw + ix], d = grid[(iy + 1) * gw + ix + 1];
+      out[y * w + x] = (a + (b - a) * tx) + ((c + (d - c) * tx) - (a + (b - a) * tx)) * ty;
+    }
+  }
+  return out;
+}
+
+function drawChar(ch) {
+  const rand = rng(SEEDS[ch]);
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = SIZE;
+  const ctx = canvas.getContext("2d");
+
+  // 1) 굵은 글자를 흐리게 그려, 테두리에서 0→1로 바뀌는 기울기를 얻는다.
+  const base = document.createElement("canvas");
+  base.width = base.height = SIZE;
+  const b = base.getContext("2d");
+  b.filter = "blur(7px)";
+  b.fillStyle = "#fff";
+  b.font = `900 ${SIZE * 0.84}px Base`;
+  b.textAlign = "center";
+  b.textBaseline = "middle";
+  // 붓으로 친 듯 살짝 기울고 흔들리게 한다.
+  b.translate(SIZE / 2, SIZE / 2 + SIZE * 0.03);
+  b.rotate((rand() - 0.5) * 0.06);
+  b.fillText(ch, 0, 0);
+  // 획 끝이 번진 듯 한 번 더 살짝 비켜 찍는다.
+  b.globalAlpha = 0.5;
+  b.fillText(ch, (rand() - 0.5) * 6, (rand() - 0.5) * 6);
+  const edge = b.getImageData(0, 0, SIZE, SIZE).data;
+
+  const rough = noiseField(SIZE, SIZE, 9, rand);     // 테두리를 뜯는 잔 무늬
+  const rough2 = noiseField(SIZE, SIZE, 3, rand);    // 더 잔 가루
+  const wear = noiseField(SIZE, SIZE, 46, rand);     // 크게 벗겨진 자리
+  const wearFine = noiseField(SIZE, SIZE, 14, rand);
+  const streak = noiseField(SIZE, SIZE, 1, rand);    // 긁힌 줄용
+
+  // 마른 붓 자국: 가로로 길게 늘인 잡음 줄.
+  const streakRows = new Float32Array(SIZE);
+  const rowNoise = noiseField(1, SIZE, 2.2, rand);
+  for (let y = 0; y < SIZE; y++) streakRows[y] = rowNoise[y];
+
+  const out = ctx.createImageData(SIZE, SIZE);
+  for (let i = 0; i < SIZE * SIZE; i++) {
+    const x = i % SIZE, y = (i / SIZE) | 0;
+    const a = edge[i * 4 + 3] / 255;
+    // 2) 테두리: 기울기 위의 문턱을 잡음으로 흔들어 뜯긴 가장자리를 만든다.
+    const threshold = 0.5 + (rough[i] - 0.5) * 0.55 + (rough2[i] - 0.5) * 0.25;
+    let ink = a > threshold ? 1 : 0;
+    if (!ink) continue;
+    // 3) 획 속이 군데군데 닳아 벗겨진다.
+    const worn = wear[i] * 0.65 + wearFine[i] * 0.35;
+    if (worn > 0.7 && rough2[i] > 0.35) ink = 0;
+    else if (worn > 0.62) ink *= 0.55 + rough2[i] * 0.35;
+    // 4) 가로로 긁힌 마른 붓 줄.
+    const line = streakRows[y];
+    if (line > 0.72 && streak[i] > 0.25 + (1 - x / SIZE) * 0.2) ink *= 0.15;
+    // 5) 고르지 않은 먹: 전체적으로 진하기가 조금씩 다르다.
+    ink *= 0.82 + wear[(i + 777) % (SIZE * SIZE)] * 0.18;
+    out.data[i * 4] = out.data[i * 4 + 1] = out.data[i * 4 + 2] = 255;
+    out.data[i * 4 + 3] = Math.round(ink * 255);
+  }
+  ctx.putImageData(out, 0, 0);
+  return canvas;
+}
+
+function tint(canvas, color) {
+  const c = document.createElement("canvas");
+  c.width = c.height = SIZE;
+  const ctx = c.getContext("2d");
+  ctx.drawImage(canvas, 0, 0);
+  ctx.globalCompositeOperation = "source-in";
+  ctx.fillStyle = color;
+  ctx.fillRect(0, 0, SIZE, SIZE);
+  const shadow = document.createElement("canvas");
+  shadow.width = shadow.height = SIZE;
+  const s = shadow.getContext("2d");
+  s.globalAlpha = 0.85;
+  s.filter = "brightness(0)";
+  s.drawImage(canvas, SIZE * 0.03, SIZE * 0.03);
+  s.globalAlpha = 1;
+  s.filter = "none";
+  s.drawImage(c, 0, 0);
+  return shadow;
+}
+
+document.fonts.load(`900 100px Base`, CHARS.join("")).then(() => document.fonts.load("50px Euljiro", "자유로")).then(() => {
+  const sheet = document.getElementById("sheet");
+  const made = {};
+  for (const ch of CHARS) made[ch] = drawChar(ch);
+  window.spellArt = Object.fromEntries(CHARS.map(ch => [ch, made[ch].toDataURL("image/png")]));
+  if (preview) {
+    for (const ch of ["急", "急", "如", "律", "令"]) {
+      const t = tint(made[ch], "#ffe09a");
+      t.style.width = t.style.height = "170px";
+      sheet.appendChild(t);
+    }
+    document.getElementById("label").textContent = "비교: 지금 글자 폰트 — 자유로 귀신, 다음, 눈 떼면 안 돼…";
+  } else {
+    for (const ch of CHARS) sheet.appendChild(made[ch]);
+    // 헤드리스 브라우저의 --dump-dom으로 PNG를 꺼낼 수 있게 글자마다 데이터를 적어 둔다.
+    const dump = document.createElement("pre");
+    dump.id = "dump";
+    dump.style.display = "none";
+    dump.textContent = CHARS.map(ch => `${ch} ${window.spellArt[ch]}`).join("\n");
+    document.body.appendChild(dump);
+  }
+  document.title = "done";
+});
+</script>
+</body>
+</html>

@@ -23,6 +23,14 @@ namespace MergeDrop
             public float Volume => volume;
         }
 
+        /// <summary>주문 글자 하나와 그 글자를 그린 그림.</summary>
+        [Serializable]
+        public class SpellLetter
+        {
+            public string letter;
+            public Texture2D image;
+        }
+
         [Serializable]
         public class Level
         {
@@ -232,6 +240,9 @@ namespace MergeDrop
 
         [Tooltip("주문을 다 채우는 데 필요한 클릭 횟수")]
         [SerializeField, Min(1)] int riteClicks = 10;
+
+        [Tooltip("주문 글자를 그린 그림. 기본 폰트에는 한자 모양이 없어 그림으로 그린다. 그림이 없는 글자는 폰트로 쓴다")]
+        [SerializeField] SpellLetter[] spellLetters = Array.Empty<SpellLetter>();
 
         [Header("촛불을 방해하는 일")]
         [Tooltip("두 번째부터 촛불을 붙일 때, 라이터 불씨만 튀고 붙지 않을 확률. 두 번 연달아 안 붙지는 않는다")]
@@ -601,6 +612,15 @@ namespace MergeDrop
         public float RiteTime => riteTime;
         public string RiteSpell => riteSpell;
         public int RiteClicks => riteClicks;
+
+        /// <summary>letter 글자의 그림. 없으면 null</summary>
+        public Texture2D SpellImage(char letter)
+        {
+            foreach (var entry in spellLetters)
+                if (entry != null && entry.image != null && !string.IsNullOrEmpty(entry.letter) && entry.letter[0] == letter)
+                    return entry.image;
+            return null;
+        }
         public float CandleFizzleChance => candleFizzleChance;
         public float GustMinWait => gustMinWait;
         public float GustMaxWait => gustMaxWait;
