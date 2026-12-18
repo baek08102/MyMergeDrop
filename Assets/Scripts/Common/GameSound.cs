@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace MergeDrop
@@ -48,6 +49,10 @@ namespace MergeDrop
         const float FirstMergeTone = 7f;
         const float MergeToneStep = 2f;
 
+        // 같은 소리를 이보다 짧은 간격(초)으로 또 틀면 무시한다. 매 프레임 같은 소리가 쌓여 커지는 일을 막는다.
+        // 일부러 되풀이하는 소리는 모두 이보다 훨씬 길다(발소리 0.22초, 경고 0.8초).
+        const float MinRepeat = 0.05f;
+
         // 경계선 경고가 되풀이되는 간격과, 처음 나기까지의 시간(초).
         const float WarnInterval = 0.8f;
         const float WarnDelay = 0.15f;
@@ -75,6 +80,7 @@ namespace MergeDrop
         float backness;
         float sputterWait = SputterMaxWait;
         bool isLighterOn;
+        readonly Dictionary<AudioClip, float> lastPlayed = new Dictionary<AudioClip, float>();
 
         /// <summary>깔리는 소리를 모두 끊는다.</summary>
         public bool IsQuiet { get; set; }
@@ -323,6 +329,8 @@ namespace MergeDrop
             if (trunkRain.clip == null)
                 rain.volume = rainLevel * config.RainSound.Volume;
             darkDrone.volume = rainLevel * config.DarkDroneSound.Volume;
+            // 라이터는 플레이어가 직접 켜는 것이라 켜짐 상태는 그대로 두고, 깔리는 소리를 끊는 동안 불꽃 소리만 작게 한다.
+            lighterLoop.volume = IsQuiet || IsHushed ? 0f : config.LighterLoopSound.Volume;
 
             warnWait = IsOverLine ? warnWait - Time.deltaTime : WarnDelay;
             if (warnWait <= 0f)
@@ -339,8 +347,6 @@ namespace MergeDrop
             ghostWhisper.Stop();
             rain.volume = 0f;
             trunkRain.volume = 0f;
-            lighterLoop.Stop();
-            isLighterOn = false;
             footstep.Stop();
             breath.Stop();
             knock.Stop();
@@ -375,10 +381,22 @@ namespace MergeDrop
             return wait <= 0f;
         }
 
-        static void Play(AudioSource source, GameConfig.Sound sound, float scale = 1f)
+        void Play(AudioSource source, GameConfig.Sound sound, float scale = 1f)
         {
-            if (sound.Clip != null)
+            if (CanPlay(sound))
                 source.PlayOneShot(sound.Clip, sound.Volume * scale);
+        }
+
+        // 소리가 있고, 같은 소리를 방금 틀지 않았는지. 틀 수 있으면 지금 튼 것으로 적어 둔다.
+        bool CanPlay(GameConfig.Sound sound)
+        {
+            if (sound.Clip == null)
+                return false;
+            float now = Time.unscaledTime;
+            if (lastPlayed.TryGetValue(sound.Clip, out float last) && now - last < MinRepeat)
+                return false;
+            lastPlayed[sound.Clip] = now;
+            return true;
         }
 
         AudioSource CreateSource()
@@ -403,11 +421,13 @@ namespace MergeDrop
         /// </summary>
         sealed class Voices
         {
+            readonly GameSound owner;
             readonly AudioSource[] sources;
             int next;
 
             public Voices(GameSound owner, int count)
             {
+                this.owner = owner;
                 sources = new AudioSource[count];
                 for (int i = 0; i < count; i++)
                     sources[i] = owner.CreateSource();
@@ -415,7 +435,7 @@ namespace MergeDrop
 
             public void Play(GameConfig.Sound sound, float pitch, float scale = 1f)
             {
-                if (sound.Clip == null)
+                if (!owner.CanPlay(sound))
                     return;
                 var source = sources[next];
                 next = (next + 1) % sources.Length;
