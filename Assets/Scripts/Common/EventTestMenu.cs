@@ -137,6 +137,8 @@ namespace MergeDrop
                     hauntings.StartTrunkFace();
                 if (GUILayout.Button("코앞 얼굴 (누르고 뒤돌아보기)"))
                     hauntings.StartTurnFace();
+                if (GUILayout.Button("등 뒤 부름 (돌아볼 때까지 되풀이)"))
+                    hauntings.StartCall();
                 if (GUILayout.Button("발자국 물 튐 (길을 볼 때)"))
                     hauntings.StartFootsteps();
                 if (GUILayout.Button("바람에 촛불 꺼짐"))
