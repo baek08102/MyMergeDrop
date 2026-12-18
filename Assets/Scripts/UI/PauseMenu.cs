@@ -54,12 +54,21 @@ namespace MergeDrop
         const float ButtonsGap = 3f;
         const float ButtonIdleAlpha = 0.6f;
 
+        // 오른쪽 아래 구석의 작은 개발자 모드 버튼. 글자 크기, 칸 크기, 화면 끝에서 떨어진 거리.
+        const float DevButtonSize = 0.8f;
+        const float DevButtonWidth = 9f;
+        const float DevButtonHeight = 1.6f;
+        const float DevButtonMargin = 0.6f;
+        const string DevModeOn = "개발자 모드 끄기";
+        const string DevModeOff = "개발자 모드";
+
         // 게임 화면의 글자는 덮고, 화면 전환의 검은 막보다는 뒤에 그린다. 클수록 앞이다.
         const int CanvasOrder = 100;
 
         GameConfig config;
         GameManager game;
         Canvas canvas;
+        TextMeshProUGUI devButton;
         float savedTimeScale = 1f;
         bool isLeaving;
 
@@ -97,6 +106,7 @@ namespace MergeDrop
             IsOpen = true;
             HasOpened = true;
             canvas.enabled = true;
+            devButton.text = EventTestMenu.IsOpen ? DevModeOn : DevModeOff;
             savedTimeScale = Time.timeScale;
             Time.timeScale = 0f;
             AudioListener.pause = true;
@@ -189,16 +199,33 @@ namespace MergeDrop
         void BuildButtons(Transform root, float top)
         {
             float left = -(ButtonWidth * 2f + ButtonGap) * 0.5f;
-            CreateTextButton(root, "계속하기", left, top, Close);
-            CreateTextButton(root, "타이틀로", left + ButtonWidth + ButtonGap, top, LeaveToTitle);
+            PlaceFromCenter(CreateTextButton(root, "계속하기", ButtonSize, Close).rectTransform, left, top, ButtonWidth, ButtonHeight);
+            PlaceFromCenter(CreateTextButton(root, "타이틀로", ButtonSize, LeaveToTitle).rectTransform,
+                left + ButtonWidth + ButtonGap, top, ButtonWidth, ButtonHeight);
+
+            // 이벤트 시험 창을 켜고 끈다. 창이 이 구석을 덮을 때 창을 누른 것까지 받지 않게 한다.
+            devButton = CreateTextButton(root, DevModeOff, DevButtonSize, ToggleDevMode, TextAlignmentOptions.BottomRight);
+            var rect = devButton.rectTransform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1f, 0f);
+            rect.anchoredPosition = new Vector2(-DevButtonMargin, DevButtonMargin) * ScreenCanvas.Unit;
+            rect.sizeDelta = new Vector2(DevButtonWidth, DevButtonHeight) * ScreenCanvas.Unit;
         }
 
-        // 버튼 상자 없이 글자만 둔다. 마우스를 올리면 또렷해지고, 칸 어디를 눌러도 된다.
-        void CreateTextButton(Transform root, string text, float left, float top, UnityEngine.Events.UnityAction onClick)
+        void ToggleDevMode()
         {
-            var label = ScreenCanvas.Text(root, config, ButtonSize, text);
+            if (EventTestMenu.IsPointerOver)
+                return;
+
+            EventTestMenu.Toggle();
+            devButton.text = EventTestMenu.IsOpen ? DevModeOn : DevModeOff;
+        }
+
+        // 버튼 상자 없이 글자만 둔다. 마우스를 올리면 또렷해지고, 칸 어디를 눌러도 된다. 자리는 부르는 쪽이 정한다.
+        TextMeshProUGUI CreateTextButton(Transform root, string text, float size, UnityEngine.Events.UnityAction onClick,
+            TextAlignmentOptions alignment = TextAlignmentOptions.Center)
+        {
+            var label = ScreenCanvas.Text(root, config, size, text, alignment);
             label.raycastTarget = true;
-            PlaceFromCenter(label.rectTransform, left, top, ButtonWidth, ButtonHeight);
 
             var button = label.gameObject.AddComponent<Button>();
             button.targetGraphic = label;
@@ -211,6 +238,7 @@ namespace MergeDrop
             button.colors = colors;
             button.navigation = new Navigation { mode = Navigation.Mode.None };
             button.onClick.AddListener(onClick);
+            return label;
         }
 
         // 화면 위쪽 가운데를 기준으로 칸을 놓는다. 모두 1/30 단위다.
