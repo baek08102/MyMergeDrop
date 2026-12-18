@@ -12,8 +12,9 @@ namespace MergeDrop
         const string GameName = "자유로";
         const string StartHint = "클릭해서 시작";
 
-        // 게임을 켜고 처음 시작할 때 한 번, 검은 화면에 띄운다.
+        // 게임을 켜고 처음 시작할 때 한 번, 검은 화면에 띄운다. 아래 줄은 작은 글씨로 덧붙인다.
         const string EarphoneNotice = "이어폰 착용을 권장합니다";
+        const string PauseNotice = "시작하면 먼저 ESC를 눌러 무당의 수첩을 꼭 읽어 보세요";
 
         const int BackgroundOrder = -20;
         const int GhostOrder = -10;
@@ -94,7 +95,7 @@ namespace MergeDrop
                 BeginFlicker();
 
             if (clickAction.WasPressedThisFrame() && !EventTestMenu.IsPointerOver)
-                SceneFlow.GoToGame(EarphoneNotice, config.Font);
+                SceneFlow.GoToGame(EarphoneNotice, PauseNotice, config.Font);
         }
 
         /// <summary>기다리지 않고 가로등 아래 귀신을 보여 준다.</summary>

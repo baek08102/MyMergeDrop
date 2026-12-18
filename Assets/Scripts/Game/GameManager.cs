@@ -19,6 +19,13 @@ namespace MergeDrop
         // 촛불이 약할 때 귀신이 다가오는 빠르기. 꺼졌을 때가 1이다.
         const float WeakLightPace = 0.5f;
 
+        // 시작할 때의 혼잣말이 또렷하게 떠 있는 시간과, 그 뒤 흐려지는 시간(초).
+        const float IntroMutterHold = 2.5f;
+        const float IntroMutterFade = 1f;
+
+        // 첫 촛불 안내를 불꽃 위로 띄우는 높이. 길이 보이는 화면 높이에 대한 비율.
+        const float CandleHintRise = 0.09f;
+
         readonly List<Cell> cells = new List<Cell>();
 
         StageManager stage;
@@ -45,6 +52,7 @@ namespace MergeDrop
         // 플레이어가 직접 밀어낸 거리의 합. 처음 붙잡아 둔 동안은 세지 않는다.
         float playerPushed;
         float mutterStartedAt = -1f;
+        float introStartedAt;
 
         public int Score { get; private set; }
         public GameState State { get; private set; } = GameState.Intro;
@@ -60,6 +68,27 @@ namespace MergeDrop
 
         /// <summary>시작하기 전에 트렁크를 보고 있어, 돌아보는 키를 알려 줘야 하는지.</summary>
         public bool NeedsLookBackHint => State == GameState.Intro && turn.IsFront;
+
+        /// <summary>
+        /// 시작할 때의 혼잣말 "뒤에 초를 켜 둬야 해…"를 얼마나 또렷하게 보일지. 0이면 안 보인다.
+        /// 트렁크에서 시작한 직후에만 떴다가 흐려지고, 그 전에 돌아보면 사라진다.
+        /// </summary>
+        public float IntroMutterAlpha
+        {
+            get
+            {
+                if (!NeedsLookBackHint)
+                    return 0f;
+                float left = IntroMutterHold + IntroMutterFade - (Time.time - introStartedAt);
+                return Mathf.Clamp01(left / IntroMutterFade);
+            }
+        }
+
+        /// <summary>첫 촛불을 붙이기 전에 뒤를 보고 있어, 초에 불 붙이는 법을 알려 줘야 하는지.</summary>
+        public bool NeedsCandleHint => State == GameState.Intro && turn.IsBack && !candle.IsLit;
+
+        /// <summary>첫 촛불 안내를 띄울 자리. 불꽃 바로 위의 월드 좌표다.</summary>
+        public Vector2 CandleHintPoint => candle.WickPoint + Vector2.up * (stage.ViewHeight * CandleHintRise);
 
         /// <summary>
         /// 무당의 혼잣말 "눈 떼면 안 돼…"를 얼마나 또렷하게 보일지. 0이면 안 보인다.
@@ -175,6 +204,7 @@ namespace MergeDrop
 
             // 촛불이 꺼진 깜깜한 트렁크에서 시작한다.
             PutOutLamps();
+            introStartedAt = Time.time;
 
             configVersion = config.Version;
         }
