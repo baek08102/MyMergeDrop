@@ -153,7 +153,29 @@ MonoBehaviour:
   ghostFaceDistance: 0.2
   ghostArriveTime: 25
   ghostWeakLight: 0.3
-  ghostRetreatTime: 100
+  ghostPushTime: 60
+  ghostPushStep: 0.5
+  ghostFirstPullDistance: 0.55
+  ghostFirstHoldTime: 1.5
+  ghostFirstPushBoost: 2
+  mutterPushedLimit: 0.1
+  mutterDistance: 0.4
+  mutterShowTime: 3
+  riteTime: 5
+  riteSpell: "\u6025\u6025\u5982\u5F8B\u4EE4"
+  riteClicks: 10
+  spellLetters:
+  - letter: "\u6025"
+    image: {fileID: 2800000, guid: 52d467af3970767419c2e1884e7de68d, type: 3}
+  - letter: "\u5982"
+    image: {fileID: 2800000, guid: 3271cf1f806c272479f840b69c2c6bc7, type: 3}
+  - letter: "\u5F8B"
+    image: {fileID: 2800000, guid: d9f5266f4a83637438ce4e958c862c4d, type: 3}
+  - letter: "\u4EE4"
+    image: {fileID: 2800000, guid: 9ba99f5ddc6fc9a4bb17aa12b73164a4, type: 3}
+  candleFizzleChance: 0.4
+  gustMinWait: 30
+  gustMaxWait: 60
   signalMinWait: 25
   signalMaxWait: 45
   quietTime: 60

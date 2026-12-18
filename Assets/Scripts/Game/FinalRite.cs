@@ -25,8 +25,8 @@ namespace MergeDrop
         const float FocusFill = 0.42f;
         const float FocusInTime = 0.35f;
         const float FocusOutTime = 0.8f;
-        const float FocusJolt = 0.6f;
-        const float FocusJoltTime = 0.25f;
+        const float FocusJolt = 1f;
+        const float FocusJoltTime = 0.3f;
 
         // 심장이 뛰듯 뚫린 자리가 조금씩 오므라든다. 갈수록 빨리 뛴다.
         const float PulseSize = 0.05f;
@@ -42,20 +42,47 @@ namespace MergeDrop
         const float OpenTime = 0.6f;
 
         // 글자가 튀어나오는 시간과 처음 크기, 성공한 뒤 글자가 남아 있다가 흐려지는 시간(초).
-        const float PopTime = 0.18f;
-        const float PopScale = 1.9f;
+        // 막 친 글자는 아주 크게 떴다가 빠르게 박히며 살짝 눌렸다 튀어 돌아온다.
+        const float PopTime = 0.16f;
+        const float PopScale = 3.2f;
+        const float SlamSquash = 0.82f;
+        const float SettleTime = 0.14f;
+
+        // 박힌 글자의 떨림: 칸 크기에 대한 흔들림 폭, 박힌 직후 더해지는 폭과 그 줄어드는 빠르기, 기울기(도), 빠르기.
+        const float TrembleSize = 0.018f;
+        const float TrembleKick = 0.09f;
+        const float TrembleFade = 7f;
+        const float TrembleTilt = 2.5f;
+        const float TrembleSpeed = 22f;
+
+        // 막 박힌 글자가 하얗게 달아올랐다가 원래 색으로 식는 시간(초).
+        const float HotTime = 0.25f;
         const float SpellStayTime = 1f;
         const float SpellFadeTime = 0.8f;
 
         // 클릭한 순간 여의주가 빛나는 시간(초)과 화면이 흔들리는 세기.
         const float HighlightTime = 0.15f;
-        const float StrikeJolt = 0.35f;
-        const float StrikeJoltTime = 0.15f;
+        const float StrikeJolt = 0.7f;
+        const float StrikeJoltTime = 0.22f;
+
+        // 클릭할 때마다 카메라가 여의주 쪽으로 툭 더 당겨졌다가 돌아온다. 확대 비율과 돌아오는 빠르기.
+        const float StrikePunch = 0.14f;
+        const float PunchReturn = 9f;
 
         static readonly Color InkColor = new Color(1f, 0.88f, 0.6f);
 
-        // 글자 줄의 높이. 화면 위가 0, 아래가 1이다. 크게 당긴 여의주를 가리지 않게 위쪽에 둔다.
-        const float SpellLine = 0.13f;
+        // 글자 줄 가운데의 높이. 화면 위가 0, 아래가 1이다. 화면 가운데보다 살짝 위.
+        const float SpellLine = 0.4f;
+
+        // 글자 줄 아래 끝과 여의주 위 끝 사이에 남기는 틈. 화면 높이에 대한 비율.
+        const float PearlGap = 0.03f;
+
+        // 글자가 늘 때 줄이 가운데로 다시 모이는 빠르기. 클수록 빨리 모인다.
+        const float RowSlide = 16f;
+
+        // 글자 그림의 그림자: 칸 크기에 대한 거리 비율과 진하기.
+        const float LetterShadowOffset = 0.03f;
+        const float LetterShadowAlpha = 0.85f;
 
         enum Phase { Idle, Running, Cleared, Failed }
 
@@ -81,6 +108,9 @@ namespace MergeDrop
         float highlightLeft;
         float[] struckAt = Array.Empty<float>();
         int struck;
+        // 가운데 맞춤에 쓰는 글자 수. 새 글자가 붙으면 줄이 부드럽게 옆으로 밀린다.
+        float rowCount;
+        float punch;
         GUIStyle spellStyle;
 
         /// <summary>장면이 시작됐는지. 끝난 뒤에도 그렇다.</summary>
@@ -123,6 +153,8 @@ namespace MergeDrop
             phase = Phase.Running;
             elapsed = 0f;
             struck = 0;
+            rowCount = 0f;
+            punch = 0f;
             struckAt = new float[Clicks];
             stepLeft = FirstStepGap;
             beat = 0f;
@@ -153,6 +185,7 @@ namespace MergeDrop
             pearl.SetHighlight(true);
             highlightLeft = HighlightTime;
             shake.Jolt(StrikeJolt, StrikeJoltTime);
+            punch = StrikePunch;
 
             if (struck < Clicks)
                 return;
@@ -170,6 +203,9 @@ namespace MergeDrop
         {
             if (phase == Phase.Idle)
                 return;
+
+            rowCount = Mathf.Lerp(rowCount, struck, 1f - Mathf.Exp(-Time.deltaTime * RowSlide));
+            punch *= Mathf.Exp(-Time.deltaTime * PunchReturn);
 
             if (highlightLeft > 0f)
             {
@@ -228,7 +264,7 @@ namespace MergeDrop
         {
             if (pearl == null || frontViewHeight <= 0f)
                 return;
-            float zoom = pearl.Radius * 2f / FocusFill / frontViewHeight;
+            float zoom = pearl.Radius * 2f / FocusFill / frontViewHeight * (1f - punch);
             turn.Focus(PearlPosition, zoom, seconds);
         }
 
@@ -306,8 +342,8 @@ namespace MergeDrop
             return sprite;
         }
 
-        // 채운 글자를 화면 가운데 위쪽에 한 줄로 띄운다. 클릭할 여의주를 가리지 않게 통 위의 빈 곳에 둔다.
-        // 막 채운 글자는 크게 튀어나왔다가 자리 잡는다.
+        // 채운 글자를 화면 가운데보다 살짝 위에 한 줄로 띄우고, 한 글자씩 늘 때마다 줄을 가운데로 다시 모은다.
+        // 줄이 여의주를 가리게 되면 여의주 바로 위까지 올린다. 막 채운 글자는 크게 튀어나왔다가 자리 잡는다.
         void OnGUI()
         {
             if (phase == Phase.Idle || struck == 0)
@@ -329,18 +365,64 @@ namespace MergeDrop
             int fontSize = Mathf.RoundToInt(cell * 0.84f);
             if (spellStyle == null || spellStyle.fontSize != fontSize)
                 spellStyle = ScreenText.CreateStyle(config.Font, fontSize, TextAnchor.MiddleCenter);
-            float left = (Screen.width - cell * clicks) * 0.5f;
-            float top = Screen.height * SpellLine - cell * 0.5f;
+            float left = (Screen.width - cell * rowCount) * 0.5f;
+            float middle = Mathf.Min(Screen.height * SpellLine, PearlTopOnScreen() - Screen.height * PearlGap - cell * 0.5f);
+            float top = Mathf.Max(unit * 0.5f, middle - cell * 0.5f);
             var saved = GUI.matrix;
             for (int i = 0; i < struck; i++)
             {
-                var area = new Rect(left + cell * i, top, cell, cell);
-                float t = Mathf.Clamp01((Time.time - struckAt[i]) / PopTime);
-                float scale = Mathf.Lerp(PopScale, 1f, 1f - (1f - t) * (1f - t));
-                GUIUtility.ScaleAroundPivot(Vector2.one * scale, area.center);
-                ScreenText.Draw(area, spell[i % spell.Length].ToString(), spellStyle, new Color(InkColor.r, InkColor.g, InkColor.b, alpha * Mathf.Lerp(0.6f, 1f, t)));
+                float age = Time.time - struckAt[i];
+                // 제자리에서 부들부들 떤다. 박힌 직후에는 크게, 그 뒤로는 잘게 계속.
+                float tremble = cell * (TrembleSize + TrembleKick * Mathf.Exp(-age * TrembleFade));
+                float noise = Time.time * TrembleSpeed + i * 17.3f;
+                var jitter = new Vector2(Mathf.PerlinNoise(noise, 0.5f) - 0.5f, Mathf.PerlinNoise(noise, 9.1f) - 0.5f) * 2f * tremble;
+                var area = new Rect(left + cell * i + jitter.x, top + jitter.y, cell, cell);
+                GUIUtility.RotateAroundPivot((Mathf.PerlinNoise(noise, 4.2f) - 0.5f) * 2f * TrembleTilt * (tremble / (cell * TrembleSize)), area.center);
+                GUIUtility.ScaleAroundPivot(Vector2.one * SlamScale(age), area.center);
+                char letter = spell[i % spell.Length];
+                float hot = 1f - Mathf.Clamp01(age / HotTime);
+                var ink = Color.Lerp(InkColor, Color.white, hot);
+                ink.a = alpha;
+                var image = config.SpellImage(letter);
+                if (image != null)
+                    DrawLetterImage(area, image, ink);
+                else
+                    ScreenText.Draw(area, letter.ToString(), spellStyle, ink);
                 GUI.matrix = saved;
             }
+        }
+
+        // 막 친 글자의 크기: PopScale에서 SlamSquash까지 가속하며 내리꽂힌 뒤 1로 튀어 돌아온다.
+        static float SlamScale(float age)
+        {
+            if (age < PopTime)
+            {
+                float t = age / PopTime;
+                return Mathf.Lerp(PopScale, SlamSquash, t * t);
+            }
+            float settle = Mathf.Clamp01((age - PopTime) / SettleTime);
+            return Mathf.Lerp(SlamSquash, 1f, 1f - (1f - settle) * (1f - settle));
+        }
+
+        // 여의주 위 끝의 화면 높이. OnGUI처럼 화면 위가 0이다.
+        float PearlTopOnScreen()
+        {
+            if (pearl == null)
+                return Screen.height;
+            Vector3 top = cam.WorldToScreenPoint(PearlPosition + Vector2.up * pearl.Radius);
+            return Screen.height - top.y;
+        }
+
+        // 기본 폰트에 없는 한자는 낡은 글자 그림으로 그린다. 다른 글자처럼 검은 그림자를 깐다.
+        static void DrawLetterImage(Rect area, Texture2D image, Color ink)
+        {
+            var prevColor = GUI.color;
+            float offset = area.height * LetterShadowOffset;
+            GUI.color = new Color(0f, 0f, 0f, LetterShadowAlpha * ink.a);
+            GUI.DrawTexture(new Rect(area.x + offset, area.y + offset, area.width, area.height), image, ScaleMode.ScaleToFit);
+            GUI.color = ink;
+            GUI.DrawTexture(area, image, ScaleMode.ScaleToFit);
+            GUI.color = prevColor;
         }
     }
 }
