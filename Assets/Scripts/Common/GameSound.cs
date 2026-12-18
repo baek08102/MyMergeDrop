@@ -12,7 +12,7 @@ namespace MergeDrop
         const float RainReturnTime = 2.5f;
 
         // 가장 멀 때의 발소리 크기. 코앞이면 1.
-        const float FarFootstep = 0.12f;
+        const float FarFootstep = 0.2f;
 
         // 퇴마 주문의 첫 글자에서 마지막 글자까지 징 소리가 높아지는 반음 수.
         const float RiteRise = 12f;
@@ -33,8 +33,16 @@ namespace MergeDrop
         const float SputterMinWait = 2f;
         const float SputterMaxWait = 5f;
 
-        // 합체가 잇달아도 뭉개지지 않게 동시에 낼 수 있는 수.
-        const int MergeVoices = 4;
+        // 합체가 잇달아도 뭉개지지 않게 동시에 낼 수 있는 수. 높은 단계의 합체 소리는 3초 넘게 울린다.
+        const int MergeVoices = 6;
+
+        // 퇴마 주문의 징 소리를 동시에 낼 수 있는 수. 주문 클릭 수만큼 두어, 빠르게 쳐도
+        // 울리던 징이 뚝 끊기지 않는다.
+        const int RiteVoices = 10;
+
+        // 높이를 바꿔 내는 짧은 소리(발소리, 숨소리, 두드림)를 동시에 낼 수 있는 수.
+        // 한 자리에서 높이를 바꾸면 아직 울리던 앞 소리의 높이까지 바뀌므로 자리를 돌려 쓴다.
+        const int StepVoices = 3;
 
         // 2단계를 만들 때의 높이와, 한 단계마다 낮아지는 정도(반음). 느리게 틀어 낮추므로 그만큼 길어진다.
         const float FirstMergeTone = 7f;
@@ -52,13 +60,13 @@ namespace MergeDrop
         AudioSource ghostWhisper;
         float whisperTime;
         float whisperLength;
-        AudioSource footstep;
-        AudioSource breath;
-        AudioSource knock;
+        Voices footstep;
+        Voices breath;
+        Voices knock;
         AudioSource effect;
         AudioSource scare;
-        readonly AudioSource[] merges = new AudioSource[MergeVoices];
-        int nextMerge;
+        Voices merges;
+        Voices riteGongs;
         float rainLevel;
         float distance = 1f;
         float breathWait;
@@ -88,13 +96,14 @@ namespace MergeDrop
             lighterLoop = CreateSource();
             darkDrone = CreateSource();
             ghostWhisper = CreateSource();
-            footstep = CreateSource();
-            breath = CreateSource();
-            knock = CreateSource();
+            footstep = new Voices(this, StepVoices);
+            breath = new Voices(this, StepVoices);
+            knock = new Voices(this, StepVoices);
             effect = CreateSource();
             scare = CreateSource();
-            for (int i = 0; i < merges.Length; i++)
-                merges[i] = CreateSource();
+            merges = new Voices(this, MergeVoices);
+            riteGongs = new Voices(this, RiteVoices);
+            AddLimiter();
 
             rain.clip = config.RainSound.Clip;
             rain.loop = true;
@@ -123,22 +132,14 @@ namespace MergeDrop
         /// <summary>합체 소리를 낸다. 단계가 높을수록 낮고 길다.</summary>
         public void Merge(int newLevel)
         {
-            var source = merges[nextMerge];
-            nextMerge = (nextMerge + 1) % merges.Length;
-            source.Stop();
-            source.pitch = Mathf.Pow(2f, (FirstMergeTone - MergeToneStep * (newLevel - 2)) / 12f);
-            Play(source, config.MergeSound);
+            merges.Play(config.MergeSound, Mathf.Pow(2f, (FirstMergeTone - MergeToneStep * (newLevel - 2)) / 12f));
         }
 
         /// <summary>퇴마 주문 글자를 하나 채울 때의 징 소리. total번 가운데 count번째일수록 높아져, 마지막에 한 옥타브 위가 된다.</summary>
         public void RiteStrike(int count, int total)
         {
-            var source = merges[nextMerge];
-            nextMerge = (nextMerge + 1) % merges.Length;
-            source.Stop();
             float rise = total > 1 ? (count - 1f) / (total - 1f) : 0f;
-            source.pitch = Mathf.Pow(2f, rise * RiteRise / 12f);
-            Play(source, config.GongSound);
+            riteGongs.Play(config.GongSound, Mathf.Pow(2f, rise * RiteRise / 12f));
         }
 
         /// <summary>무구가 타는 소리.</summary>
@@ -158,8 +159,8 @@ namespace MergeDrop
                 return;
 
             float closeness = 1f - distance;
-            footstep.pitch = Mathf.Lerp(1.1f, 0.8f, closeness) * Random.Range(0.95f, 1.05f);
-            Play(footstep, config.FootstepSound, Mathf.Lerp(FarFootstep, 1f, closeness * closeness));
+            footstep.Play(config.FootstepSound, Mathf.Lerp(1.1f, 0.8f, closeness) * Random.Range(0.95f, 1.05f),
+                Mathf.Lerp(FarFootstep, 1f, closeness * closeness));
         }
 
         /// <summary>쳐다보는 눈길에 밀려 한 걸음 뒷걸음질할 때 나는 낮고 작은 발소리.</summary>
@@ -168,15 +169,13 @@ namespace MergeDrop
             if (IsQuiet || IsHushed)
                 return;
 
-            footstep.pitch = 0.7f * Random.Range(0.95f, 1.05f);
-            Play(footstep, config.FootstepSound, BackFootstep);
+            footstep.Play(config.FootstepSound, 0.7f * Random.Range(0.95f, 1.05f), BackFootstep);
         }
 
         /// <summary>바로 등 뒤에서 나는 숨소리.</summary>
         public void BreatheBehind()
         {
-            breath.pitch = 0.9f;
-            Play(breath, config.BreathSound, SignalVolume);
+            breath.Play(config.BreathSound, 0.9f, SignalVolume);
         }
 
         /// <summary>심지에 불씨만 튀고 붙지 않는 치익 소리.</summary>
@@ -188,6 +187,8 @@ namespace MergeDrop
             if (config.GhostWhisperSound.Clip == null)
                 return false;
 
+            // 앞의 속삭임이 남아 있으면 끊는다. 자리와 크기를 한 소리로 옮기므로, 남겨 두면 앞의 것까지 함께 튄다.
+            ghostWhisper.Stop();
             whisperLength = config.GhostWhisperSound.Clip.length;
             whisperTime = 0f;
             MoveWhisper(0f);
@@ -225,12 +226,10 @@ namespace MergeDrop
         {
             if (config.ShoulderTapSound.Clip != null)
             {
-                knock.pitch = 1f;
-                Play(knock, config.ShoulderTapSound, SignalVolume);
+                knock.Play(config.ShoulderTapSound, 1f, SignalVolume);
                 return;
             }
-            knock.pitch = TapPitch;
-            Play(knock, config.GlassKnockSound, SignalVolume);
+            knock.Play(config.GlassKnockSound, TapPitch, SignalVolume);
         }
 
         /// <summary>뒤를 본 정도(0~1). 트렁크 앞의 빗소리와 길의 빗소리를 섞는다.</summary>
@@ -297,8 +296,8 @@ namespace MergeDrop
             SetLighter(false);
             effect.Stop();
             scare.Stop();
-            foreach (var source in merges)
-                source.Stop();
+            merges.Stop();
+            riteGongs.Stop();
             IsOverLine = false;
             IsHushed = false;
             distance = 1f;
@@ -357,14 +356,12 @@ namespace MergeDrop
             if (IsDue(BreathDistance, ref breathWait, out float closeness))
             {
                 breathWait = Mathf.Lerp(9f, 4.5f, closeness) * Random.Range(0.85f, 1.15f);
-                breath.pitch = Random.Range(0.92f, 1.04f);
-                Play(breath, config.BreathSound, Mathf.Lerp(0.5f, 1f, closeness));
+                breath.Play(config.BreathSound, Random.Range(0.92f, 1.04f), Mathf.Lerp(0.5f, 1f, closeness));
             }
             if (IsDue(KnockDistance, ref knockWait, out closeness))
             {
                 knockWait = Mathf.Lerp(4.5f, 1.6f, closeness) * Random.Range(0.7f, 1.3f);
-                knock.pitch = TapPitch * Random.Range(0.95f, 1.08f);
-                Play(knock, config.GlassKnockSound, Mathf.Lerp(0.6f, 1f, closeness));
+                knock.Play(config.GlassKnockSound, TapPitch * Random.Range(0.95f, 1.08f), Mathf.Lerp(0.6f, 1f, closeness));
             }
         }
 
@@ -390,6 +387,48 @@ namespace MergeDrop
             source.playOnAwake = false;
             source.spatialBlend = 0f;
             return source;
+        }
+
+        // 듣는 쪽에 리미터를 붙여, 소리가 한꺼번에 겹쳐도 튀지 않게 한다.
+        static void AddLimiter()
+        {
+            var listener = FindFirstObjectByType<AudioListener>();
+            if (listener != null && !listener.TryGetComponent<AudioLimiter>(out _))
+                listener.gameObject.AddComponent<AudioLimiter>();
+        }
+
+        /// <summary>
+        /// 같은 종류의 소리를 여러 자리에 돌려 가며 낸다. 자리마다 높이를 따로 두어, 새 소리의 높이가
+        /// 아직 울리던 앞 소리를 바꾸지 않는다. 자리가 모자라면 가장 오래된 소리를 끊고 쓴다.
+        /// </summary>
+        sealed class Voices
+        {
+            readonly AudioSource[] sources;
+            int next;
+
+            public Voices(GameSound owner, int count)
+            {
+                sources = new AudioSource[count];
+                for (int i = 0; i < count; i++)
+                    sources[i] = owner.CreateSource();
+            }
+
+            public void Play(GameConfig.Sound sound, float pitch, float scale = 1f)
+            {
+                if (sound.Clip == null)
+                    return;
+                var source = sources[next];
+                next = (next + 1) % sources.Length;
+                source.Stop();
+                source.pitch = pitch;
+                source.PlayOneShot(sound.Clip, sound.Volume * scale);
+            }
+
+            public void Stop()
+            {
+                foreach (var source in sources)
+                    source.Stop();
+            }
         }
     }
 }
