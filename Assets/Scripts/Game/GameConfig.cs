@@ -549,6 +549,9 @@ namespace MergeDrop
         [Tooltip("게임의 모든 글자에 쓰는 폰트. 비워 두면 유니티 기본 폰트")]
         [SerializeField] Font font;
 
+        [Tooltip("화면 글자(TextMeshPro)에 쓰는 폰트 에셋. 쓰는 글자를 그때그때 채우는 동적 에셋이다")]
+        [SerializeField] TMPro.TMP_FontAsset textFont;
+
         [Header("물리")]
         [SerializeField, Min(0f)] float friction = 0.3f;
         [SerializeField, Range(0f, 1f)] float bounciness = 0.05f;
@@ -727,6 +730,7 @@ namespace MergeDrop
         public Sound TrunkFaceSlamSound => trunkFaceSlamSound;
         public Sound TurnFaceSound => turnFaceSound;
         public Font Font => font;
+        public TMPro.TMP_FontAsset TextFont => textFont;
         public float Friction => friction;
         public float Bounciness => bounciness;
 

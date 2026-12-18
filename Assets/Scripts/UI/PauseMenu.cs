@@ -1,10 +1,14 @@
+using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.UI;
 
 namespace MergeDrop
 {
     /// <summary>
-    /// ESC를 누르면 게임과 소리를 멈추고, 무당의 메모, 무구 조합 순서와 계속하기·타이틀로 버튼만 보여 준다.
+    /// ESC를 누르면 게임과 소리를 멈추고, 무당의 메모, 무구 조합 순서와 계속하기·타이틀로 글자 버튼만 보여 준다.
     /// 무서운 장면이 벌어지는 동안은 열리지 않는다(GameManager.CanPause). 다시 ESC를 누르면 계속한다.
     /// </summary>
     public class PauseMenu : MonoBehaviour
@@ -37,24 +41,27 @@ namespace MergeDrop
         const float NoteHeight = 1.7f;
         const float NotesGap = 1.8f;
 
-        // 긴 이름을 줄일 때 이름 칸 너비 중 글자가 쓰는 비율.
-        const float FitMargin = 0.92f;
+        // 글자 크기. 메모, 무구 이름(긴 이름은 칸에 맞춰 작아진다), 화살표, 글자 버튼.
+        const float NoteSize = 1.1f;
+        const float NameSize = 0.9f;
+        const float ArrowSize = 1.4f;
+        const float ButtonSize = 1.3f;
+
+        // 글자 버튼 칸과 사이, 무구 조합 아래로 떨어진 거리. 마우스를 올리기 전에는 흐리게 둔다.
         const float ButtonWidth = 9f;
         const float ButtonHeight = 2.4f;
+        const float ButtonGap = 2f;
+        const float ButtonsGap = 3f;
+        const float ButtonIdleAlpha = 0.6f;
 
-        // 깜빡임과 결과 문구까지 모두 덮고, 화면 전환의 검은 막보다는 뒤에 그린다. 작을수록 앞이다.
-        const int GuiDepth = -500;
+        // 게임 화면의 글자는 덮고, 화면 전환의 검은 막보다는 뒤에 그린다. 클수록 앞이다.
+        const int CanvasOrder = 100;
 
         GameConfig config;
         GameManager game;
+        Canvas canvas;
         float savedTimeScale = 1f;
         bool isLeaving;
-        // 무구마다 이름 칸에 맞춘 글자 모양. 칸에 들어가는 이름은 기본 크기, 긴 이름만 작아진다.
-        GUIStyle[] nameStyles;
-        int styledSize;
-        GUIStyle arrowStyle;
-        GUIStyle noteStyle;
-        GUIStyle buttonStyle;
 
         /// <summary>메뉴가 떠 있어 게임이 멈춘 동안인지.</summary>
         public bool IsOpen { get; private set; }
@@ -70,6 +77,8 @@ namespace MergeDrop
         {
             config = gameConfig;
             game = owner;
+            Build();
+            canvas.enabled = false;
         }
 
         void Update()
@@ -87,6 +96,7 @@ namespace MergeDrop
         {
             IsOpen = true;
             HasOpened = true;
+            canvas.enabled = true;
             savedTimeScale = Time.timeScale;
             Time.timeScale = 0f;
             AudioListener.pause = true;
@@ -98,6 +108,7 @@ namespace MergeDrop
                 return;
 
             IsOpen = false;
+            canvas.enabled = false;
             Time.timeScale = savedTimeScale;
             AudioListener.pause = false;
         }
@@ -118,117 +129,107 @@ namespace MergeDrop
             AudioListener.pause = false;
         }
 
-        void OnGUI()
+        void Build()
         {
-            if (!IsOpen || config == null)
-                return;
+            EnsureEventSystem();
+            canvas = ScreenCanvas.Create("PauseCanvas", transform, CanvasOrder);
+            var root = canvas.transform;
 
-            GUI.depth = GuiDepth;
-            float unit = Screen.height / 30f;
-            EnsureStyles(unit);
+            var dim = ScreenCanvas.Panel(root, new Color(0f, 0f, 0f, Dim));
+            ScreenCanvas.Fill(dim.rectTransform);
+            // 막이 클릭을 받아, 멈춘 동안 뒤의 게임으로 새지 않게 한다.
+            dim.raycastTarget = true;
 
-            var prevColor = GUI.color;
-            GUI.color = new Color(0f, 0f, 0f, Dim);
-            GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
-            GUI.color = prevColor;
-
-            float notesBottom = DrawNotes(unit, unit * NotesTop);
-            float bottom = DrawOrder(unit, notesBottom + unit * NotesGap);
-            DrawButtons(unit, bottom + unit * 3f);
-        }
-
-        float DrawNotes(float unit, float top)
-        {
-            float y = top;
+            float y = NotesTop;
             foreach (string note in Notes)
             {
-                ScreenText.Draw(new Rect(0f, y, Screen.width, unit * NoteHeight), note, noteStyle, NoteColor);
-                y += unit * NoteHeight;
+                ScreenCanvas.Line(root, config, y, NoteHeight, NoteSize, note).color = NoteColor;
+                y += NoteHeight;
             }
-            return y;
+
+            float bottom = BuildOrder(root, y + NotesGap);
+            BuildButtons(root, bottom + ButtonsGap);
         }
 
         // 1단계부터 마지막 단계까지 그림과 이름을 화살표로 잇는다. 줄 끝에도 화살표를 두어 다음 줄로 이어짐을 보인다.
-        float DrawOrder(float unit, float top)
+        // 가로 자리는 화면 가운데를 기준으로 잰다.
+        float BuildOrder(Transform root, float top)
         {
             int count = config.MaxLevel;
-            float itemSize = unit * ItemSize;
-            float arrowWidth = unit * ArrowWidth;
-            float rowHeight = itemSize + unit * NameHeight;
-            float rowWidth = PerRow * itemSize + PerRow * arrowWidth;
-            float left = (Screen.width - rowWidth) * 0.5f;
+            float rowHeight = ItemSize + NameHeight;
+            float left = -(PerRow * ItemSize + PerRow * ArrowWidth) * 0.5f;
 
             float y = top;
             for (int level = 1; level <= count; level++)
             {
                 int column = (level - 1) % PerRow;
                 if (column == 0 && level > 1)
-                    y += rowHeight + unit * RowGap;
+                    y += rowHeight + RowGap;
 
-                float x = left + column * (itemSize + arrowWidth);
-                var picture = new Rect(x, y, itemSize, itemSize);
-                var prevColor = GUI.color;
-                GUI.color = config.Color(level);
-                GameHud.DrawSprite(picture, config.Sprite(level));
-                GUI.color = prevColor;
+                float x = left + column * (ItemSize + ArrowWidth);
+                var picture = ScreenCanvas.Panel(root, config.Color(level), config.Sprite(level));
+                PlaceFromCenter(picture.rectTransform, x, y, ItemSize, ItemSize);
 
-                ScreenText.Draw(new Rect(x - arrowWidth * 0.5f, y + itemSize, itemSize + arrowWidth, unit * NameHeight),
-                    config.Name(level), nameStyles[level - 1], Color.white);
+                var name = ScreenCanvas.Text(root, config, NameSize, config.Name(level), TextAlignmentOptions.Top);
+                name.enableAutoSizing = true;
+                name.fontSizeMin = 1f;
+                name.fontSizeMax = NameSize * ScreenCanvas.Unit;
+                PlaceFromCenter(name.rectTransform, x - ArrowWidth * 0.5f, y + ItemSize, ItemSize + ArrowWidth, NameHeight);
 
                 if (level < count)
-                    ScreenText.Draw(new Rect(x + itemSize, y, arrowWidth, itemSize), "→", arrowStyle, Color.white);
+                {
+                    var arrow = ScreenCanvas.Text(root, config, ArrowSize, "→");
+                    PlaceFromCenter(arrow.rectTransform, x + ItemSize, y, ArrowWidth, ItemSize);
+                }
             }
 
             return y + rowHeight;
         }
 
-        void DrawButtons(float unit, float top)
+        void BuildButtons(Transform root, float top)
         {
-            float width = unit * ButtonWidth;
-            float height = unit * ButtonHeight;
-            float gap = unit * 2f;
-            float left = (Screen.width - width * 2f - gap) * 0.5f;
-
-            if (TextButton(new Rect(left, top, width, height), "계속하기"))
-                Close();
-            if (TextButton(new Rect(left + width + gap, top, width, height), "타이틀로"))
-                LeaveToTitle();
+            float left = -(ButtonWidth * 2f + ButtonGap) * 0.5f;
+            CreateTextButton(root, "계속하기", left, top, Close);
+            CreateTextButton(root, "타이틀로", left + ButtonWidth + ButtonGap, top, LeaveToTitle);
         }
 
-        // 버튼 상자 없이 글자만 그린다. 마우스를 올리면 또렷해진다.
-        bool TextButton(Rect area, string text)
+        // 버튼 상자 없이 글자만 둔다. 마우스를 올리면 또렷해지고, 칸 어디를 눌러도 된다.
+        void CreateTextButton(Transform root, string text, float left, float top, UnityEngine.Events.UnityAction onClick)
         {
-            bool isOver = area.Contains(Event.current.mousePosition);
-            ScreenText.Draw(area, text, buttonStyle, new Color(1f, 1f, 1f, isOver ? 1f : 0.6f));
-            return GUI.Button(area, GUIContent.none, GUIStyle.none);
+            var label = ScreenCanvas.Text(root, config, ButtonSize, text);
+            label.raycastTarget = true;
+            PlaceFromCenter(label.rectTransform, left, top, ButtonWidth, ButtonHeight);
+
+            var button = label.gameObject.AddComponent<Button>();
+            button.targetGraphic = label;
+            var colors = button.colors;
+            colors.normalColor = new Color(1f, 1f, 1f, ButtonIdleAlpha);
+            colors.highlightedColor = Color.white;
+            colors.selectedColor = new Color(1f, 1f, 1f, ButtonIdleAlpha);
+            colors.pressedColor = new Color(0.8f, 0.8f, 0.8f, 1f);
+            colors.fadeDuration = 0.05f;
+            button.colors = colors;
+            button.navigation = new Navigation { mode = Navigation.Mode.None };
+            button.onClick.AddListener(onClick);
         }
 
-        void EnsureStyles(float unit)
+        // 화면 위쪽 가운데를 기준으로 칸을 놓는다. 모두 1/30 단위다.
+        static void PlaceFromCenter(RectTransform rect, float left, float top, float width, float height)
         {
-            int nameSize = Mathf.RoundToInt(unit * 0.9f);
-            if (nameStyles != null && nameStyles.Length == config.MaxLevel && styledSize == nameSize)
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1f);
+            rect.pivot = new Vector2(0f, 1f);
+            rect.anchoredPosition = new Vector2(left, -top) * ScreenCanvas.Unit;
+            rect.sizeDelta = new Vector2(width, height) * ScreenCanvas.Unit;
+        }
+
+        // 글자 버튼이 클릭을 받으려면 씬에 EventSystem이 하나 있어야 한다.
+        static void EnsureEventSystem()
+        {
+            if (EventSystem.current != null || FindAnyObjectByType<EventSystem>() != null)
                 return;
 
-            styledSize = nameSize;
-            float slotWidth = unit * (ItemSize + ArrowWidth);
-            nameStyles = new GUIStyle[config.MaxLevel];
-            for (int level = 1; level <= config.MaxLevel; level++)
-                nameStyles[level - 1] = CreateFittedStyle(config.Name(level), nameSize, slotWidth);
-
-            arrowStyle = ScreenText.CreateStyle(config.Font, unit * 1.4f, TextAnchor.MiddleCenter);
-            noteStyle = ScreenText.CreateStyle(config.Font, unit * 1.1f, TextAnchor.MiddleCenter);
-            buttonStyle = ScreenText.CreateStyle(config.Font, unit * 1.3f, TextAnchor.MiddleCenter);
-        }
-
-        // 이름이 칸 너비를 넘으면 넘는 만큼 글자를 줄인다. 그림자가 옆으로 비켜 그려지는 몫도 남긴다.
-        GUIStyle CreateFittedStyle(string text, int size, float width)
-        {
-            var style = ScreenText.CreateStyle(config.Font, size, TextAnchor.UpperCenter);
-            float usable = width * FitMargin;
-            float textWidth = style.CalcSize(new GUIContent(text)).x;
-            if (textWidth > usable)
-                style.fontSize = Mathf.Max(1, Mathf.FloorToInt(size * usable / textWidth));
-            return style;
+            var go = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+            go.GetComponent<InputSystemUIInputModule>().AssignDefaultActions();
         }
     }
 }
