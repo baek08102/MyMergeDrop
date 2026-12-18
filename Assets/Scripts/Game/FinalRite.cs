@@ -1,5 +1,7 @@
 using System;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace MergeDrop
 {
@@ -80,6 +82,12 @@ namespace MergeDrop
         // 글자가 늘 때 줄이 가운데로 다시 모이는 빠르기. 클수록 빨리 모인다.
         const float RowSlide = 16f;
 
+        // 주문 글자 Canvas의 순서. 게임 화면 글자보다 앞, ESC 화면보다 뒤.
+        const int SpellCanvasOrder = 10;
+
+        // 기본 폰트로 쓰는 글자의 칸 크기에 대한 크기 비율.
+        const float LetterFontScale = 0.84f;
+
         // 글자 그림의 그림자: 칸 크기에 대한 거리 비율과 진하기.
         const float LetterShadowOffset = 0.03f;
         const float LetterShadowAlpha = 0.85f;
@@ -111,7 +119,17 @@ namespace MergeDrop
         // 가운데 맞춤에 쓰는 글자 수. 새 글자가 붙으면 줄이 부드럽게 옆으로 밀린다.
         float rowCount;
         float punch;
-        GUIStyle spellStyle;
+        Canvas spellCanvas;
+        SpellLetter[] letters = Array.Empty<SpellLetter>();
+
+        // 주문 글자 한 칸. 낡은 글자 그림이 있으면 그림과 그 그림자를, 없으면 폰트 글자를 쓴다.
+        struct SpellLetter
+        {
+            public RectTransform root;
+            public RawImage shadow;
+            public RawImage ink;
+            public TextMeshProUGUI text;
+        }
 
         /// <summary>장면이 시작됐는지. 끝난 뒤에도 그렇다.</summary>
         public bool HasBegun => phase != Phase.Idle;
@@ -144,6 +162,9 @@ namespace MergeDrop
             for (int i = 0; i < frame.Length; i++)
                 frame[i] = CreateDark($"Frame{i}", ShapeFactory.Square);
             ShowDark(false, 1f);
+
+            spellCanvas = ScreenCanvas.Create("SpellCanvas", transform, SpellCanvasOrder);
+            spellCanvas.enabled = false;
         }
 
         /// <summary>여의주 target에 시선을 모으며 장면을 시작한다.</summary>
@@ -156,6 +177,7 @@ namespace MergeDrop
             rowCount = 0f;
             punch = 0f;
             struckAt = new float[Clicks];
+            BuildLetters();
             stepLeft = FirstStepGap;
             beat = 0f;
 
@@ -342,53 +364,119 @@ namespace MergeDrop
             return sprite;
         }
 
+        // 주문 글자 수만큼 칸을 새로 만든다. 박히기 전의 칸은 숨겨 둔다.
+        void BuildLetters()
+        {
+            foreach (var letter in letters)
+                if (letter.root != null)
+                    Destroy(letter.root.gameObject);
+
+            string spell = Spell;
+            letters = new SpellLetter[Clicks];
+            for (int i = 0; i < letters.Length; i++)
+            {
+                var go = new GameObject($"Letter{i}", typeof(RectTransform));
+                go.transform.SetParent(spellCanvas.transform, false);
+                var letter = new SpellLetter { root = (RectTransform)go.transform };
+                letter.root.anchorMin = letter.root.anchorMax = new Vector2(0f, 1f);
+                letter.root.pivot = new Vector2(0.5f, 0.5f);
+
+                char glyph = spell[i % spell.Length];
+                var image = config.SpellImage(glyph);
+                if (image != null)
+                {
+                    letter.shadow = CreateLetterImage(letter.root, image);
+                    letter.ink = CreateLetterImage(letter.root, image);
+                }
+                else
+                {
+                    letter.text = ScreenCanvas.Text(letter.root, config, 1f, glyph.ToString());
+                    ScreenCanvas.Fill(letter.text.rectTransform);
+                }
+
+                go.SetActive(false);
+                letters[i] = letter;
+            }
+        }
+
+        static RawImage CreateLetterImage(Transform parent, Texture2D image)
+        {
+            var go = new GameObject("Image", typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var raw = go.AddComponent<RawImage>();
+            raw.texture = image;
+            raw.raycastTarget = false;
+            raw.rectTransform.anchorMin = raw.rectTransform.anchorMax = raw.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            return raw;
+        }
+
         // 채운 글자를 화면 가운데보다 살짝 위에 한 줄로 띄우고, 한 글자씩 늘 때마다 줄을 가운데로 다시 모은다.
         // 줄이 여의주를 가리게 되면 여의주 바로 위까지 올린다. 막 채운 글자는 크게 튀어나왔다가 자리 잡는다.
-        void OnGUI()
+        void LateUpdate()
         {
-            if (phase == Phase.Idle || struck == 0)
-                return;
-
             float alpha = 1f;
             if (phase == Phase.Cleared)
                 alpha = 1f - Mathf.Clamp01((Time.time - endedAt - SpellStayTime) / SpellFadeTime);
             else if (phase == Phase.Failed)
                 alpha = 1f - Mathf.Clamp01((Time.time - endedAt) / CloseTime);
-            if (alpha <= 0f)
+
+            bool isShown = phase != Phase.Idle && struck > 0 && alpha > 0f;
+            spellCanvas.enabled = isShown;
+            if (!isShown)
                 return;
 
+            // 자리는 화면 픽셀로 셈한 뒤 Canvas 단위로 바꾼다.
+            float toCanvas = ScreenCanvas.Unit * 30f / Screen.height;
             float unit = Screen.height / 30f;
 
-            string spell = Spell;
             int clicks = Clicks;
             float cell = Mathf.Min(unit * 5f, Screen.width * 0.92f / clicks);
-            int fontSize = Mathf.RoundToInt(cell * 0.84f);
-            if (spellStyle == null || spellStyle.fontSize != fontSize)
-                spellStyle = ScreenText.CreateStyle(config.Font, fontSize, TextAnchor.MiddleCenter);
             float left = (Screen.width - cell * rowCount) * 0.5f;
             float middle = Mathf.Min(Screen.height * SpellLine, PearlTopOnScreen() - Screen.height * PearlGap - cell * 0.5f);
             float top = Mathf.Max(unit * 0.5f, middle - cell * 0.5f);
-            var saved = GUI.matrix;
-            for (int i = 0; i < struck; i++)
+
+            for (int i = 0; i < letters.Length; i++)
             {
+                var letter = letters[i];
+                bool isStruck = i < struck;
+                letter.root.gameObject.SetActive(isStruck);
+                if (!isStruck)
+                    continue;
+
                 float age = Time.time - struckAt[i];
                 // 제자리에서 부들부들 떤다. 박힌 직후에는 크게, 그 뒤로는 잘게 계속.
                 float tremble = cell * (TrembleSize + TrembleKick * Mathf.Exp(-age * TrembleFade));
                 float noise = Time.time * TrembleSpeed + i * 17.3f;
                 var jitter = new Vector2(Mathf.PerlinNoise(noise, 0.5f) - 0.5f, Mathf.PerlinNoise(noise, 9.1f) - 0.5f) * 2f * tremble;
-                var area = new Rect(left + cell * i + jitter.x, top + jitter.y, cell, cell);
-                GUIUtility.RotateAroundPivot((Mathf.PerlinNoise(noise, 4.2f) - 0.5f) * 2f * TrembleTilt * (tremble / (cell * TrembleSize)), area.center);
-                GUIUtility.ScaleAroundPivot(Vector2.one * SlamScale(age), area.center);
-                char letter = spell[i % spell.Length];
+                float tilt = (Mathf.PerlinNoise(noise, 4.2f) - 0.5f) * 2f * TrembleTilt * (tremble / (cell * TrembleSize));
+
+                var center = new Vector2(left + cell * (i + 0.5f) + jitter.x, top + cell * 0.5f + jitter.y);
+                letter.root.anchoredPosition = new Vector2(center.x, -center.y) * toCanvas;
+                letter.root.sizeDelta = Vector2.one * cell * toCanvas;
+                // 화면 아래로 재는 각도라 Canvas에서는 방향이 반대다.
+                letter.root.localRotation = Quaternion.Euler(0f, 0f, -tilt);
+                letter.root.localScale = Vector3.one * SlamScale(age);
+
                 float hot = 1f - Mathf.Clamp01(age / HotTime);
                 var ink = Color.Lerp(InkColor, Color.white, hot);
                 ink.a = alpha;
-                var image = config.SpellImage(letter);
-                if (image != null)
-                    DrawLetterImage(area, image, ink);
+
+                if (letter.ink != null)
+                {
+                    // 그림의 비율을 지켜 칸 안에 맞춘다.
+                    float aspect = (float)letter.ink.texture.width / letter.ink.texture.height;
+                    var fit = (aspect >= 1f ? new Vector2(1f, 1f / aspect) : new Vector2(aspect, 1f)) * cell * toCanvas;
+                    letter.ink.rectTransform.sizeDelta = letter.shadow.rectTransform.sizeDelta = fit;
+                    float offset = cell * LetterShadowOffset * toCanvas;
+                    letter.shadow.rectTransform.anchoredPosition = new Vector2(offset, -offset);
+                    letter.shadow.color = new Color(0f, 0f, 0f, LetterShadowAlpha * alpha);
+                    letter.ink.color = ink;
+                }
                 else
-                    ScreenText.Draw(area, letter.ToString(), spellStyle, ink);
-                GUI.matrix = saved;
+                {
+                    letter.text.fontSize = cell * LetterFontScale * toCanvas;
+                    letter.text.color = ink;
+                }
             }
         }
 
@@ -404,25 +492,13 @@ namespace MergeDrop
             return Mathf.Lerp(SlamSquash, 1f, 1f - (1f - settle) * (1f - settle));
         }
 
-        // 여의주 위 끝의 화면 높이. OnGUI처럼 화면 위가 0이다.
+        // 여의주 위 끝의 화면 높이(픽셀). 화면 위가 0이다.
         float PearlTopOnScreen()
         {
             if (pearl == null)
                 return Screen.height;
             Vector3 top = cam.WorldToScreenPoint(PearlPosition + Vector2.up * pearl.Radius);
             return Screen.height - top.y;
-        }
-
-        // 기본 폰트에 없는 한자는 낡은 글자 그림으로 그린다. 다른 글자처럼 검은 그림자를 깐다.
-        static void DrawLetterImage(Rect area, Texture2D image, Color ink)
-        {
-            var prevColor = GUI.color;
-            float offset = area.height * LetterShadowOffset;
-            GUI.color = new Color(0f, 0f, 0f, LetterShadowAlpha * ink.a);
-            GUI.DrawTexture(new Rect(area.x + offset, area.y + offset, area.width, area.height), image, ScaleMode.ScaleToFit);
-            GUI.color = ink;
-            GUI.DrawTexture(area, image, ScaleMode.ScaleToFit);
-            GUI.color = prevColor;
         }
     }
 }

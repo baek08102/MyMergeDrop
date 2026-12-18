@@ -413,5 +413,6 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 0575ff9d047247540bbbef910a48aeab, type: 3}
     volume: 1
   font: {fileID: 12800000, guid: 433f52ea23650384eada9c33bdf7600e, type: 3}
+  textFont: {fileID: 11400000, guid: b9a0bb00f63b0384a89d73c0b10737b4, type: 2}
   friction: 0.3
   bounciness: 0.05

@@ -1,8 +1,10 @@
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace MergeDrop
 {
-    /// <summary>다음 단계, 시작 안내, 클리어·게임오버 문구를 IMGUI로 그린다.</summary>
+    /// <summary>다음 단계, 시작 안내, 클리어·게임오버 문구를 화면 Canvas의 TextMeshPro로 띄운다.</summary>
     public class GameHud : MonoBehaviour
     {
         static readonly Color WarningColor = new Color(0.72f, 0.11f, 0.08f);
@@ -17,148 +19,157 @@ namespace MergeDrop
         const float KeyHintY = 24.5f;
         const float IntroMutterY = 22f;
 
+        // 글자 크기. 아래쪽 안내, 작은 안내와 위쪽 표시, 결과 문구.
+        const float HintSize = 1.4f;
+        const float SmallSize = 1.1f;
+        const float ResultSize = 3.4f;
+
+        // 오른쪽 위 "다음" 칸. 화면 오른쪽 끝에서 잰 왼쪽 끝, 글자 칸 너비, 그림 크기.
+        const float NextFromRight = 7f;
+        const float NextLabelWidth = 4f;
+        const float NextPictureLeft = 3.6f;
+        const float NextSize = 1.6f;
+
         const string IntroMutter = "뒤에 초를 켜 둬야 해…";
+        const string Mutter = "눈 떼면 안 돼…";
         const string CandleHint = "좌클릭 꾹 — 불 붙이기";
         const string PauseKeyHint = "ESC — 무당의 수첩";
 
         GameConfig config;
         GameManager game;
         Dropper dropper;
-        GUIStyle textStyle;
-        GUIStyle hintStyle;
-        GUIStyle smallHintStyle;
-        GUIStyle warningStyle;
+
+        Canvas canvas;
+        TextMeshProUGUI pauseKey;
+        TextMeshProUGUI introMutter;
+        TextMeshProUGUI lookBackKey;
+        TextMeshProUGUI mutter;
+        TextMeshProUGUI candleHint;
+        TextMeshProUGUI score;
+        TextMeshProUGUI nextLabel;
+        Image nextPicture;
+        Image clearDim;
+        TextMeshProUGUI result;
+        TextMeshProUGUI resultScore;
+        TextMeshProUGUI restart;
 
         public void Init(GameConfig gameConfig, GameManager owner, Dropper drop)
         {
             config = gameConfig;
             game = owner;
             dropper = drop;
+            Build();
         }
 
-        void OnGUI()
+        void Build()
+        {
+            canvas = ScreenCanvas.Create("HudCanvas", transform, 0);
+            var root = canvas.transform;
+
+            clearDim = ScreenCanvas.Panel(root, new Color(0f, 0f, 0f, ClearDim));
+            ScreenCanvas.Fill(clearDim.rectTransform);
+
+            pauseKey = ScreenCanvas.Line(root, config, 0.6f, 2f, SmallSize, PauseKeyHint);
+            introMutter = ScreenCanvas.Line(root, config, IntroMutterY, 2.5f, HintSize, IntroMutter);
+            lookBackKey = ScreenCanvas.Line(root, config, KeyHintY, 2.5f, HintSize, "Space");
+            mutter = ScreenCanvas.Line(root, config, KeyHintY, 2.5f, HintSize, Mutter);
+
+            candleHint = ScreenCanvas.Text(root, config, SmallSize, CandleHint);
+            candleHint.rectTransform.sizeDelta = new Vector2(16f, 2.5f) * ScreenCanvas.Unit;
+
+            score = ScreenCanvas.Text(root, config, SmallSize, "", TextAlignmentOptions.Left);
+            ScreenCanvas.Place(score.rectTransform, 1f, 0.5f, 12f, NextSize);
+
+            nextLabel = ScreenCanvas.Text(root, config, SmallSize, "다음", TextAlignmentOptions.Left);
+            PlaceFromRight(nextLabel.rectTransform, NextFromRight, NextLabelWidth);
+            nextPicture = ScreenCanvas.Panel(root, Color.white);
+            nextPicture.preserveAspect = true;
+            PlaceFromRight(nextPicture.rectTransform, NextFromRight - NextPictureLeft, NextSize);
+
+            result = ScreenCanvas.Line(root, config, 3f, 6f, ResultSize);
+            resultScore = ScreenCanvas.Line(root, config, 9f, 2f, HintSize);
+            restart = ScreenCanvas.Line(root, config, KeyHintY, 2.5f, HintSize, "클릭해서 타이틀로");
+        }
+
+        // 오른쪽 위 칸은 화면 너비가 달라도 오른쪽 끝에서 같은 거리에 둔다.
+        static void PlaceFromRight(RectTransform rect, float fromRight, float width)
+        {
+            rect.anchorMin = rect.anchorMax = new Vector2(1f, 1f);
+            rect.pivot = new Vector2(0f, 1f);
+            rect.anchoredPosition = new Vector2(-fromRight * ScreenCanvas.Unit, -0.5f * ScreenCanvas.Unit);
+            rect.sizeDelta = new Vector2(width, NextSize) * ScreenCanvas.Unit;
+        }
+
+        void LateUpdate()
         {
             if (game == null)
                 return;
 
-            float unit = Screen.height / 30f;
-            EnsureStyles(unit);
+            // 키 안내와 수첩 안내는 천천히 흐려졌다 또렷해진다.
+            float wave = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 2f);
 
-            if (game.NeedsLookBackHint)
-            {
-                DrawLookBackKey(unit);
-                float introMutter = game.IntroMutterAlpha;
-                if (introMutter > 0f)
-                    DrawLine(unit, IntroMutterY, IntroMutter, introMutter * 0.9f);
-            }
-            else if (game.NeedsCandleHint)
-                DrawCandleHint(unit);
-            else if (game.IsAtTrunk)
-                DrawStatus(unit);
-            else if (game.IsResultVisible)
-                DrawResult(unit);
+            bool isIntro = game.NeedsLookBackHint;
+            float introAlpha = isIntro ? game.IntroMutterAlpha : 0f;
+            Show(lookBackKey, isIntro, Mathf.Lerp(0.35f, 0.9f, wave));
+            Show(introMutter, introAlpha > 0f, introAlpha * 0.9f);
 
-            float mutter = game.MutterAlpha;
-            if (mutter > 0f)
-                DrawMutter(unit, mutter);
+            bool needsCandle = !isIntro && game.NeedsCandleHint;
+            Show(candleHint, needsCandle, 0.9f);
+            if (needsCandle && Camera.main != null)
+                ScreenCanvas.CenterAt(candleHint.rectTransform, canvas, Camera.main.WorldToScreenPoint(game.CandleHintPoint));
 
-            if (!PauseMenu.HasOpened && game.State <= GameState.Playing)
-                DrawPauseKey(unit);
+            bool isStatus = !isIntro && !needsCandle && game.IsAtTrunk;
+            ShowStatus(isStatus);
+
+            bool isResult = !isIntro && !needsCandle && !isStatus && game.IsResultVisible;
+            ShowResult(isResult);
+
+            float mutterAlpha = game.MutterAlpha;
+            Show(mutter, mutterAlpha > 0f, mutterAlpha * 0.9f);
+
+            Show(pauseKey, !PauseMenu.HasOpened && game.State <= GameState.Playing, Mathf.Lerp(0.35f, 0.85f, wave));
         }
 
-        // 수첩을 한 번 볼 때까지 화면 위쪽 가운데에서 ESC를 알려 준다. 돌아보는 키 안내처럼 천천히 숨 쉰다.
-        void DrawPauseKey(float unit)
+        void ShowStatus(bool isShown)
         {
-            float alpha = Mathf.Lerp(0.35f, 0.85f, 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 2f));
-            ScreenText.Draw(new Rect(0f, unit * 0.6f, Screen.width, unit * 2f), PauseKeyHint, smallHintStyle, new Color(1f, 1f, 1f, alpha));
-        }
+            Show(score, isShown && ShowScore, 1f);
+            if (score.enabled)
+                score.text = $"점수  {game.Score}";
 
-        void DrawStatus(float unit)
-        {
-            if (ShowScore)
-                GUI.Label(new Rect(unit, unit * 0.5f, unit * 12f, unit * 1.6f), $"점수  {game.Score}", textStyle);
+            nextLabel.enabled = nextPicture.enabled = isShown;
+            if (!isShown)
+                return;
 
             int next = dropper.NextLevel;
-            float boxX = Screen.width - unit * 7f;
-            GUI.Label(new Rect(boxX, unit * 0.5f, unit * 4f, unit * 1.6f), "다음", textStyle);
-            float size = unit * 1.6f;
-            var nextRect = new Rect(boxX + unit * 3.6f, unit * 0.5f, size, size);
-            var prevColor = GUI.color;
-            GUI.color = config.Color(next);
-            DrawSprite(nextRect, config.Sprite(next));
-            GUI.color = prevColor;
+            nextPicture.sprite = config.Sprite(next);
+            nextPicture.color = config.Color(next);
         }
 
         // 결과는 위쪽에 크게, 안내는 타이틀의 시작 안내와 같은 자리에 띄운다.
-        void DrawResult(float unit)
+        void ShowResult(bool isShown)
         {
-            bool isCleared = game.State == GameState.Cleared;
-            if (isCleared)
+            bool isCleared = isShown && game.State == GameState.Cleared;
+            clearDim.enabled = isCleared;
+
+            Show(result, isShown, 1f);
+            if (isShown)
             {
-                var prevColor = GUI.color;
-                GUI.color = new Color(0f, 0f, 0f, ClearDim);
-                GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
-                GUI.color = prevColor;
+                result.text = isCleared ? "여의주 완성" : "게임 오버";
+                result.color = isCleared ? Color.white : WarningColor;
             }
 
-            ScreenText.Draw(new Rect(0f, unit * 3f, Screen.width, unit * 6f),
-                isCleared ? "여의주 완성" : "게임 오버", warningStyle, isCleared ? Color.white : WarningColor);
-            if (ShowScore)
-                ScreenText.Draw(new Rect(0f, unit * 9f, Screen.width, unit * 2f), $"점수 {game.Score}", hintStyle, Color.white);
-            if (game.CanRestart)
-                ScreenText.Draw(new Rect(0f, unit * 24.5f, Screen.width, unit * 2.5f), "클릭해서 타이틀로", hintStyle, Color.white);
+            Show(resultScore, isShown && ShowScore, 1f);
+            if (resultScore.enabled)
+                resultScore.text = $"점수 {game.Score}";
+
+            Show(restart, isShown && game.CanRestart, 1f);
         }
 
-        // 돌아보는 법을 몸으로 알게, 키 이름만 띄운다. 타이틀의 시작 안내와 같은 자리에서 천천히 흐려졌다 또렷해진다.
-        void DrawLookBackKey(float unit)
+        static void Show(TextMeshProUGUI label, bool isShown, float alpha)
         {
-            float alpha = Mathf.Lerp(0.35f, 0.9f, 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 2f));
-            DrawLine(unit, KeyHintY, "Space", alpha);
-        }
-
-        // 무당의 혼잣말. 돌아보는 키 안내와 같은 자리, 같은 글씨로 띄운다.
-        void DrawMutter(float unit, float alpha) => DrawLine(unit, KeyHintY, "눈 떼면 안 돼…", alpha * 0.9f);
-
-        // 첫 촛불을 붙이기 전, 깜깜한 길에서도 찾을 수 있게 초 바로 위에 붙여 띄운다.
-        void DrawCandleHint(float unit)
-        {
-            var cam = Camera.main;
-            if (cam == null)
-                return;
-
-            Vector3 point = cam.WorldToScreenPoint(game.CandleHintPoint);
-            float width = unit * 16f;
-            var area = new Rect(point.x - width * 0.5f, Screen.height - point.y - unit * 1.25f, width, unit * 2.5f);
-            ScreenText.Draw(area, CandleHint, smallHintStyle, new Color(1f, 1f, 1f, 0.9f));
-        }
-
-        void DrawLine(float unit, float y, string text, float alpha) =>
-            ScreenText.Draw(new Rect(0f, unit * y, Screen.width, unit * 2.5f), text, hintStyle, new Color(1f, 1f, 1f, alpha));
-
-        // 여러 그림을 한 장에 모은 이미지여도 해당 스프라이트 영역만, 비율을 지켜 그린다.
-        public static void DrawSprite(Rect area, Sprite sprite)
-        {
-            var texture = sprite.texture;
-            var source = sprite.textureRect;
-            float scale = Mathf.Min(area.width / source.width, area.height / source.height);
-            var size = source.size * scale;
-            var target = new Rect(area.center - size * 0.5f, size);
-            var uv = new Rect(source.x / texture.width, source.y / texture.height,
-                source.width / texture.width, source.height / texture.height);
-            GUI.DrawTextureWithTexCoords(target, texture, uv);
-        }
-
-        void EnsureStyles(float unit)
-        {
-            int fontSize = Mathf.RoundToInt(unit * 1.1f);
-            if (textStyle != null && textStyle.fontSize == fontSize)
-                return;
-
-            textStyle = ScreenText.CreateStyle(config.Font, fontSize, TextAnchor.MiddleLeft);
-            textStyle.normal.textColor = Color.white;
-            hintStyle = ScreenText.CreateStyle(config.Font, unit * 1.4f, TextAnchor.MiddleCenter);
-            smallHintStyle = ScreenText.CreateStyle(config.Font, unit * 1.1f, TextAnchor.MiddleCenter);
-            warningStyle = ScreenText.CreateStyle(config.Font, unit * 3.4f, TextAnchor.MiddleCenter);
+            label.enabled = isShown;
+            if (isShown)
+                ScreenCanvas.SetAlpha(label, alpha);
         }
     }
 }

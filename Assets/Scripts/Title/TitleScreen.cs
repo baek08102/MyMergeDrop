@@ -47,8 +47,7 @@ namespace MergeDrop
         SpriteRenderer background;
         SpriteRenderer ghost;
         InputAction clickAction;
-        GUIStyle nameStyle;
-        GUIStyle hintStyle;
+        TMPro.TextMeshProUGUI startHint;
         float wait = FirstWait;
         float elapsed;
         int lampNumber;
@@ -67,6 +66,10 @@ namespace MergeDrop
 
             clickAction = InputSystem.actions.FindAction("UI/Click", true);
             clickAction.Enable();
+
+            var canvas = ScreenCanvas.Create("Canvas", transform, 0);
+            ScreenCanvas.Line(canvas.transform, config, 2f, 8f, 6f, GameName);
+            startHint = ScreenCanvas.Line(canvas.transform, config, 24.5f, 2.5f, 1.4f, StartHint);
         }
 
         // 비율을 지키며 화면을 꽉 채운다. 불빛 그림은 배경과 크기가 같아 그대로 겹치면 자리가 맞는다.
@@ -95,7 +98,10 @@ namespace MergeDrop
                 BeginFlicker();
 
             if (clickAction.WasPressedThisFrame() && !EventTestMenu.IsPointerOver)
-                SceneFlow.GoToGame(EarphoneNotice, PauseNotice, config.Font);
+                SceneFlow.GoToGame(EarphoneNotice, PauseNotice, config);
+
+            // 안내는 천천히 흐려졌다 또렷해진다.
+            ScreenCanvas.SetAlpha(startHint, Mathf.Lerp(0.35f, 0.9f, 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 2f)));
         }
 
         /// <summary>기다리지 않고 가로등 아래 귀신을 보여 준다.</summary>
@@ -152,28 +158,6 @@ namespace MergeDrop
             color = color.gamma;
             color.a = 1f;
             ghost.color = color;
-        }
-
-        void OnGUI()
-        {
-            float unit = Screen.height / 30f;
-            EnsureStyles(unit);
-
-            ScreenText.Draw(new Rect(0f, unit * 2f, Screen.width, unit * 8f), GameName, nameStyle, Color.white);
-
-            // 안내는 천천히 흐려졌다 또렷해진다.
-            float alpha = Mathf.Lerp(0.35f, 0.9f, 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 2f));
-            ScreenText.Draw(new Rect(0f, unit * 24.5f, Screen.width, unit * 2.5f), StartHint, hintStyle, new Color(1f, 1f, 1f, alpha));
-        }
-
-        void EnsureStyles(float unit)
-        {
-            int nameSize = Mathf.RoundToInt(unit * 6f);
-            if (nameStyle != null && nameStyle.fontSize == nameSize)
-                return;
-
-            nameStyle = ScreenText.CreateStyle(config.Font, nameSize, TextAnchor.MiddleCenter);
-            hintStyle = ScreenText.CreateStyle(config.Font, unit * 1.4f, TextAnchor.MiddleCenter);
         }
 
         T CreateChild<T>(string childName) where T : Component
