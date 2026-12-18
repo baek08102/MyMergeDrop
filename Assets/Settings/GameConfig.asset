@@ -336,13 +336,13 @@ MonoBehaviour:
     volume: 1
   mergeSound:
     clip: {fileID: 8300000, guid: aacb607ab5e059c44adb1661e8e58125, type: 3}
-    volume: 1
+    volume: 0.5
   burnSound:
     clip: {fileID: 8300000, guid: 3e3fede37800b07419adde188db98fb1, type: 3}
     volume: 1
   gongSound:
     clip: {fileID: 8300000, guid: 92d95afd5e0264f488c9975c81db5bb7, type: 3}
-    volume: 1
+    volume: 0.45
   creakSound:
     clip: {fileID: 8300000, guid: 753f3f17b66c1b84a8c9db51a12c9f9d, type: 3}
     volume: 1
@@ -369,10 +369,10 @@ MonoBehaviour:
     volume: 1
   clearSound:
     clip: {fileID: 8300000, guid: 8365b06f793c94e48a9a315f8426547d, type: 3}
-    volume: 1
+    volume: 0.7
   gameOverSound:
     clip: {fileID: 8300000, guid: e30fe86254761814da1cffb555bc797d, type: 3}
-    volume: 1
+    volume: 0.45
   trunkRainSound:
     clip: {fileID: 8300000, guid: ec73f1a5f677cec4ca26960715699fa7, type: 3}
     volume: 1
@@ -402,7 +402,7 @@ MonoBehaviour:
     volume: 1
   mirrorStingSound:
     clip: {fileID: 8300000, guid: c097f9011bf06094d8b8314bea6efcef, type: 3}
-    volume: 1
+    volume: 0.6
   trunkFaceCrackSound:
     clip: {fileID: 8300000, guid: 8057daaa8d63de74795d209a1c7ae291, type: 3}
     volume: 1
