@@ -195,6 +195,22 @@ namespace MergeDrop
             return true;
         }
 
+        /// <summary>왼쪽 귀 바로 옆에서 속삭인다. 자리는 움직이지 않는다. 속삭임 소리가 없으면 숨소리를 낸다.</summary>
+        public void WhisperAtEar()
+        {
+            if (config.GhostWhisperSound.Clip == null)
+            {
+                BreatheBehind();
+                return;
+            }
+
+            // 움직이던 속삭임이 있으면 그 자리 옮기기를 끝낸다.
+            whisperTime = whisperLength = 0f;
+            ghostWhisper.Stop();
+            MoveWhisper(1f);
+            Play(ghostWhisper, config.GhostWhisperSound);
+        }
+
         // 속삭임의 자리. 오른쪽 뒤에서 멀게, 차에 가려 작게, 왼쪽 귀 옆에서 크게.
         void MoveWhisper(float progress)
         {

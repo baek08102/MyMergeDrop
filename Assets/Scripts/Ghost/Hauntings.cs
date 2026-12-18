@@ -69,6 +69,14 @@ namespace MergeDrop
         const float EyeSpan = 0.66f;
         const float EyeLine = 0.37f;
 
+        // 부름이 되풀이되는 간격(초). 처음 간격에서 한 번마다 줄어 가장 짧은 간격까지 잦아진다.
+        const float CallFirstGap = 4f;
+        const float CallGapStep = 0.5f;
+        const float CallMinGap = 2f;
+
+        // 부름에서 속삭임을 고르는 확률. 나머지는 숨소리와 어깨 두드림이 반반이다.
+        const float CallWhisperChance = 0.25f;
+
         // 길의 소리 신호는 트렁크 쪽보다 드물게 난다.
         const float RoadSignalSlowness = 1.5f;
 
@@ -195,6 +203,9 @@ namespace MergeDrop
         /// <summary>기다리지 않고 룸미러를 시작한다.</summary>
         public void StartMirror() => StartScene(Mirror());
 
+        /// <summary>기다리지 않고 등 뒤의 부름을 시작한다. 돌아볼 때까지 되풀이된다.</summary>
+        public void StartCall() => StartScene(Call());
+
         void StartScene(IEnumerator scene)
         {
             Stop();
@@ -281,21 +292,62 @@ namespace MergeDrop
             }
         }
 
-        // 트렁크를 보는 동안 등 뒤에서 속삭임, 숨소리, 어깨 두드림 중 하나가 난다.
+        // 트렁크를 보는 동안 가끔 등 뒤에서 누가 부른다.
         IEnumerator Signals()
         {
             while (true)
             {
                 yield return new WaitForSeconds(Random.Range(config.SignalMinWait, config.SignalMaxWait));
-                yield return new WaitUntil(IsFree);
-                if (Random.value < 0.25f && sound.TryWhisperBehind())
-                    continue;
-
-                if (Random.value < 0.5f)
-                    sound.BreatheBehind();
-                else
-                    sound.TapShoulder();
+                yield return Call();
             }
+        }
+
+        // 등 뒤에서 속삭임, 숨소리, 어깨 두드림 중 하나가 나고, 돌아볼 때까지 같은 소리가 점점 잦게 되풀이된다.
+        // 돌아보면 귀신도 빗소리도 없는 빈 길이다. 다시 앞을 다 보는 순간 왼쪽 귀 바로 옆에서 속삭인다.
+        IEnumerator Call()
+        {
+            yield return new WaitUntil(IsFree);
+
+            isBusy = true;
+            System.Action signal = PickSignal();
+            float gap = CallFirstGap;
+            while (true)
+            {
+                turnedBack = false;
+                while (!turnedBack)
+                {
+                    signal();
+                    float until = Time.time + gap;
+                    yield return new WaitUntil(() => turnedBack || Time.time >= until);
+                    gap = Mathf.Max(CallMinGap, gap - CallGapStep);
+                }
+
+                ghost.IsHidden = true;
+                yield return new WaitUntil(() => turn.IsBack || turn.IsFront);
+                if (turn.IsBack)
+                    break;
+
+                // 다 돌아보기 전에 그만두면 다시 부른다.
+                ghost.IsHidden = false;
+            }
+
+            IsHolding = sound.IsHushed = true;
+            yield return new WaitUntil(() => turn.IsFront);
+
+            IsHolding = sound.IsHushed = false;
+            ghost.IsHidden = false;
+            sound.WhisperAtEar();
+            isBusy = false;
+        }
+
+        // 부름에 쓸 소리를 하나 고른다.
+        System.Action PickSignal()
+        {
+            if (Random.value < CallWhisperChance && config.GhostWhisperSound.Clip != null)
+                return () => sound.TryWhisperBehind();
+            if (Random.value < 0.5f)
+                return sound.BreatheBehind;
+            return sound.TapShoulder;
         }
 
         // 길을 보는 동안 가끔 빈 길에 발자국 물 튐이 다가온다.
