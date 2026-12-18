@@ -4,7 +4,9 @@ using UnityEngine.InputSystem;
 namespace MergeDrop
 {
     /// <summary>
-    /// F1로 여닫는 이벤트 시험 메뉴. 에디터와 Development Build에서만 생긴다.
+    /// F1로 여닫는 이벤트 시험 메뉴. 에디터와 Development Build에서는 처음부터 쓸 수 있다.
+    /// 일반 빌드에서는 잠겨 있다가, ESC 화면의 개발자 모드 버튼으로 열면 그때부터 F1도 동작한다.
+    /// 버튼으로 다시 닫으면 잠긴다. 저장하지 않아 게임을 다시 켜면 잠긴 채로 시작한다.
     /// 귀신 장면, 등 뒤 소리, 촛불, 가로등, 귀신 거리, 무구, 게임 속도를 바로 일으켜 볼 수 있다.
     /// </summary>
     public class EventTestMenu : MonoBehaviour
@@ -19,6 +21,9 @@ namespace MergeDrop
         static EventTestMenu instance;
 
         bool isOpen;
+
+        // 메뉴를 쓸 수 있는지. 일반 빌드에서는 개발자 모드 버튼으로 켜고 끈다.
+        bool isUnlocked;
         Rect area;
         Vector2 scroll;
 
@@ -36,38 +41,65 @@ namespace MergeDrop
             }
         }
 
+        /// <summary>메뉴가 열려 있는지.</summary>
+        public static bool IsOpen => instance != null && instance.isOpen;
+
+        /// <summary>개발자 모드 버튼에서 부른다. 닫혀 있으면 열고, 열려 있으면 닫는다. 일반 빌드에서는 닫을 때 다시 잠근다.</summary>
+        public static void Toggle()
+        {
+            if (instance == null)
+                return;
+
+            bool open = !instance.isOpen;
+            instance.isUnlocked = open || Debug.isDebugBuild;
+            instance.SetOpen(open);
+        }
+
         float Scale => Screen.height / BaseScreenHeight * BaseScale;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Create()
         {
-            if (!Debug.isDebugBuild || instance != null)
+            if (instance != null)
                 return;
 
             instance = new GameObject("EventTestMenu").AddComponent<EventTestMenu>();
+            instance.isUnlocked = Debug.isDebugBuild;
             DontDestroyOnLoad(instance.gameObject);
         }
 
         void Update()
         {
+            // 게임이 끝나거나 메뉴가 잠기면 게임오버 연출과 게임이 제 속도로 가게 배속을 푼다.
+            var game = FindFirstObjectByType<GameManager>();
+            if (Time.timeScale > 1f && (!isUnlocked || game == null || game.State != GameState.Playing))
+                Time.timeScale = 1f;
+
+            if (!isUnlocked)
+                return;
+
             if (Keyboard.current != null && Keyboard.current.f1Key.wasPressedThisFrame)
-            {
-                isOpen = !isOpen;
-                // 길을 보는 동안은 라이터가 커서를 숨기므로, 메뉴를 여는 동안만 보이게 한다.
-                var lighter = FindFirstObjectByType<Lighter>();
-                Cursor.visible = isOpen || lighter == null || !lighter.IsShown;
-            }
+                SetOpen(!isOpen);
             if (isOpen)
                 Cursor.visible = true;
+        }
 
-            // 게임이 끝나면 게임오버 연출은 제 속도로 보이게 배속을 푼다.
-            var game = FindFirstObjectByType<GameManager>();
-            if (Time.timeScale > 1f && (game == null || game.State != GameState.Playing))
-                Time.timeScale = 1f;
+        void SetOpen(bool open)
+        {
+            if (isOpen == open)
+                return;
+
+            isOpen = open;
+            // 길을 보는 동안은 라이터가 커서를 숨기므로, 메뉴를 여는 동안만 보이게 한다.
+            var lighter = FindFirstObjectByType<Lighter>();
+            Cursor.visible = isOpen || lighter == null || !lighter.IsShown;
         }
 
         void OnGUI()
         {
+            if (!isUnlocked)
+                return;
+
             GUI.matrix = Matrix4x4.Scale(new Vector3(Scale, Scale, 1f));
             if (!isOpen)
             {
